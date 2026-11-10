@@ -178,11 +178,11 @@ abstract class HybridPocketlyCoreSpec: HybridObject() {
   @Keep
   abstract fun getMyQr(): Promise<String>
   
-  abstract fun subscribeNotifications(onNew: (notifications: Array<AppNotification>) -> Unit): HybridNotificationSubscriptionSpec
+  abstract fun subscribeNotifications(onNew: (notifications: Array<AppNotification>) -> Unit): HybridSubscriptionSpec
   
   @DoNotStrip
   @Keep
-  private fun subscribeNotifications_cxx(onNew: Func_void_std__vector_AppNotification_): HybridNotificationSubscriptionSpec {
+  private fun subscribeNotifications_cxx(onNew: Func_void_std__vector_AppNotification_): HybridSubscriptionSpec {
     val __result = subscribeNotifications(onNew)
     return __result
   }
@@ -203,11 +203,11 @@ abstract class HybridPocketlyCoreSpec: HybridObject() {
   @Keep
   abstract fun parseMoney(input: String): MoneyParseResult
   
-  abstract fun subscribePrices(symbols: Array<String>, intervalMs: Double, seed: Double, onTicks: (ticks: Array<PriceTick>) -> Unit): HybridPriceSubscriptionSpec
+  abstract fun subscribePrices(symbols: Array<String>, intervalMs: Double, seed: Double, onTicks: (ticks: Array<PriceTick>) -> Unit): HybridSubscriptionSpec
   
   @DoNotStrip
   @Keep
-  private fun subscribePrices_cxx(symbols: Array<String>, intervalMs: Double, seed: Double, onTicks: Func_void_std__vector_PriceTick_): HybridPriceSubscriptionSpec {
+  private fun subscribePrices_cxx(symbols: Array<String>, intervalMs: Double, seed: Double, onTicks: Func_void_std__vector_PriceTick_): HybridSubscriptionSpec {
     val __result = subscribePrices(symbols, intervalMs, seed, onTicks)
     return __result
   }

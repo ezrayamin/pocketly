@@ -791,7 +791,7 @@ open class HybridPocketlyCoreSpec_cxx {
   }
   
   @inline(__always)
-  public final func subscribeNotifications(onNew: bridge.Func_void_std__vector_AppNotification_) -> bridge.Result_std__shared_ptr_HybridNotificationSubscriptionSpec__ {
+  public final func subscribeNotifications(onNew: bridge.Func_void_std__vector_AppNotification_) -> bridge.Result_std__shared_ptr_HybridSubscriptionSpec__ {
     do {
       let __result = try self.__implementation.subscribeNotifications(onNew: { () -> ([AppNotification]) -> Void in
         let __wrappedFunction = bridge.wrap_Func_void_std__vector_AppNotification_(onNew)
@@ -805,14 +805,14 @@ open class HybridPocketlyCoreSpec_cxx {
           }())
         }
       }())
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridNotificationSubscriptionSpec_ in
+      let __resultCpp = { () -> bridge.std__shared_ptr_HybridSubscriptionSpec_ in
         let __cxxWrapped = __result.getCxxWrapper()
         return __cxxWrapped.getCxxPart()
       }()
-      return bridge.create_Result_std__shared_ptr_HybridNotificationSubscriptionSpec__(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_HybridSubscriptionSpec__(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridNotificationSubscriptionSpec__(__exceptionPtr)
+      return bridge.create_Result_std__shared_ptr_HybridSubscriptionSpec__(__exceptionPtr)
     }
   }
   
@@ -879,7 +879,7 @@ open class HybridPocketlyCoreSpec_cxx {
   }
   
   @inline(__always)
-  public final func subscribePrices(symbols: bridge.std__vector_std__string_, intervalMs: Double, seed: Double, onTicks: bridge.Func_void_std__vector_PriceTick_) -> bridge.Result_std__shared_ptr_HybridPriceSubscriptionSpec__ {
+  public final func subscribePrices(symbols: bridge.std__vector_std__string_, intervalMs: Double, seed: Double, onTicks: bridge.Func_void_std__vector_PriceTick_) -> bridge.Result_std__shared_ptr_HybridSubscriptionSpec__ {
     do {
       let __result = try self.__implementation.subscribePrices(symbols: symbols.map({ __item in String(__item) }), intervalMs: intervalMs, seed: seed, onTicks: { () -> ([PriceTick]) -> Void in
         let __wrappedFunction = bridge.wrap_Func_void_std__vector_PriceTick_(onTicks)
@@ -893,14 +893,14 @@ open class HybridPocketlyCoreSpec_cxx {
           }())
         }
       }())
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridPriceSubscriptionSpec_ in
+      let __resultCpp = { () -> bridge.std__shared_ptr_HybridSubscriptionSpec_ in
         let __cxxWrapped = __result.getCxxWrapper()
         return __cxxWrapped.getCxxPart()
       }()
-      return bridge.create_Result_std__shared_ptr_HybridPriceSubscriptionSpec__(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_HybridSubscriptionSpec__(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridPriceSubscriptionSpec__(__exceptionPtr)
+      return bridge.create_Result_std__shared_ptr_HybridSubscriptionSpec__(__exceptionPtr)
     }
   }
 }

@@ -109,8 +109,8 @@ namespace margelo::nitro::pocketly { enum class QrKind; }
 namespace margelo::nitro::pocketly { struct QrPaymentDraft; }
 // Forward declaration of `QrPaymentReview` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct QrPaymentReview; }
-// Forward declaration of `HybridNotificationSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridNotificationSubscriptionSpec; }
+// Forward declaration of `HybridSubscriptionSpec` to properly resolve imports.
+namespace margelo::nitro::pocketly { class HybridSubscriptionSpec; }
 // Forward declaration of `NotificationList` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct NotificationList; }
 // Forward declaration of `AppNotification` to properly resolve imports.
@@ -121,8 +121,6 @@ namespace margelo::nitro::pocketly { enum class NotificationKind; }
 namespace margelo::nitro::pocketly { struct MoneyParseResult; }
 // Forward declaration of `MoneyParseError` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class MoneyParseError; }
-// Forward declaration of `HybridPriceSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridPriceSubscriptionSpec; }
 // Forward declaration of `DatasetSeed` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct DatasetSeed; }
 // Forward declaration of `TxFilter` to properly resolve imports.
@@ -245,8 +243,8 @@ namespace margelo::nitro::pocketly { struct PriceTick; }
 #include "QrPaymentReview.hpp"
 #include "JQrPaymentReview.hpp"
 #include <memory>
-#include "HybridNotificationSubscriptionSpec.hpp"
-#include "JHybridNotificationSubscriptionSpec.hpp"
+#include "HybridSubscriptionSpec.hpp"
+#include "JHybridSubscriptionSpec.hpp"
 #include "NotificationList.hpp"
 #include "JNotificationList.hpp"
 #include "AppNotification.hpp"
@@ -257,8 +255,6 @@ namespace margelo::nitro::pocketly { struct PriceTick; }
 #include "JMoneyParseResult.hpp"
 #include "MoneyParseError.hpp"
 #include "JMoneyParseError.hpp"
-#include "HybridPriceSubscriptionSpec.hpp"
-#include "JHybridPriceSubscriptionSpec.hpp"
 #include "DatasetSeed.hpp"
 #include "JDatasetSeed.hpp"
 #include "TxFilter.hpp"
@@ -804,10 +800,10 @@ namespace margelo::nitro::pocketly {
       return __promise;
     }();
   }
-  std::shared_ptr<HybridNotificationSubscriptionSpec> JHybridPocketlyCoreSpec::subscribeNotifications(const std::function<void(const std::vector<AppNotification>& /* notifications */)>& onNew) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridNotificationSubscriptionSpec::JavaPart>(jni::alias_ref<JFunc_void_std__vector_AppNotification_::javaobject> /* onNew */)>("subscribeNotifications_cxx");
+  std::shared_ptr<HybridSubscriptionSpec> JHybridPocketlyCoreSpec::subscribeNotifications(const std::function<void(const std::vector<AppNotification>& /* notifications */)>& onNew) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridSubscriptionSpec::JavaPart>(jni::alias_ref<JFunc_void_std__vector_AppNotification_::javaobject> /* onNew */)>("subscribeNotifications_cxx");
     auto __result = method(_javaPart, JFunc_void_std__vector_AppNotification__cxx::fromCpp(onNew));
-    return __result->getJHybridNotificationSubscriptionSpec();
+    return __result->getJHybridSubscriptionSpec();
   }
   std::shared_ptr<Promise<NotificationList>> JHybridPocketlyCoreSpec::getNotifications() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("getNotifications");
@@ -850,8 +846,8 @@ namespace margelo::nitro::pocketly {
     auto __result = method(_javaPart, jni::make_jstring(input));
     return __result->toCpp();
   }
-  std::shared_ptr<HybridPriceSubscriptionSpec> JHybridPocketlyCoreSpec::subscribePrices(const std::vector<std::string>& symbols, double intervalMs, double seed, const std::function<void(const std::vector<PriceTick>& /* ticks */)>& onTicks) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridPriceSubscriptionSpec::JavaPart>(jni::alias_ref<jni::JArrayClass<jni::JString>> /* symbols */, double /* intervalMs */, double /* seed */, jni::alias_ref<JFunc_void_std__vector_PriceTick_::javaobject> /* onTicks */)>("subscribePrices_cxx");
+  std::shared_ptr<HybridSubscriptionSpec> JHybridPocketlyCoreSpec::subscribePrices(const std::vector<std::string>& symbols, double intervalMs, double seed, const std::function<void(const std::vector<PriceTick>& /* ticks */)>& onTicks) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridSubscriptionSpec::JavaPart>(jni::alias_ref<jni::JArrayClass<jni::JString>> /* symbols */, double /* intervalMs */, double /* seed */, jni::alias_ref<JFunc_void_std__vector_PriceTick_::javaobject> /* onTicks */)>("subscribePrices_cxx");
     auto __result = method(_javaPart, [&](auto&& __input) {
       size_t __size = __input.size();
       jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
@@ -862,7 +858,7 @@ namespace margelo::nitro::pocketly {
       }
       return __array;
     }(symbols), intervalMs, seed, JFunc_void_std__vector_PriceTick__cxx::fromCpp(onTicks));
-    return __result->getJHybridPriceSubscriptionSpec();
+    return __result->getJHybridSubscriptionSpec();
   }
 
 } // namespace margelo::nitro::pocketly

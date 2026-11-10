@@ -364,9 +364,9 @@ final class HybridPocketlyCore: HybridPocketlyCoreSpec {
 
   func subscribeNotifications(
     onNew: @escaping (_ notifications: [AppNotification]) -> Void
-  ) throws -> (any HybridNotificationSubscriptionSpec) {
+  ) throws -> (any HybridSubscriptionSpec) {
     let cancellable = core.subscribeNotifications(onNew: { added in onNew(added.map { $0.toNitro() }) })
-    return HybridNotificationSubscription(cancellable: cancellable)
+    return HybridSubscription(cancellable: cancellable)
   }
 
   func getNotifications() throws -> Promise<NotificationList> {
@@ -394,31 +394,19 @@ final class HybridPocketlyCore: HybridPocketlyCoreSpec {
     intervalMs: Double,
     seed: Double,
     onTicks: @escaping (_ ticks: [PriceTick]) -> Void
-  ) throws -> (any HybridPriceSubscriptionSpec) {
+  ) throws -> (any HybridSubscriptionSpec) {
     let cancellable = core.subscribePrices(
       symbols: symbols,
       intervalMs: try convert.toLongExact(value: intervalMs, field: "intervalMs"),
       seed: try convert.toIntExact(value: seed, field: "seed"),
       onTicks: { ticks in onTicks(ticks.map { $0.toNitro() }) }
     )
-    return HybridPriceSubscription(cancellable: cancellable)
+    return HybridSubscription(cancellable: cancellable)
   }
 
 }
 
-final class HybridPriceSubscription: HybridPriceSubscriptionSpec {
-  private let cancellable: PocketlyShared.Cancellable
-
-  init(cancellable: PocketlyShared.Cancellable) {
-    self.cancellable = cancellable
-  }
-
-  func unsubscribe() throws {
-    cancellable.cancel()
-  }
-}
-
-final class HybridNotificationSubscription: HybridNotificationSubscriptionSpec {
+final class HybridSubscription: HybridSubscriptionSpec {
   private let cancellable: PocketlyShared.Cancellable
 
   init(cancellable: PocketlyShared.Cancellable) {

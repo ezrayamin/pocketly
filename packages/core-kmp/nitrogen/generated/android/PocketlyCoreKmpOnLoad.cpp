@@ -15,8 +15,7 @@
 #include <fbjni/fbjni.h>
 #include <NitroModules/HybridObjectRegistry.hpp>
 
-#include "JHybridPriceSubscriptionSpec.hpp"
-#include "JHybridNotificationSubscriptionSpec.hpp"
+#include "JHybridSubscriptionSpec.hpp"
 #include "JHybridPocketlyCoreSpec.hpp"
 #include "JFunc_void_std__vector_AppNotification_.hpp"
 #include "JFunc_void_std__vector_PriceTick_.hpp"
@@ -44,8 +43,7 @@ void registerAllNatives() {
   using namespace margelo::nitro::pocketly;
 
   // Register native JNI methods
-  margelo::nitro::pocketly::JHybridPriceSubscriptionSpec::CxxPart::registerNatives();
-  margelo::nitro::pocketly::JHybridNotificationSubscriptionSpec::CxxPart::registerNatives();
+  margelo::nitro::pocketly::JHybridSubscriptionSpec::CxxPart::registerNatives();
   margelo::nitro::pocketly::JHybridPocketlyCoreSpec::CxxPart::registerNatives();
   margelo::nitro::pocketly::JFunc_void_std__vector_AppNotification__cxx::registerNatives();
   margelo::nitro::pocketly::JFunc_void_std__vector_PriceTick__cxx::registerNatives();

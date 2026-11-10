@@ -52,12 +52,10 @@ namespace margelo::nitro::pocketly { struct DatasetSeed; }
 namespace margelo::nitro::pocketly { struct DayTotal; }
 // Forward declaration of `ErrorCode` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class ErrorCode; }
-// Forward declaration of `HybridNotificationSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridNotificationSubscriptionSpec; }
 // Forward declaration of `HybridPocketlyCoreSpec` to properly resolve imports.
 namespace margelo::nitro::pocketly { class HybridPocketlyCoreSpec; }
-// Forward declaration of `HybridPriceSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridPriceSubscriptionSpec; }
+// Forward declaration of `HybridSubscriptionSpec` to properly resolve imports.
+namespace margelo::nitro::pocketly { class HybridSubscriptionSpec; }
 // Forward declaration of `MoneyParseError` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class MoneyParseError; }
 // Forward declaration of `MoneyParseResult` to properly resolve imports.
@@ -162,9 +160,8 @@ namespace margelo::nitro::pocketly { struct Wallet; }
 #include "DatasetSeed.hpp"
 #include "DayTotal.hpp"
 #include "ErrorCode.hpp"
-#include "HybridNotificationSubscriptionSpec.hpp"
 #include "HybridPocketlyCoreSpec.hpp"
-#include "HybridPriceSubscriptionSpec.hpp"
+#include "HybridSubscriptionSpec.hpp"
 #include "MoneyParseError.hpp"
 #include "MoneyParseResult.hpp"
 #include "NetworkMode.hpp"
@@ -224,12 +221,10 @@ namespace margelo::nitro::pocketly { struct Wallet; }
 #include <NitroModules/DateToChronoDate.hpp>
 
 // Forward declarations of Swift defined types
-// Forward declaration of `HybridNotificationSubscriptionSpec_cxx` to properly resolve imports.
-namespace PocketlyCoreKmp { class HybridNotificationSubscriptionSpec_cxx; }
 // Forward declaration of `HybridPocketlyCoreSpec_cxx` to properly resolve imports.
 namespace PocketlyCoreKmp { class HybridPocketlyCoreSpec_cxx; }
-// Forward declaration of `HybridPriceSubscriptionSpec_cxx` to properly resolve imports.
-namespace PocketlyCoreKmp { class HybridPriceSubscriptionSpec_cxx; }
+// Forward declaration of `HybridSubscriptionSpec_cxx` to properly resolve imports.
+namespace PocketlyCoreKmp { class HybridSubscriptionSpec_cxx; }
 
 // Include Swift defined types
 #if __has_include("PocketlyCoreKmp-Swift.h")

@@ -131,9 +131,9 @@ class HybridPocketlyCore : HybridPocketlyCoreSpec() {
 
     override fun getMyQr(): Promise<String> = Promise.async { core.getMyQr() }
 
-    override fun subscribeNotifications(onNew: (notifications: Array<AppNotification>) -> Unit): HybridNotificationSubscriptionSpec {
+    override fun subscribeNotifications(onNew: (notifications: Array<AppNotification>) -> Unit): HybridSubscriptionSpec {
         val cancellable = core.subscribeNotifications { added -> onNew(Array(added.size) { added[it].toNitro() }) }
-        return HybridNotificationSubscription(cancellable)
+        return HybridSubscription(cancellable)
     }
 
     override fun getNotifications(): Promise<NotificationList> = Promise.async { core.getNotifications().toNitro() }
@@ -149,24 +149,18 @@ class HybridPocketlyCore : HybridPocketlyCoreSpec() {
         intervalMs: Double,
         seed: Double,
         onTicks: (ticks: Array<PriceTick>) -> Unit,
-    ): HybridPriceSubscriptionSpec {
+    ): HybridSubscriptionSpec {
         val cancellable = core.subscribePrices(
             symbols.toList(),
             BridgeConversions.toLongExact(intervalMs, "intervalMs"),
             BridgeConversions.toIntExact(seed, "seed"),
         ) { ticks -> onTicks(Array(ticks.size) { ticks[it].toNitro() }) }
-        return HybridPriceSubscription(cancellable)
+        return HybridSubscription(cancellable)
     }
 }
 
 @DoNotStrip
 @Keep
-class HybridPriceSubscription(private val cancellable: Cancellable) : HybridPriceSubscriptionSpec() {
-    override fun unsubscribe() = cancellable.cancel()
-}
-
-@DoNotStrip
-@Keep
-class HybridNotificationSubscription(private val cancellable: Cancellable) : HybridNotificationSubscriptionSpec() {
+class HybridSubscription(private val cancellable: Cancellable) : HybridSubscriptionSpec() {
     override fun unsubscribe() = cancellable.cancel()
 }

@@ -44,7 +44,7 @@ import type {
 } from '@pocketly/core-contract';
 import type { PocketlyCore } from './specs/PocketlyCore.nitro';
 
-export type { NotificationSubscription, PocketlyCore, PriceSubscription } from './specs/PocketlyCore.nitro';
+export type { PocketlyCore, Subscription as NativeSubscription } from './specs/PocketlyCore.nitro';
 
 /**
  * Adapts the Nitro hybrid object to the `Core` contract. Deliberately thin: argument

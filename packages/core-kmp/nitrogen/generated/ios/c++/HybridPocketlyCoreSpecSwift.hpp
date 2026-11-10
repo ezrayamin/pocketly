@@ -124,8 +124,8 @@ namespace margelo::nitro::pocketly { enum class QrKind; }
 namespace margelo::nitro::pocketly { struct QrPaymentDraft; }
 // Forward declaration of `QrPaymentReview` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct QrPaymentReview; }
-// Forward declaration of `HybridNotificationSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridNotificationSubscriptionSpec; }
+// Forward declaration of `HybridSubscriptionSpec` to properly resolve imports.
+namespace margelo::nitro::pocketly { class HybridSubscriptionSpec; }
 // Forward declaration of `AppNotification` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct AppNotification; }
 // Forward declaration of `NotificationKind` to properly resolve imports.
@@ -136,8 +136,6 @@ namespace margelo::nitro::pocketly { struct NotificationList; }
 namespace margelo::nitro::pocketly { struct MoneyParseResult; }
 // Forward declaration of `MoneyParseError` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class MoneyParseError; }
-// Forward declaration of `HybridPriceSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridPriceSubscriptionSpec; }
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
 
@@ -202,14 +200,13 @@ namespace margelo::nitro::pocketly { struct PriceTick; }
 #include "QrPaymentDraft.hpp"
 #include "QrPaymentReview.hpp"
 #include <memory>
-#include "HybridNotificationSubscriptionSpec.hpp"
+#include "HybridSubscriptionSpec.hpp"
 #include "AppNotification.hpp"
 #include <functional>
 #include "NotificationKind.hpp"
 #include "NotificationList.hpp"
 #include "MoneyParseResult.hpp"
 #include "MoneyParseError.hpp"
-#include "HybridPriceSubscriptionSpec.hpp"
 #include "PriceTick.hpp"
 
 #include "PocketlyCoreKmp-Swift-Cxx-Umbrella.hpp"
@@ -554,7 +551,7 @@ namespace margelo::nitro::pocketly {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<HybridNotificationSubscriptionSpec> subscribeNotifications(const std::function<void(const std::vector<AppNotification>& /* notifications */)>& onNew) override {
+    inline std::shared_ptr<HybridSubscriptionSpec> subscribeNotifications(const std::function<void(const std::vector<AppNotification>& /* notifications */)>& onNew) override {
       auto __result = _swiftPart.subscribeNotifications(onNew);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -594,7 +591,7 @@ namespace margelo::nitro::pocketly {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<HybridPriceSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, double intervalMs, double seed, const std::function<void(const std::vector<PriceTick>& /* ticks */)>& onTicks) override {
+    inline std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, double intervalMs, double seed, const std::function<void(const std::vector<PriceTick>& /* ticks */)>& onTicks) override {
       auto __result = _swiftPart.subscribePrices(symbols, std::forward<decltype(intervalMs)>(intervalMs), std::forward<decltype(seed)>(seed), onTicks);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

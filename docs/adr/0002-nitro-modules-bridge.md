@@ -24,7 +24,7 @@ Use **Nitro Modules 0.37** (`react-native-nitro-modules` + `nitrogen`).
   `Long`s (`BridgeConversions`) and maps domain types to Nitro structs. All logic stays in
   `shared/.../bridge/PocketlyCore`.
 - Async methods return Nitro `Promise`s backed by coroutines (Android) or Swift `async` (iOS).
-  Streams use a Nitro callback plus a `PriceSubscription` HybridObject; inside Kotlin they are
+  Streams use a Nitro callback plus one shared `Subscription` HybridObject; inside Kotlin they are
   `Flow`s (NFR-ARCH-04).
 
 ## Consequences

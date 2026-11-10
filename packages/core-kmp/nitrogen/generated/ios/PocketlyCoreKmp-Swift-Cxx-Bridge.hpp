@@ -50,12 +50,10 @@ namespace margelo::nitro::pocketly { struct Counterparty; }
 namespace margelo::nitro::pocketly { struct DayTotal; }
 // Forward declaration of `ErrorCode` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class ErrorCode; }
-// Forward declaration of `HybridNotificationSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridNotificationSubscriptionSpec; }
 // Forward declaration of `HybridPocketlyCoreSpec` to properly resolve imports.
 namespace margelo::nitro::pocketly { class HybridPocketlyCoreSpec; }
-// Forward declaration of `HybridPriceSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridPriceSubscriptionSpec; }
+// Forward declaration of `HybridSubscriptionSpec` to properly resolve imports.
+namespace margelo::nitro::pocketly { class HybridSubscriptionSpec; }
 // Forward declaration of `MoneyParseError` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class MoneyParseError; }
 // Forward declaration of `MoneyParseResult` to properly resolve imports.
@@ -136,12 +134,10 @@ namespace margelo::nitro::pocketly { struct UnlockResult; }
 namespace margelo::nitro::pocketly { struct Wallet; }
 
 // Forward declarations of Swift defined types
-// Forward declaration of `HybridNotificationSubscriptionSpec_cxx` to properly resolve imports.
-namespace PocketlyCoreKmp { class HybridNotificationSubscriptionSpec_cxx; }
 // Forward declaration of `HybridPocketlyCoreSpec_cxx` to properly resolve imports.
 namespace PocketlyCoreKmp { class HybridPocketlyCoreSpec_cxx; }
-// Forward declaration of `HybridPriceSubscriptionSpec_cxx` to properly resolve imports.
-namespace PocketlyCoreKmp { class HybridPriceSubscriptionSpec_cxx; }
+// Forward declaration of `HybridSubscriptionSpec_cxx` to properly resolve imports.
+namespace PocketlyCoreKmp { class HybridSubscriptionSpec_cxx; }
 
 // Include C++ defined types
 #include "AmountCheck.hpp"
@@ -165,9 +161,8 @@ namespace PocketlyCoreKmp { class HybridPriceSubscriptionSpec_cxx; }
 #include "CounterpartyKind.hpp"
 #include "DayTotal.hpp"
 #include "ErrorCode.hpp"
-#include "HybridNotificationSubscriptionSpec.hpp"
 #include "HybridPocketlyCoreSpec.hpp"
-#include "HybridPriceSubscriptionSpec.hpp"
+#include "HybridSubscriptionSpec.hpp"
 #include "MoneyParseError.hpp"
 #include "MoneyParseResult.hpp"
 #include "NetworkSimulation.hpp"
@@ -223,17 +218,17 @@ namespace PocketlyCoreKmp { class HybridPriceSubscriptionSpec_cxx; }
  */
 namespace margelo::nitro::pocketly::bridge::swift {
 
-  // pragma MARK: std::shared_ptr<HybridPriceSubscriptionSpec>
+  // pragma MARK: std::shared_ptr<HybridSubscriptionSpec>
   /**
-   * Specialized version of `std::shared_ptr<HybridPriceSubscriptionSpec>`.
+   * Specialized version of `std::shared_ptr<HybridSubscriptionSpec>`.
    */
-  using std__shared_ptr_HybridPriceSubscriptionSpec_ = std::shared_ptr<HybridPriceSubscriptionSpec>;
-  std::shared_ptr<HybridPriceSubscriptionSpec> create_std__shared_ptr_HybridPriceSubscriptionSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridPriceSubscriptionSpec_(std__shared_ptr_HybridPriceSubscriptionSpec_ cppType);
+  using std__shared_ptr_HybridSubscriptionSpec_ = std::shared_ptr<HybridSubscriptionSpec>;
+  std::shared_ptr<HybridSubscriptionSpec> create_std__shared_ptr_HybridSubscriptionSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridSubscriptionSpec_(std__shared_ptr_HybridSubscriptionSpec_ cppType);
   
-  // pragma MARK: std::weak_ptr<HybridPriceSubscriptionSpec>
-  using std__weak_ptr_HybridPriceSubscriptionSpec_ = std::weak_ptr<HybridPriceSubscriptionSpec>;
-  inline std__weak_ptr_HybridPriceSubscriptionSpec_ weakify_std__shared_ptr_HybridPriceSubscriptionSpec_(const std::shared_ptr<HybridPriceSubscriptionSpec>& strong) noexcept { return strong; }
+  // pragma MARK: std::weak_ptr<HybridSubscriptionSpec>
+  using std__weak_ptr_HybridSubscriptionSpec_ = std::weak_ptr<HybridSubscriptionSpec>;
+  inline std__weak_ptr_HybridSubscriptionSpec_ weakify_std__shared_ptr_HybridSubscriptionSpec_(const std::shared_ptr<HybridSubscriptionSpec>& strong) noexcept { return strong; }
   
   // pragma MARK: Result<void>
   using Result_void_ = Result<void>;
@@ -243,18 +238,6 @@ namespace margelo::nitro::pocketly::bridge::swift {
   inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
     return Result<void>::withError(error);
   }
-  
-  // pragma MARK: std::shared_ptr<HybridNotificationSubscriptionSpec>
-  /**
-   * Specialized version of `std::shared_ptr<HybridNotificationSubscriptionSpec>`.
-   */
-  using std__shared_ptr_HybridNotificationSubscriptionSpec_ = std::shared_ptr<HybridNotificationSubscriptionSpec>;
-  std::shared_ptr<HybridNotificationSubscriptionSpec> create_std__shared_ptr_HybridNotificationSubscriptionSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridNotificationSubscriptionSpec_(std__shared_ptr_HybridNotificationSubscriptionSpec_ cppType);
-  
-  // pragma MARK: std::weak_ptr<HybridNotificationSubscriptionSpec>
-  using std__weak_ptr_HybridNotificationSubscriptionSpec_ = std::weak_ptr<HybridNotificationSubscriptionSpec>;
-  inline std__weak_ptr_HybridNotificationSubscriptionSpec_ weakify_std__shared_ptr_HybridNotificationSubscriptionSpec_(const std::shared_ptr<HybridNotificationSubscriptionSpec>& strong) noexcept { return strong; }
   
   // pragma MARK: std::shared_ptr<Promise<void>>
   /**
@@ -1730,13 +1713,13 @@ namespace margelo::nitro::pocketly::bridge::swift {
     return Result<std::shared_ptr<Promise<std::string>>>::withError(error);
   }
   
-  // pragma MARK: Result<std::shared_ptr<HybridNotificationSubscriptionSpec>>
-  using Result_std__shared_ptr_HybridNotificationSubscriptionSpec__ = Result<std::shared_ptr<HybridNotificationSubscriptionSpec>>;
-  inline Result_std__shared_ptr_HybridNotificationSubscriptionSpec__ create_Result_std__shared_ptr_HybridNotificationSubscriptionSpec__(const std::shared_ptr<HybridNotificationSubscriptionSpec>& value) noexcept {
-    return Result<std::shared_ptr<HybridNotificationSubscriptionSpec>>::withValue(value);
+  // pragma MARK: Result<std::shared_ptr<HybridSubscriptionSpec>>
+  using Result_std__shared_ptr_HybridSubscriptionSpec__ = Result<std::shared_ptr<HybridSubscriptionSpec>>;
+  inline Result_std__shared_ptr_HybridSubscriptionSpec__ create_Result_std__shared_ptr_HybridSubscriptionSpec__(const std::shared_ptr<HybridSubscriptionSpec>& value) noexcept {
+    return Result<std::shared_ptr<HybridSubscriptionSpec>>::withValue(value);
   }
-  inline Result_std__shared_ptr_HybridNotificationSubscriptionSpec__ create_Result_std__shared_ptr_HybridNotificationSubscriptionSpec__(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<HybridNotificationSubscriptionSpec>>::withError(error);
+  inline Result_std__shared_ptr_HybridSubscriptionSpec__ create_Result_std__shared_ptr_HybridSubscriptionSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridSubscriptionSpec>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<NotificationList>>>
@@ -1764,15 +1747,6 @@ namespace margelo::nitro::pocketly::bridge::swift {
   }
   inline Result_MoneyParseResult_ create_Result_MoneyParseResult_(const std::exception_ptr& error) noexcept {
     return Result<MoneyParseResult>::withError(error);
-  }
-  
-  // pragma MARK: Result<std::shared_ptr<HybridPriceSubscriptionSpec>>
-  using Result_std__shared_ptr_HybridPriceSubscriptionSpec__ = Result<std::shared_ptr<HybridPriceSubscriptionSpec>>;
-  inline Result_std__shared_ptr_HybridPriceSubscriptionSpec__ create_Result_std__shared_ptr_HybridPriceSubscriptionSpec__(const std::shared_ptr<HybridPriceSubscriptionSpec>& value) noexcept {
-    return Result<std::shared_ptr<HybridPriceSubscriptionSpec>>::withValue(value);
-  }
-  inline Result_std__shared_ptr_HybridPriceSubscriptionSpec__ create_Result_std__shared_ptr_HybridPriceSubscriptionSpec__(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<HybridPriceSubscriptionSpec>>::withError(error);
   }
 
 } // namespace margelo::nitro::pocketly::bridge::swift
