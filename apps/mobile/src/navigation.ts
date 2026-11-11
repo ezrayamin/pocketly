@@ -45,4 +45,6 @@ export type RootStackParamList = {
   MyQr: undefined;
   /** F9 (FR-NOTIF-03): the bell's list; opening it marks all read. */
   Notifications: undefined;
+  /** F10 (FR-INV-02): one market (a PRICE_MARKETS code), on the Invest tab's stream. */
+  AssetDetail: { symbol: string };
 };

@@ -15,6 +15,9 @@ import { TransactionDetailScreen } from './src/features/history/TransactionDetai
 import { HomeScreen } from './src/features/home/HomeScreen';
 import { NotificationsProvider } from './src/features/notifications/NotificationsProvider';
 import { NotificationsScreen } from './src/features/notifications/NotificationsScreen';
+import { AssetDetailScreen } from './src/features/invest/AssetDetailScreen';
+import { InvestProvider } from './src/features/invest/InvestProvider';
+import { InvestScreen } from './src/features/invest/InvestScreen';
 import { ProfileScreen } from './src/features/profile/ProfileScreen';
 import { MyQrScreen } from './src/features/qr/MyQrScreen';
 import { QrAmountScreen } from './src/features/qr/QrAmountScreen';
@@ -53,6 +56,8 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
   const [tab, setTab] = useState<TabKey>(initialTab);
   // History mounts on first visit, then stays mounted (keeps its list and scroll) like Home.
   const [historyVisited, setHistoryVisited] = useState(initialTab === 'history');
+  // Invest (F10) mounts on first visit too; mounting it starts the price stream (ADR-0019 §8).
+  const [investVisited, setInvestVisited] = useState(initialTab === 'invest');
   const [historyScrollToTop, setHistoryScrollToTop] = useState(0);
   const [devMenuOpen, setDevMenuOpen] = useState(false);
   // A Modal is its own window, above the lock screen: keep it hidden while locked.
@@ -75,6 +80,7 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
       return;
     }
     if (next === 'history') setHistoryVisited(true);
+    if (next === 'invest') setInvestVisited(true);
     setTab(next);
   };
 
@@ -114,6 +120,11 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
           <HistoryScreen reloadToken={homeRefresh} scrollToTopToken={historyScrollToTop} />
         </View>
       )}
+      {investVisited && (
+        <View style={[styles.screen, tab !== 'invest' && styles.hidden]}>
+          <InvestScreen />
+        </View>
+      )}
       {tab === 'profile' && (
         <View style={styles.screen}>
           <ProfileScreen onOpenDevMenu={() => setDevMenuOpen(true)} lockSkipped={lockSkipped} />
@@ -126,6 +137,7 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
   return (
     <SafeAreaProvider>
       {/* F9: banners wait while the lock screen, the privacy cover or the developer menu is up (ADR-0017 §4). */}
+      <InvestProvider>
       <NotificationsProvider
         held={locked || devMenuOpen}
         refreshToken={homeRefresh}
@@ -157,9 +169,11 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
             <Stack.Screen name="QrResult" component={QrResultScreen} options={{ gestureEnabled: false }} />
             <Stack.Screen name="MyQr" component={MyQrScreen} options={{ presentation: 'modal' }} />
             <Stack.Screen name="Notifications" component={NotificationsScreen} />
+            <Stack.Screen name="AssetDetail" component={AssetDetailScreen} />
           </Stack.Navigator>
         </NavigationContainer>
       </NotificationsProvider>
+      </InvestProvider>
       {DEV_TOOLS_ENABLED && (
         <DevMenu
           visible={devMenuOpen && !locked}

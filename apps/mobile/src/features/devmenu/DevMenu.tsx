@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DEFAULT_DAILY_LIMIT_MINOR, LIVE_DATASET } from '@pocketly/core-contract';
@@ -9,6 +9,7 @@ import { core, deviceTimeZone } from '../../core';
 import { colors, radius, spacing, type } from '../../theme/tokens';
 import { useAuthControls } from '../auth/AuthGate';
 import { toUserError } from '../errors';
+import { getPriceSource, onPriceSourceChange, setPriceSource } from '../invest/priceSettings';
 
 /**
  * F11 Developer Menu (when DEV_TOOLS_ENABLED, ADR-0008): drive the fake backend so
@@ -29,6 +30,8 @@ export function DevMenu({ visible, onClose, lockSkipped }: { visible: boolean; o
   const [sim, setSim] = useState(() => core.getNetworkSimulation());
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [priceSource, setPriceSourceState] = useState(getPriceSource);
+  useEffect(() => onPriceSourceChange(setPriceSourceState), []);
 
   const apply = (next: Partial<typeof sim>) => {
     const merged = { ...sim, ...next };
@@ -184,6 +187,39 @@ export function DevMenu({ visible, onClose, lockSkipped }: { visible: boolean; o
                 testID="devmenu-decline-topups"
               />
             </View>
+          </View>
+
+          <Text style={styles.section}>PRICES (F10)</Text>
+          <View style={styles.card}>
+            <View style={styles.rateRow}>
+              <View style={styles.optionText}>
+                <Text style={styles.optionLabel} nativeID="simulated-prices-label">
+                  Simulated prices
+                </Text>
+                <Text style={styles.optionHint}>The core's seeded feed instead of Binance: offline demos, or where Binance can't be reached.</Text>
+              </View>
+              <Switch
+                value={priceSource === 'SIMULATED'}
+                onValueChange={(on) => setPriceSource(on ? 'SIMULATED' : 'LIVE')}
+                trackColor={{ true: colors.primary, false: colors.surfaceRaised }}
+                accessibilityLabel="Simulated prices"
+                accessibilityLabelledBy="simulated-prices-label"
+                testID="devmenu-simulated-prices"
+              />
+            </View>
+          </View>
+          <View style={styles.actions}>
+            <Pressable
+              style={styles.button}
+              onPress={() => {
+                core.dropPriceConnection();
+                setStatus('Price connection dropped: it reconnects with backoff (FR-INV-03)');
+              }}
+              accessibilityRole="button"
+              testID="devmenu-drop-prices"
+            >
+              <Text style={styles.buttonText}>Drop price connection</Text>
+            </Pressable>
           </View>
 
           <Text style={styles.section}>DATA</Text>
