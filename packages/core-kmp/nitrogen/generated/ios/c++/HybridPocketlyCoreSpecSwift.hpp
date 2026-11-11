@@ -136,6 +136,8 @@ namespace margelo::nitro::pocketly { struct NotificationList; }
 namespace margelo::nitro::pocketly { struct MoneyParseResult; }
 // Forward declaration of `MoneyParseError` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class MoneyParseError; }
+// Forward declaration of `PriceBatch` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceBatch; }
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
 
@@ -207,6 +209,7 @@ namespace margelo::nitro::pocketly { struct PriceTick; }
 #include "NotificationList.hpp"
 #include "MoneyParseResult.hpp"
 #include "MoneyParseError.hpp"
+#include "PriceBatch.hpp"
 #include "PriceTick.hpp"
 
 #include "PocketlyCoreKmp-Swift-Cxx-Umbrella.hpp"
@@ -591,8 +594,8 @@ namespace margelo::nitro::pocketly {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, double intervalMs, double seed, const std::function<void(const std::vector<PriceTick>& /* ticks */)>& onTicks) override {
-      auto __result = _swiftPart.subscribePrices(symbols, std::forward<decltype(intervalMs)>(intervalMs), std::forward<decltype(seed)>(seed), onTicks);
+    inline std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) override {
+      auto __result = _swiftPart.subscribePrices(symbols, std::forward<decltype(ticksPerSymbolPerSecond)>(ticksPerSymbolPerSecond), std::forward<decltype(batchIntervalMs)>(batchIntervalMs), durationMs, std::forward<decltype(seed)>(seed), onBatch);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

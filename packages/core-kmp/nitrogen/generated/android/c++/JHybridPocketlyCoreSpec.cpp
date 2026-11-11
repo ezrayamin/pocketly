@@ -131,6 +131,8 @@ namespace margelo::nitro::pocketly { struct BiometricPromptText; }
 namespace margelo::nitro::pocketly { struct TransferAuth; }
 // Forward declaration of `TransferAuthMethod` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class TransferAuthMethod; }
+// Forward declaration of `PriceBatch` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceBatch; }
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
 
@@ -268,8 +270,10 @@ namespace margelo::nitro::pocketly { struct PriceTick; }
 #include <functional>
 #include "JFunc_void_std__vector_AppNotification_.hpp"
 #include <NitroModules/JNICallable.hpp>
+#include "PriceBatch.hpp"
+#include "JFunc_void_PriceBatch.hpp"
+#include "JPriceBatch.hpp"
 #include "PriceTick.hpp"
-#include "JFunc_void_std__vector_PriceTick_.hpp"
 #include "JPriceTick.hpp"
 
 namespace margelo::nitro::pocketly {
@@ -846,8 +850,8 @@ namespace margelo::nitro::pocketly {
     auto __result = method(_javaPart, jni::make_jstring(input));
     return __result->toCpp();
   }
-  std::shared_ptr<HybridSubscriptionSpec> JHybridPocketlyCoreSpec::subscribePrices(const std::vector<std::string>& symbols, double intervalMs, double seed, const std::function<void(const std::vector<PriceTick>& /* ticks */)>& onTicks) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridSubscriptionSpec::JavaPart>(jni::alias_ref<jni::JArrayClass<jni::JString>> /* symbols */, double /* intervalMs */, double /* seed */, jni::alias_ref<JFunc_void_std__vector_PriceTick_::javaobject> /* onTicks */)>("subscribePrices_cxx");
+  std::shared_ptr<HybridSubscriptionSpec> JHybridPocketlyCoreSpec::subscribePrices(const std::vector<std::string>& symbols, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridSubscriptionSpec::JavaPart>(jni::alias_ref<jni::JArrayClass<jni::JString>> /* symbols */, double /* ticksPerSymbolPerSecond */, double /* batchIntervalMs */, jni::alias_ref<jni::JDouble> /* durationMs */, double /* seed */, jni::alias_ref<JFunc_void_PriceBatch::javaobject> /* onBatch */)>("subscribePrices_cxx");
     auto __result = method(_javaPart, [&](auto&& __input) {
       size_t __size = __input.size();
       jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
@@ -857,7 +861,7 @@ namespace margelo::nitro::pocketly {
         __array->setElement(__i, *__elementJni);
       }
       return __array;
-    }(symbols), intervalMs, seed, JFunc_void_std__vector_PriceTick__cxx::fromCpp(onTicks));
+    }(symbols), ticksPerSymbolPerSecond, batchIntervalMs, durationMs.has_value() ? jni::JDouble::valueOf(durationMs.value()) : nullptr, seed, JFunc_void_PriceBatch_cxx::fromCpp(onBatch));
     return __result->getJHybridSubscriptionSpec();
   }
 

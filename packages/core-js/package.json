@@ -9,6 +9,7 @@
   "scripts": {
     "test": "jest",
     "golden": "tsx scripts/generateGolden.ts",
+    "stream": "tsx scripts/generateStream.ts",
     "fixtures": "tsx scripts/generateFixtures.ts",
     "sql:generate": "tsx scripts/generateSql.ts"
   },

@@ -6,7 +6,46 @@ export const MAX_AMOUNT_MINOR = 9_999_999_999_999;
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
 export const MAX_INGEST_ERRORS = 20;
-export const DEFAULT_PRICE_INTERVAL_MS = 100;
+
+// ── Price stream (BM-05, FR-INV-04; ADR-0018). Kotlin: shared/.../sync/PriceFeed.kt ──
+/**
+ * The feed's 20 assets and their starting prices in minor units. All are at least $10.00, so a
+ * 1–50 bps step usually moves the price by whole cents.
+ */
+export const PRICE_SYMBOLS: Readonly<Record<string, MinorUnits>> = {
+  BTC: 6_500_000,
+  ETH: 350_000,
+  SOL: 15_000,
+  BNB: 60_000,
+  BCH: 45_000,
+  LTC: 8_500,
+  AVAX: 3_500,
+  LINK: 1_800,
+  DOT: 1_200,
+  ATOM: 1_000,
+  UNI: 1_100,
+  AAVE: 15_000,
+  XMR: 16_000,
+  ETC: 2_600,
+  MKR: 200_000,
+  COMP: 6_000,
+  XAU: 240_000,
+  XAG: 3_000,
+  XPT: 95_000,
+  XPD: 100_000,
+};
+export const PRICE_MAX_SYMBOLS = 20;
+/** Per symbol: normal BM-05 is 20 × 10 = 200 messages/s, heavy 20 × 50 = 1,000. */
+export const DEFAULT_PRICE_TICKS_PER_SYMBOL_PER_SECOND = 10;
+export const PRICE_MAX_TICKS_PER_SYMBOL_PER_SECOND = 200;
+/** One batch per window: 250 ms is 4 updates/s (FR-INV-04). */
+export const DEFAULT_PRICE_BATCH_INTERVAL_MS = 250;
+export const PRICE_MIN_BATCH_INTERVAL_MS = 50;
+export const PRICE_MAX_BATCH_INTERVAL_MS = 5_000;
+export const PRICE_MIN_DURATION_MS = 100;
+export const PRICE_MAX_DURATION_MS = 60_000;
+/** How often the core takes the messages that are due. */
+export const PRICE_FEED_TIMER_MS = 10;
 
 /** 2026-10-01T12:00:00Z */
 export const DEFAULT_NOW_MILLIS = 1_790_856_000_000;

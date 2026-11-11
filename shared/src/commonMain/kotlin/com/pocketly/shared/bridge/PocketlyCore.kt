@@ -32,7 +32,7 @@ import com.pocketly.shared.domain.OtpVerifyOutcome
 import com.pocketly.shared.domain.OtpVerifyResult
 import com.pocketly.shared.domain.PhoneCheck
 import com.pocketly.shared.domain.PinCheck
-import com.pocketly.shared.domain.PriceTick
+import com.pocketly.shared.domain.PriceBatch
 import com.pocketly.shared.domain.SpendingCalculator
 import com.pocketly.shared.domain.SpendingSummary
 import com.pocketly.shared.domain.StaleInfo
@@ -63,9 +63,10 @@ import com.pocketly.shared.security.PinPolicy
 import com.pocketly.shared.security.SecureStore
 import com.pocketly.shared.security.platformPinCrypto
 import com.pocketly.shared.sync.EventSync
+import com.pocketly.shared.sync.FeedConfig
 import com.pocketly.shared.sync.LedgerSync
-import com.pocketly.shared.sync.PriceFeed
 import com.pocketly.shared.sync.PaymentFlow
+import com.pocketly.shared.sync.priceBatchFlow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -409,19 +410,38 @@ class PocketlyCore internal constructor(
 
     fun parseMoney(input: String): MoneyParseResult = MoneyFormatter.parse(input)
 
-    // ── Streams (BM-05, NFR-ARCH-04) ──────────────────────────────────────
+    // ── Streams (BM-05, FR-INV-04, NFR-ARCH-04; ADR-0018) ─────────────────
 
-    fun priceTicks(symbols: List<String>, intervalMs: Long, seed: Int): Flow<List<PriceTick>> =
-        PriceFeed.ticks(symbols, intervalMs, seed)
+    /**
+     * Live prices: the fake feed's JSON messages, parsed and batched by feed time. Validates now
+     * (CoreException(INVALID_ARGUMENT)).
+     */
+    @Throws(CoreException::class)
+    fun priceBatches(
+        symbols: List<String>,
+        ticksPerSymbolPerSecond: Int?,
+        batchIntervalMs: Int?,
+        durationMs: Int?,
+        seed: Int?,
+    ): Flow<PriceBatch> {
+        return priceBatchFlow(FeedConfig.of(symbols, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed), null)
+    }
 
-    /** Callback form of [priceTicks] for the native adapters (Swift can't collect a Flow directly). */
+    /**
+     * Callback form of [priceBatches] for the native adapters (Swift can't collect a Flow
+     * directly). ADR-0018 §4: parsing and batching run on [streamScope] (Dispatchers.Default),
+     * off the JS thread; [onBatch] is called once per batch.
+     */
+    @Throws(CoreException::class)
     fun subscribePrices(
         symbols: List<String>,
-        intervalMs: Long,
-        seed: Int,
-        onTicks: (List<PriceTick>) -> Unit,
+        ticksPerSymbolPerSecond: Int?,
+        batchIntervalMs: Int?,
+        durationMs: Int?,
+        seed: Int?,
+        onBatch: (PriceBatch) -> Unit,
     ): Cancellable {
-        val job = priceTicks(symbols, intervalMs, seed).onEach(onTicks).launchIn(streamScope)
+        val job = priceBatches(symbols, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed).onEach(onBatch).launchIn(streamScope)
         return Cancellable { job.cancel() }
     }
 

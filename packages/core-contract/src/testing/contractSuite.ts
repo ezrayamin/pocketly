@@ -13,6 +13,7 @@ import { BM10_MAX_ITERATIONS } from '../benchConstants';
 import {
   DEFAULT_DAILY_LIMIT_MINOR,
   PENDING_RESOLVE_MAX_MS,
+  PRICE_SYMBOLS,
   RECENT_CONTACTS_LIMIT,
   TRANSFER_MIN_MINOR,
   DEFAULT_AUTO_LOCK_MS,
@@ -51,7 +52,8 @@ import type {
   Contact,
   DatasetConfig,
   NetworkSimulation,
-  PriceTick,
+  PriceBatch,
+  PriceStreamOptions,
   Transaction,
   TransferResult,
   Wallet,
@@ -64,6 +66,7 @@ import network from '../../fixtures/network.json';
 import phoneFixture from '../../fixtures/phone.json';
 import pin from '../../fixtures/pin.json';
 import qrFixture from '../../fixtures/qr.json';
+import stream from '../../fixtures/stream.json';
 import { TEST_PHONE, verifyTestPhone } from './onboarding';
 import timeZones from '../../fixtures/time-zones.json';
 import topUpFixture from '../../fixtures/topup.json';
@@ -108,26 +111,30 @@ export async function readAllTransactions(core: Core, limit = 20): Promise<Trans
   return all;
 }
 
+/** Every batch of a finite feed, through its final one (fails after `timeoutMs`). */
 export function collectPriceBatches(
   core: Core,
   symbols: string[],
-  batches: number,
-  seed: number,
-): Promise<PriceTick[][]> {
-  return new Promise((resolve) => {
-    const out: PriceTick[][] = [];
+  options: PriceStreamOptions,
+  timeoutMs = 15_000,
+): Promise<PriceBatch[]> {
+  return new Promise((resolve, reject) => {
+    const out: PriceBatch[] = [];
+    const timer = setTimeout(() => {
+      sub.unsubscribe();
+      reject(new Error(`no final batch after ${timeoutMs} ms (${out.length} batches)`));
+    }, timeoutMs);
     const sub = core.subscribePrices(
       symbols,
-      (ticks) => {
-        if (out.length < batches) {
-          out.push(ticks);
-        }
-        if (out.length === batches) {
+      (batch) => {
+        out.push(batch);
+        if (batch.final) {
+          clearTimeout(timer);
           sub.unsubscribe();
           resolve(out);
         }
       },
-      { intervalMs: 5, seed },
+      options,
     );
   });
 }
@@ -417,10 +424,47 @@ export function runContractSuite(name: string, createCore: CoreFactory): void {
       });
     });
 
-    describe('subscribePrices (BM-05, NFR-ARCH-04)', () => {
-      it('emits the golden deterministic tick sequence', async () => {
-        const { symbols, seed, batches } = golden.prices;
-        expect(await collectPriceBatches(core, symbols, batches.length, seed)).toEqual(batches);
+    describe('subscribePrices (BM-05, FR-INV-04, ADR-0018)', () => {
+      it.each(stream.feeds.map((f) => [f.name, f] as const))(
+        'feed "%s": the fixture\'s batches, then nothing after the final one',
+        async (_, feed) => {
+          const batches = await collectPriceBatches(core, feed.symbols, feed.options);
+          expect(batches).toEqual(feed.batches);
+          expect(batches.filter((b) => b.final)).toHaveLength(1);
+          expect(batches.slice(0, -1).every((b) => b.ticks.length > 0)).toBe(true);
+        },
+        20_000,
+      );
+
+      it.each([
+        ['no symbols', [], {}],
+        ['21 symbols', [...Object.keys(PRICE_SYMBOLS), 'BTC'], {}],
+        ['a duplicate', ['BTC', 'BTC'], {}],
+        ['an unknown symbol', ['BTC', 'DOGE'], {}],
+        ['0 ticks per second', ['BTC'], { ticksPerSymbolPerSecond: 0 }],
+        ['201 ticks per second', ['BTC'], { ticksPerSymbolPerSecond: 201 }],
+        ['a fractional rate', ['BTC'], { ticksPerSymbolPerSecond: 1.5 }],
+        ['a 49 ms window', ['BTC'], { batchIntervalMs: 49 }],
+        ['a 5,001 ms window', ['BTC'], { batchIntervalMs: 5001 }],
+        ['a 99 ms feed', ['BTC'], { durationMs: 99 }],
+        ['a 60,001 ms feed', ['BTC'], { durationMs: 60_001 }],
+        ['a seed beyond 32 bits', ['BTC'], { seed: 2 ** 31 }],
+      ] as [string, string[], PriceStreamOptions][])('%s is INVALID_ARGUMENT', (_, symbols, options) => {
+        expect(() => core.subscribePrices(symbols, () => {}, options)).toThrow(
+          expect.objectContaining({ code: 'INVALID_ARGUMENT' }),
+        );
+      });
+
+      it('unsubscribe stops delivery', async () => {
+        const got: PriceBatch[] = [];
+        const sub = core.subscribePrices(['BTC', 'ETH'], (b) => got.push(b), { batchIntervalMs: 50, ticksPerSymbolPerSecond: 100 });
+        await new Promise((r) => setTimeout(r, 300));
+        sub.unsubscribe();
+        const seen = got.length;
+        expect(seen).toBeGreaterThan(0);
+        await new Promise((r) => setTimeout(r, 300));
+        expect(got).toHaveLength(seen);
+        expect(got.every((b) => !b.final)).toBe(true); // endless: no final batch
       });
     });
 

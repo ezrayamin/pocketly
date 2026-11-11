@@ -11,18 +11,19 @@ import com.pocketly.shared.domain.DatasetConfig
 import com.pocketly.shared.domain.ErrorCode
 import com.pocketly.shared.domain.NetworkMode
 import com.pocketly.shared.domain.NetworkSimulation
-import com.pocketly.shared.domain.PriceTick
+import com.pocketly.shared.domain.PriceBatch
 import com.pocketly.shared.domain.TransactionStatus
 import com.pocketly.shared.domain.TxFilter
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Behaviour checks on in-memory SQLite. Exact-value parity is in contract/ContractFixturesTest. */
@@ -69,21 +70,46 @@ class PocketlyCoreTest {
         assertEquals(ErrorCode.INVALID_ARGUMENT, assertFailsWith<CoreException> { core.computeSpendingSummary("2026-13") }.code)
     }
 
+    // Price stream (ADR-0018). Real time: the feed's clock is TimeSource.Monotonic, not runTest's.
+
     @Test
-    fun priceFlowIsDeterministic() = runTest {
-        val a = core.priceTicks(listOf("BTC", "ETH"), 1, 7).take(3).toList()
-        val b = core.priceTicks(listOf("BTC", "ETH"), 1, 7).take(3).toList()
-        assertEquals(a, b)
-        assertEquals(listOf(1, 2, 3), a.map { it.first().seq })
+    fun priceStreamEndsWithOneFinalBatch() = runBlocking {
+        val batches = withTimeout(10_000) { core.priceBatches(listOf("BTC", "ETH"), 50, 100, 500, 3).toList() }
+        assertEquals(1, batches.count { it.final })
+        assertTrue(batches.last().final)
+        assertTrue(batches.dropLast(1).all { it.ticks.isNotEmpty() })
+        assertEquals(batches.map { it.window }.sorted(), batches.map { it.window })
+        // 2 symbols × 50/s × 0.5 s
+        assertEquals(50, batches.last().messagesParsed + batches.last().messagesRejected)
     }
 
     @Test
-    fun callbackSubscriptionCancels() = runTest {
-        val received = CompletableDeferred<List<PriceTick>>()
-        val sub = core.subscribePrices(listOf("SOL"), 1, 1) { received.complete(it) }
-        assertEquals("SOL", received.await().first().symbol)
+    fun callbackSubscriptionCancels() = runBlocking {
+        val first = CompletableDeferred<PriceBatch>()
+        val count = AtomicInteger()
+        val sub = core.subscribePrices(listOf("SOL"), 100, 50, null, 1) {
+            count.incrementAndGet()
+            first.complete(it)
+        }
+        assertEquals("SOL", withTimeout(5_000) { first.await() }.ticks.first().symbol)
         sub.cancel()
-        assertNull(core.priceTicks(emptyList(), 1, 1).first().firstOrNull())
+        delay(50) // a batch already handed over may still land
+        val seen = count.get()
+        delay(300)
+        assertEquals(seen, count.get())
+    }
+
+    @Test
+    fun badPriceArgumentsAreInvalid() {
+        val bad = listOf<() -> Unit>(
+            { core.priceBatches(emptyList(), null, null, null, null) },
+            { core.priceBatches(listOf("BTC", "BTC"), null, null, null, null) },
+            { core.priceBatches(listOf("DOGE"), null, null, null, null) },
+            { core.priceBatches(listOf("BTC"), 201, null, null, null) },
+            { core.priceBatches(listOf("BTC"), null, 49, null, null) },
+            { core.priceBatches(listOf("BTC"), null, null, 60_001, null) },
+        )
+        for (call in bad) assertEquals(ErrorCode.INVALID_ARGUMENT, assertFailsWith<CoreException> { call() }.code)
     }
 
     // Timing on runTest's virtual clock (the JS mirror uses Jest fake timers).

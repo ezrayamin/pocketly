@@ -18,7 +18,7 @@ import type {
   OtpVerifyResult,
   PhoneCheck,
   PinCheck,
-  PriceTick,
+  PriceBatch,
   QrCode,
   QrPaymentDraft,
   QrPaymentReview,
@@ -111,10 +111,13 @@ export interface PocketlyCore extends HybridObject<Platforms> {
   formatMoney(minor: number): string;
   parseMoney(input: string): MoneyParseResult;
 
+  // BM-05 (ADR-0018). One crossing per batch; the core parses and batches on Dispatchers.Default.
   subscribePrices(
     symbols: string[],
-    intervalMs: number,
+    ticksPerSymbolPerSecond: number,
+    batchIntervalMs: number,
+    durationMs: number | undefined,
     seed: number,
-    onTicks: (ticks: PriceTick[]) => void,
+    onBatch: (batch: PriceBatch) => void,
   ): Subscription;
 }

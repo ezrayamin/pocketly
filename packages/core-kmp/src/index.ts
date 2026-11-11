@@ -2,7 +2,8 @@ import { NitroModules } from 'react-native-nitro-modules';
 import {
   DEFAULT_DATASET,
   DEFAULT_PAGE_SIZE,
-  DEFAULT_PRICE_INTERVAL_MS,
+  DEFAULT_PRICE_BATCH_INTERVAL_MS,
+  DEFAULT_PRICE_TICKS_PER_SYMBOL_PER_SECOND,
   toCoreError,
 } from '@pocketly/core-contract';
 import type {
@@ -24,7 +25,7 @@ import type {
   PhoneCheck,
   PinCheck,
   PriceStreamOptions,
-  PriceTick,
+  PriceBatch,
   QrCode,
   QrPaymentDraft,
   QrPaymentReview,
@@ -261,16 +262,23 @@ export class KmpCore implements Core {
 
   subscribePrices(
     symbols: string[],
-    onTicks: (ticks: PriceTick[]) => void,
+    onBatch: (batch: PriceBatch) => void,
     options?: PriceStreamOptions,
   ): Subscription {
-    const sub = this.native.subscribePrices(
-      symbols,
-      options?.intervalMs ?? DEFAULT_PRICE_INTERVAL_MS,
-      options?.seed ?? 1,
-      onTicks,
-    );
-    return { unsubscribe: () => sub.unsubscribe() };
+    // Defaults here, validation in Kotlin (PriceFeed.kt), as jsCore's feedConfig.
+    try {
+      const sub = this.native.subscribePrices(
+        symbols,
+        options?.ticksPerSymbolPerSecond ?? DEFAULT_PRICE_TICKS_PER_SYMBOL_PER_SECOND,
+        options?.batchIntervalMs ?? DEFAULT_PRICE_BATCH_INTERVAL_MS,
+        options?.durationMs,
+        options?.seed ?? 1,
+        onBatch,
+      );
+      return { unsubscribe: () => sub.unsubscribe() };
+    } catch (e) {
+      throw toCoreError(e);
+    }
   }
 
 }

@@ -11,6 +11,7 @@
     "test": "yarn workspace @pocketly/core-js test && yarn workspace @pocketly/mobile test",
     "test:shared": "cd shared && ./gradlew allTests",
     "contract:golden": "yarn workspace @pocketly/core-js golden",
+    "contract:stream": "yarn workspace @pocketly/core-js stream",
     "fixtures": "yarn workspace @pocketly/core-js fixtures",
     "nitrogen": "yarn workspace @pocketly/core-kmp nitrogen",
     "android:js": "yarn workspace @pocketly/mobile android:js",

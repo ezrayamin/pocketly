@@ -879,18 +879,19 @@ open class HybridPocketlyCoreSpec_cxx {
   }
   
   @inline(__always)
-  public final func subscribePrices(symbols: bridge.std__vector_std__string_, intervalMs: Double, seed: Double, onTicks: bridge.Func_void_std__vector_PriceTick_) -> bridge.Result_std__shared_ptr_HybridSubscriptionSpec__ {
+  public final func subscribePrices(symbols: bridge.std__vector_std__string_, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: bridge.std__optional_double_, seed: Double, onBatch: bridge.Func_void_PriceBatch) -> bridge.Result_std__shared_ptr_HybridSubscriptionSpec__ {
     do {
-      let __result = try self.__implementation.subscribePrices(symbols: symbols.map({ __item in String(__item) }), intervalMs: intervalMs, seed: seed, onTicks: { () -> ([PriceTick]) -> Void in
-        let __wrappedFunction = bridge.wrap_Func_void_std__vector_PriceTick_(onTicks)
-        return { (__ticks: [PriceTick]) -> Void in
-          __wrappedFunction.call({ () -> bridge.std__vector_PriceTick_ in
-            var __vector = bridge.create_std__vector_PriceTick_(__ticks.count)
-            for __item in __ticks {
-              __vector.push_back(__item)
-            }
-            return __vector
-          }())
+      let __result = try self.__implementation.subscribePrices(symbols: symbols.map({ __item in String(__item) }), ticksPerSymbolPerSecond: ticksPerSymbolPerSecond, batchIntervalMs: batchIntervalMs, durationMs: { () -> Double? in
+        if bridge.has_value_std__optional_double_(durationMs) {
+          let __unwrapped = bridge.get_std__optional_double_(durationMs)
+          return __unwrapped
+        } else {
+          return nil
+        }
+      }(), seed: seed, onBatch: { () -> (PriceBatch) -> Void in
+        let __wrappedFunction = bridge.wrap_Func_void_PriceBatch(onBatch)
+        return { (__batch: PriceBatch) -> Void in
+          __wrappedFunction.call(__batch)
         }
       }())
       let __resultCpp = { () -> bridge.std__shared_ptr_HybridSubscriptionSpec_ in

@@ -223,11 +223,11 @@ namespace margelo::nitro::pocketly::bridge::swift {
     };
   }
   
-  // pragma MARK: std::function<void(const std::vector<PriceTick>& /* ticks */)>
-  Func_void_std__vector_PriceTick_ create_Func_void_std__vector_PriceTick_(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = PocketlyCoreKmp::Func_void_std__vector_PriceTick_::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::vector<PriceTick>& ticks) mutable -> void {
-      swiftClosure.call(ticks);
+  // pragma MARK: std::function<void(const PriceBatch& /* batch */)>
+  Func_void_PriceBatch create_Func_void_PriceBatch(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = PocketlyCoreKmp::Func_void_PriceBatch::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const PriceBatch& batch) mutable -> void {
+      swiftClosure.call(batch);
     };
   }
   

@@ -391,15 +391,19 @@ final class HybridPocketlyCore: HybridPocketlyCoreSpec {
 
   func subscribePrices(
     symbols: [String],
-    intervalMs: Double,
+    ticksPerSymbolPerSecond: Double,
+    batchIntervalMs: Double,
+    durationMs: Double?,
     seed: Double,
-    onTicks: @escaping (_ ticks: [PriceTick]) -> Void
+    onBatch: @escaping (_ batch: PriceBatch) -> Void
   ) throws -> (any HybridSubscriptionSpec) {
-    let cancellable = core.subscribePrices(
+    let cancellable = try core.subscribePrices(
       symbols: symbols,
-      intervalMs: try convert.toLongExact(value: intervalMs, field: "intervalMs"),
-      seed: try convert.toIntExact(value: seed, field: "seed"),
-      onTicks: { ticks in onTicks(ticks.map { $0.toNitro() }) }
+      ticksPerSymbolPerSecond: KotlinInt(int: convert.toIntExact(value: ticksPerSymbolPerSecond, field: "ticksPerSymbolPerSecond")),
+      batchIntervalMs: KotlinInt(int: convert.toIntExact(value: batchIntervalMs, field: "batchIntervalMs")),
+      durationMs: durationMs.map { KotlinInt(int: try convert.toIntExact(value: $0, field: "durationMs")) },
+      seed: KotlinInt(int: convert.toIntExact(value: seed, field: "seed")),
+      onBatch: { batch in onBatch(batch.toNitro()) }
     )
     return HybridSubscription(cancellable: cancellable)
   }
@@ -527,5 +531,17 @@ private extension PocketlyShared.SpendingSummary {
 private extension PocketlyShared.PriceTick {
   func toNitro() -> PriceTick {
     PriceTick(symbol: symbol, price: Double(price), changeBps: Double(changeBps), seq: Double(seq))
+  }
+}
+
+private extension PocketlyShared.PriceBatch {
+  func toNitro() -> PriceBatch {
+    PriceBatch(
+      window: Double(window),
+      ticks: ticks.map { $0.toNitro() },
+      messagesParsed: Double(messagesParsed),
+      messagesRejected: Double(messagesRejected),
+      final: final
+    )
   }
 }

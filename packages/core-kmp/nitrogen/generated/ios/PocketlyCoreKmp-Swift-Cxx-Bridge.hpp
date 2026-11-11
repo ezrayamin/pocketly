@@ -82,6 +82,8 @@ namespace margelo::nitro::pocketly { enum class PhoneRejectReason; }
 namespace margelo::nitro::pocketly { struct PinCheck; }
 // Forward declaration of `PinRejectReason` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PinRejectReason; }
+// Forward declaration of `PriceBatch` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceBatch; }
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
 // Forward declaration of `QrCode` to properly resolve imports.
@@ -177,6 +179,7 @@ namespace PocketlyCoreKmp { class HybridSubscriptionSpec_cxx; }
 #include "PhoneRejectReason.hpp"
 #include "PinCheck.hpp"
 #include "PinRejectReason.hpp"
+#include "PriceBatch.hpp"
 #include "PriceTick.hpp"
 #include "QrCode.hpp"
 #include "QrKind.hpp"
@@ -1445,26 +1448,26 @@ namespace margelo::nitro::pocketly::bridge::swift {
     return vector;
   }
   
-  // pragma MARK: std::function<void(const std::vector<PriceTick>& /* ticks */)>
+  // pragma MARK: std::function<void(const PriceBatch& /* batch */)>
   /**
-   * Specialized version of `std::function<void(const std::vector<PriceTick>&)>`.
+   * Specialized version of `std::function<void(const PriceBatch&)>`.
    */
-  using Func_void_std__vector_PriceTick_ = std::function<void(const std::vector<PriceTick>& /* ticks */)>;
+  using Func_void_PriceBatch = std::function<void(const PriceBatch& /* batch */)>;
   /**
-   * Wrapper class for a `std::function<void(const std::vector<PriceTick>& / * ticks * /)>`, this can be used from Swift.
+   * Wrapper class for a `std::function<void(const PriceBatch& / * batch * /)>`, this can be used from Swift.
    */
-  class Func_void_std__vector_PriceTick__Wrapper final {
+  class Func_void_PriceBatch_Wrapper final {
   public:
-    explicit Func_void_std__vector_PriceTick__Wrapper(std::function<void(const std::vector<PriceTick>& /* ticks */)>&& func): _function(std::make_unique<std::function<void(const std::vector<PriceTick>& /* ticks */)>>(std::move(func))) {}
-    inline void call(std::vector<PriceTick> ticks) const noexcept {
-      _function->operator()(ticks);
+    explicit Func_void_PriceBatch_Wrapper(std::function<void(const PriceBatch& /* batch */)>&& func): _function(std::make_unique<std::function<void(const PriceBatch& /* batch */)>>(std::move(func))) {}
+    inline void call(PriceBatch batch) const noexcept {
+      _function->operator()(batch);
     }
   private:
-    std::unique_ptr<std::function<void(const std::vector<PriceTick>& /* ticks */)>> _function;
+    std::unique_ptr<std::function<void(const PriceBatch& /* batch */)>> _function;
   } SWIFT_NONCOPYABLE;
-  Func_void_std__vector_PriceTick_ create_Func_void_std__vector_PriceTick_(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_std__vector_PriceTick__Wrapper wrap_Func_void_std__vector_PriceTick_(Func_void_std__vector_PriceTick_ value) noexcept {
-    return Func_void_std__vector_PriceTick__Wrapper(std::move(value));
+  Func_void_PriceBatch create_Func_void_PriceBatch(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_PriceBatch_Wrapper wrap_Func_void_PriceBatch(Func_void_PriceBatch value) noexcept {
+    return Func_void_PriceBatch_Wrapper(std::move(value));
   }
   
   // pragma MARK: std::shared_ptr<HybridPocketlyCoreSpec>

@@ -77,8 +77,8 @@ namespace margelo::nitro::pocketly { struct AppNotification; }
 namespace margelo::nitro::pocketly { struct NotificationList; }
 // Forward declaration of `MoneyParseResult` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct MoneyParseResult; }
-// Forward declaration of `PriceTick` to properly resolve imports.
-namespace margelo::nitro::pocketly { struct PriceTick; }
+// Forward declaration of `PriceBatch` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceBatch; }
 
 #include <NitroModules/Promise.hpp>
 #include "DatasetSeed.hpp"
@@ -118,7 +118,7 @@ namespace margelo::nitro::pocketly { struct PriceTick; }
 #include <functional>
 #include "NotificationList.hpp"
 #include "MoneyParseResult.hpp"
-#include "PriceTick.hpp"
+#include "PriceBatch.hpp"
 
 namespace margelo::nitro::pocketly {
 
@@ -193,7 +193,7 @@ namespace margelo::nitro::pocketly {
       virtual std::shared_ptr<Promise<void>> markNotificationsRead() = 0;
       virtual std::string formatMoney(double minor) = 0;
       virtual MoneyParseResult parseMoney(const std::string& input) = 0;
-      virtual std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, double intervalMs, double seed, const std::function<void(const std::vector<PriceTick>& /* ticks */)>& onTicks) = 0;
+      virtual std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) = 0;
 
     protected:
       // Hybrid Setup

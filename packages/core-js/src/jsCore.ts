@@ -2,10 +2,10 @@ import {
   CoreError,
   DEFAULT_DATASET,
   DEFAULT_PAGE_SIZE,
-  DEFAULT_PRICE_INTERVAL_MS,
   MAX_PAGE_SIZE,
   NOTIFICATIONS_KEPT,
   OTP_LENGTH,
+  PRICE_FEED_TIMER_MS,
   toCoreError,
 } from '@pocketly/core-contract';
 import type {
@@ -27,8 +27,8 @@ import type {
   OtpVerifyResult,
   PhoneCheck,
   PinCheck,
+  PriceBatch,
   PriceStreamOptions,
-  PriceTick,
   QrCode,
   QrPaymentDraft,
   QrPaymentReview,
@@ -66,7 +66,7 @@ import type { SecureStore } from './security/secureStore';
 import { computeSpendingSummary } from './domain/spendingSummary';
 import { EventSync } from './sync/eventSync';
 import { LedgerSync } from './sync/ledgerSync';
-import { PriceFeed } from './sync/priceFeed';
+import { PriceStream, feedConfig, feedSource } from './sync/priceFeed';
 import { PaymentFlow } from './sync/paymentFlow';
 
 const now: () => number =
@@ -434,11 +434,17 @@ export class JsCore implements Core {
 
   subscribePrices(
     symbols: string[],
-    onTicks: (ticks: PriceTick[]) => void,
+    onBatch: (batch: PriceBatch) => void,
     options?: PriceStreamOptions,
   ): Subscription {
-    const feed = new PriceFeed(symbols, options?.seed ?? 1);
-    const handle = setInterval(() => onTicks(feed.step()), options?.intervalMs ?? DEFAULT_PRICE_INTERVAL_MS);
+    const config = feedConfig(symbols, options);
+    // ADR-0018 §4: the JS thread takes what's due every PRICE_FEED_TIMER_MS, where onmessage would run.
+    const stream = new PriceStream(config.symbols, config.batchIntervalMs, feedSource(config), config.durationMs !== undefined);
+    const start = now();
+    const handle = setInterval(() => {
+      for (const batch of stream.step(now() - start)) onBatch(batch);
+      if (stream.finished) clearInterval(handle);
+    }, PRICE_FEED_TIMER_MS);
     return { unsubscribe: () => clearInterval(handle) };
   }
 

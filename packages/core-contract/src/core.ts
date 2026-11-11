@@ -16,8 +16,8 @@ import type {
   OtpVerifyResult,
   PhoneCheck,
   PinCheck,
+  PriceBatch,
   PriceStreamOptions,
-  PriceTick,
   QrCode,
   QrPaymentDraft,
   QrPaymentReview,
@@ -275,10 +275,17 @@ export interface Core {
   formatMoney(minor: MinorUnits): string;
   parseMoney(input: string): MoneyParseResult;
 
-  // ── Streams (BM-05, NFR-ARCH-04) ──────────────────────────────────────
+  // ── Streams (BM-05, FR-INV-04, NFR-ARCH-04; ADR-0018) ─────────────────
+  /**
+   * Live prices for `symbols` (1..PRICE_MAX_SYMBOLS distinct keys of PRICE_SYMBOLS) from the
+   * simulated feed. Every trade arrives as a JSON text message, and the core parses and validates
+   * it where a socket would hand it over (jsCore: the JS thread; kmpCore: a background thread).
+   * `onBatch` gets one batch per window of feed time that had an accepted tick, in window order,
+   * then (with `durationMs`) a `final` batch. Throws INVALID_ARGUMENT for bad symbols or options.
+   */
   subscribePrices(
     symbols: string[],
-    onTicks: (ticks: PriceTick[]) => void,
+    onBatch: (batch: PriceBatch) => void,
     options?: PriceStreamOptions,
   ): Subscription;
 }

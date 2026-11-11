@@ -203,17 +203,38 @@ export interface MoneyParseResult {
   error?: MoneyParseError;
 }
 
+/** One trade on the price feed, as the core parsed it from the feed's JSON message (ADR-0018). */
 export interface PriceTick {
   symbol: string;
   price: MinorUnits;
-  /** Change vs previous tick, in basis points (-50..50). */
+  /** Change vs this symbol's previous accepted tick, in basis points, rounded toward zero; 0 for its first. */
   changeBps: number;
-  /** 1-based tick number within the subscription. */
+  /** The message's sequence number in the feed (1-based, across all symbols). */
   seq: number;
 }
 
+/** What the core hands the UI once per window (FR-INV-04; ADR-0018 §3). */
+export interface PriceBatch {
+  /** The window's index k: its messages have T in [k·batchIntervalMs, (k+1)·batchIntervalMs). */
+  window: number;
+  /** The latest accepted tick of each symbol that traded in the window, in subscription order. */
+  ticks: PriceTick[];
+  /** Messages accepted since subscribing, through the end of this window. */
+  messagesParsed: number;
+  /** Messages rejected since subscribing, through the end of this window. */
+  messagesRejected: number;
+  /** The finite feed's last batch; nothing follows it. The only batch whose ticks may be empty. */
+  final: boolean;
+}
+
 export interface PriceStreamOptions {
-  intervalMs?: number;
+  /** Trades per second per symbol, 1..PRICE_MAX_TICKS_PER_SYMBOL_PER_SECOND (default 10). */
+  ticksPerSymbolPerSecond?: number;
+  /** Window length, PRICE_MIN_BATCH_INTERVAL_MS..PRICE_MAX_BATCH_INTERVAL_MS (default 250). */
+  batchIntervalMs?: number;
+  /** Feed length, PRICE_MIN_DURATION_MS..PRICE_MAX_DURATION_MS; absent: endless. */
+  durationMs?: number;
+  /** Seeds the feed (default 1): the same seed gives the same messages in both cores. */
   seed?: number;
 }
 

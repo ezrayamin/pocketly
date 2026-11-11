@@ -203,12 +203,12 @@ abstract class HybridPocketlyCoreSpec: HybridObject() {
   @Keep
   abstract fun parseMoney(input: String): MoneyParseResult
   
-  abstract fun subscribePrices(symbols: Array<String>, intervalMs: Double, seed: Double, onTicks: (ticks: Array<PriceTick>) -> Unit): HybridSubscriptionSpec
+  abstract fun subscribePrices(symbols: Array<String>, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: (batch: PriceBatch) -> Unit): HybridSubscriptionSpec
   
   @DoNotStrip
   @Keep
-  private fun subscribePrices_cxx(symbols: Array<String>, intervalMs: Double, seed: Double, onTicks: Func_void_std__vector_PriceTick_): HybridSubscriptionSpec {
-    val __result = subscribePrices(symbols, intervalMs, seed, onTicks)
+  private fun subscribePrices_cxx(symbols: Array<String>, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: Func_void_PriceBatch): HybridSubscriptionSpec {
+    val __result = subscribePrices(symbols, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed, onBatch)
     return __result
   }
 

@@ -113,7 +113,20 @@ data class MoneyParseResult(val minor: Money?, val error: MoneyParseError?) {
     }
 }
 
-data class PriceTick(val symbol: String, val price: Money, val changeBps: Int, val seq: Int)
+/** One trade, as the core parsed it from the feed (ADR-0018). [seq] is the feed's 1-based message number. */
+data class PriceTick(val symbol: String, val price: Money, val changeBps: Int, val seq: Long)
+
+/**
+ * One window of feed time (FR-INV-04, ADR-0018 §3): the latest accepted tick per symbol, in
+ * subscription order; counts are cumulative through the window's end. Mirrors core-contract's PriceBatch.
+ */
+data class PriceBatch(
+    val window: Long,
+    val ticks: List<PriceTick>,
+    val messagesParsed: Int,
+    val messagesRejected: Int,
+    val final: Boolean,
+)
 
 /**
  * [nowMillis] set = the fake backend's clock is frozen there (tests, golden, benchmarks);

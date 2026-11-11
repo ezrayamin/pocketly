@@ -17,6 +17,7 @@ import com.pocketly.shared.domain.IngestResult
 import com.pocketly.shared.domain.MoneyParseResult
 import com.pocketly.shared.domain.NetworkMode
 import com.pocketly.shared.domain.NetworkSimulation
+import com.pocketly.shared.domain.PriceBatch
 import com.pocketly.shared.domain.PriceTick
 import com.pocketly.shared.domain.SpendingSummary
 import com.pocketly.shared.domain.Transaction
@@ -28,12 +29,20 @@ import com.pocketly.shared.domain.TransferState
 import com.pocketly.shared.domain.TransferStateMachine
 import com.pocketly.shared.domain.TxFilter
 import com.pocketly.shared.domain.Wallet
-import com.pocketly.shared.sync.PriceFeed
+import com.pocketly.shared.sync.FeedConfig
+import com.pocketly.shared.sync.PriceFeedLimits
+import com.pocketly.shared.sync.PriceStream
+import com.pocketly.shared.sync.TradeParser
+import com.pocketly.shared.sync.feedSource
+import com.pocketly.shared.sync.generateMessages
+import com.pocketly.shared.sync.listSource
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.boolean
@@ -45,6 +54,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
 import java.io.File
+import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -345,15 +355,88 @@ class ContractFixturesTest {
         kotlin.test.assertTrue(updatedAt in before..System.currentTimeMillis())
     }
 
-    // ── prices ─────────────────────────────────────────────────────────────
+    // ── prices (stream.json, ADR-0018) ──────────────────────────────────────
+
+    private val stream = fixture("stream.json")
 
     @Test
-    fun priceTicks() {
-        val prices = golden["prices"]!!.jsonObject
-        val feed = PriceFeed(prices["symbols"]!!.jsonArray.map { it.jsonPrimitive.content }, prices["seed"]!!.jsonPrimitive.int)
-        val actual = JsonArray(List(prices["batches"]!!.jsonArray.size) { JsonArray(feed.step().map { it.toJson() }) })
-        assertEquals(prices["batches"], actual)
+    fun priceSymbols() {
+        assertEquals(stream["symbols"], JsonObject(PriceFeedLimits.SYMBOLS.mapValues { JsonPrimitive(it.value) }))
     }
+
+    @Test
+    fun priceStreamFixtures() = priceStreamChecks()
+
+    /** ADR-0018 §2: no locale anywhere. On an Indonesian phone String.format would write "64123,45". */
+    @Test
+    fun priceStreamFixturesInIndonesianLocale() {
+        val saved = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("id-ID"))
+            assertEquals("1,50", String.format("%.2f", 1.5)) // the locale really is in effect
+            priceStreamChecks()
+        } finally {
+            Locale.setDefault(saved)
+        }
+    }
+
+    private fun priceStreamChecks() {
+        val parse = stream["parse"]!!.jsonObject
+        val parseSymbols = parse["symbols"]!!.strings()
+        for (case in parse["cases"]!!.jsonArray.map { it.jsonObject }) {
+            val parser = TradeParser(parseSymbols)
+            val actual = JsonArray(case["messages"]!!.strings().map { parser.parse(it)?.toJson() ?: JsonNull })
+            assertEquals(case["expect"], actual, "parse: ${case["name"]}")
+        }
+
+        val windows = stream["windows"]!!.jsonObject
+        val windowSymbols = windows["symbols"]!!.strings()
+        val interval = windows["intervalMs"]!!.jsonPrimitive.int
+        for (case in windows["cases"]!!.jsonArray.map { it.jsonObject }) {
+            val messages = case["messages"]!!.jsonArray.map { it.jsonObject["T"]!!.jsonPrimitive.long to it.jsonObject["text"]!!.jsonPrimitive.content }
+            val finite = case["finite"]!!.jsonPrimitive.boolean
+            val once = PriceStream(windowSymbols, interval, listSource(messages), finite).step(Long.MAX_VALUE)
+            assertEquals(case["expect"], JsonArray(once.map { it.toJson() }), "windows: ${case["name"]}")
+            val stepped = PriceStream(windowSymbols, interval, listSource(messages), finite)
+            val inSteps = (0L..1000L step 10).flatMap { stepped.step(it) }
+            assertEquals(case["expect"], JsonArray(inSteps.map { it.toJson() }), "windows in 10 ms steps: ${case["name"]}")
+        }
+
+        for (feed in stream["feeds"]!!.jsonArray.map { it.jsonObject }) {
+            val name = feed["name"]!!.jsonPrimitive.content
+            val options = feed["options"]!!.jsonObject
+            fun option(key: String) = options[key]?.jsonPrimitive?.int
+            val config = FeedConfig.of(
+                feed["symbols"]!!.strings(),
+                option("ticksPerSymbolPerSecond"),
+                option("batchIntervalMs"),
+                option("durationMs"),
+                option("seed"),
+            )
+            val messages = generateMessages(config)
+            assertEquals(feed["messageCount"]!!.jsonPrimitive.int, messages.size, name)
+            assertEquals(feed["messagesHash"]!!.jsonPrimitive.long, fnv1a(messages.joinToString("\n")), name)
+            val first = (feed["messages"] ?: feed["firstMessages"])!!.strings()
+            assertEquals(first, messages.take(first.size), name)
+            for (r in feed["rejected"]!!.jsonArray.map { it.jsonObject }) {
+                assertEquals(r["text"]!!.jsonPrimitive.content, messages[r["i"]!!.jsonPrimitive.int], name)
+            }
+            val batches = PriceStream(config.symbols, config.batchIntervalMs, feedSource(config), finite = true).step(Long.MAX_VALUE)
+            assertEquals(feed["batches"], JsonArray(batches.map { it.toJson() }), name)
+        }
+    }
+}
+
+private fun JsonElement.strings(): List<String> = jsonArray.map { it.jsonPrimitive.content }
+
+/** FNV-1a 32-bit over UTF-16 code units, as stream.json's generator. */
+private fun fnv1a(text: String): Long {
+    var h = 0x811c9dc5.toInt()
+    for (c in text) {
+        h = h xor c.code
+        h *= 0x01000193
+    }
+    return h.toLong() and 0xFFFF_FFFFL
 }
 
 // ── Domain → JSON, in exactly the shape core-contract's TS types use (absent = omitted) ──
@@ -411,4 +494,12 @@ private fun MoneyParseResult.toJson() = JsonObject.of("ok" to ok, "minor" to min
 
 private fun PriceTick.toJson() =
     JsonObject.of("symbol" to symbol, "price" to price.minor, "changeBps" to changeBps, "seq" to seq)
+
+private fun PriceBatch.toJson() = JsonObject.of(
+    "window" to window,
+    "ticks" to JsonArray(ticks.map { it.toJson() }),
+    "messagesParsed" to messagesParsed,
+    "messagesRejected" to messagesRejected,
+    "final" to final,
+)
 

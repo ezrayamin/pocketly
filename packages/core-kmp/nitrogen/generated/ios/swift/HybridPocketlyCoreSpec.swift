@@ -55,7 +55,7 @@ public protocol HybridPocketlyCoreSpec_protocol: HybridObject {
   func markNotificationsRead() throws -> Promise<Void>
   func formatMoney(minor: Double) throws -> String
   func parseMoney(input: String) throws -> MoneyParseResult
-  func subscribePrices(symbols: [String], intervalMs: Double, seed: Double, onTicks: @escaping (_ ticks: [PriceTick]) -> Void) throws -> (any HybridSubscriptionSpec)
+  func subscribePrices(symbols: [String], ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: @escaping (_ batch: PriceBatch) -> Void) throws -> (any HybridSubscriptionSpec)
 }
 
 public extension HybridPocketlyCoreSpec_protocol {

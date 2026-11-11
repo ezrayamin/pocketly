@@ -146,15 +146,19 @@ class HybridPocketlyCore : HybridPocketlyCoreSpec() {
 
     override fun subscribePrices(
         symbols: Array<String>,
-        intervalMs: Double,
+        ticksPerSymbolPerSecond: Double,
+        batchIntervalMs: Double,
+        durationMs: Double?,
         seed: Double,
-        onTicks: (ticks: Array<PriceTick>) -> Unit,
+        onBatch: (batch: PriceBatch) -> Unit,
     ): HybridSubscriptionSpec {
         val cancellable = core.subscribePrices(
             symbols.toList(),
-            BridgeConversions.toLongExact(intervalMs, "intervalMs"),
+            BridgeConversions.toIntExact(ticksPerSymbolPerSecond, "ticksPerSymbolPerSecond"),
+            BridgeConversions.toIntExact(batchIntervalMs, "batchIntervalMs"),
+            durationMs?.let { BridgeConversions.toIntExact(it, "durationMs") },
             BridgeConversions.toIntExact(seed, "seed"),
-        ) { ticks -> onTicks(Array(ticks.size) { ticks[it].toNitro() }) }
+        ) { batch -> onBatch(batch.toNitro()) }
         return HybridSubscription(cancellable)
     }
 }
