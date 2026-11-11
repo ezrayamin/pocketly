@@ -95,13 +95,21 @@ Exchange time `T` is validated but not used for windows: device and exchange clo
 - **Release accepts only `wss://` and `https://`** (NFR-SEC-04). The perf-only replay endpoint
   of BM-05 is its own decision, with BM-05.
 
-### 7. History from klines (FR-INV-02)
+### 7. Candles and 24-hour statistics (FR-INV-02)
 
-`getPriceHistory(code, range, source)` (`range`: `HOUR` | `DAY` | `WEEK`, shown as 1H / 1D / 1W; words because they become native enum cases) returns `{ t, price }[]` close prices in cents from
-`/api/v3/klines`: **1H = 60 × 1m, 1D = 96 × 15m, 1W = 84 × 2h**. Simulated history is generated
-from the seed and the core clock. Errors map to the existing codes (`NETWORK_TIMEOUT`,
-`NETWORK_UNAVAILABLE`, `SERVER_ERROR`); the detail screen offers Retry. The chart moves its last
-point with each batch, so it redraws at most 4 times a second.
+- `getPriceHistory(code, range, source)` (`range`: `HOUR` | `DAY` | `WEEK`, shown as 1H / 1D /
+  1W; words because they become native enum cases) returns **candles**, oldest first:
+  open, high, low, close and turnover (`quoteVolume`), cents of USDT, from `/api/v3/klines`:
+  **1H = 60 × 1m, 1D = 96 × 15m, 1W = 84 × 2h**. A row whose low and high don't hold its open and
+  close is skipped, as is a bad or repeated time.
+- `getPriceStats(codes, source)` returns each market's last 24 hours (open, high, low, last,
+  volume in whole base units, turnover) from one `/api/v3/ticker/24hr?symbols=…` call, in the
+  order asked. It feeds the watchlist's 24h change and the detail screen's 24h strip and grid.
+- Simulated history is a seeded walk from `basePrice` (each candle opens at the previous close);
+  simulated stats are that market's DAY history summed up, so a simulated chart and its stats
+  agree.
+- Errors map to the existing codes (`NETWORK_TIMEOUT`, `NETWORK_UNAVAILABLE`, `SERVER_ERROR`);
+  the screens offer Retry. The chart's last candle moves with each batch, at most 4 times a second.
 
 ### 8. Lifecycle
 
@@ -112,10 +120,26 @@ point with each batch, so it redraws at most 4 times a second.
   connection and a snapshot. No battery drain, no idle disconnects to recover from.
 - The tab and the detail screen share **one** subscription.
 
+### 9. What the screens show, and what they don't (design review, 2026-11-11)
+
+The design (Stitch, "Pockets Digital Wallet App") was followed for layout and look, with these
+departures, so nothing on screen claims data or features the app doesn't have:
+
+- **No stocks, ETFs or search.** The tab lists the ten markets (the design's stream rows:
+  sparkline, price, 24h change, flash) and the BTC / ETH ticker chips; there is nothing to search.
+- **No portfolio card.** The app holds no assets, so any total would be invented.
+- **Trading is shown as "Coming soon", disabled:** Quick Trade, Buy, Sell and Price Alert. F10 is
+  prices only.
+- **No order book, no fundamentals.** Market cap, supply, all-time high and rank aren't in
+  Binance's market data; the detail shows the 24-hour statistics (§7) instead. An order book
+  would need a second stream type.
+- **Candles and volume for 1H / 1D / 1W** (FR-INV-02), no 15m / 4H, no EMA / RSI.
+- Prices say **USDT**, gold says **Gold (PAXG)**, and both screens say **Prices from Binance**.
+
 ## Consequences
 
 - Reviewers who can't reach Binance use **Simulated prices** in the developer menu (README).
-- The bridge grows by `getPriceHistory`, `PricePoint`, `PriceHistory`, two enums and option
+- The bridge grows by `getPriceHistory`, `getPriceStats`, `PriceCandle`, `PriceHistory`, `PriceStats`, two enums and option
   arguments: BM-08 is rerun (ADR-0002's estimate: ~13 KB per item).
 - Prices are cents of USDT; sub-cent precision is dropped on purpose (all ten markets ≥ $5).
 - BM-05 (H2) measures this stream on the Invest tab; how it stays reproducible and off the

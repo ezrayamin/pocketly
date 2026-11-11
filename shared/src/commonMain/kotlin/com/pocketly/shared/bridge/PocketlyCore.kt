@@ -37,6 +37,7 @@ import com.pocketly.shared.domain.PriceBatch
 import com.pocketly.shared.domain.PriceHistory
 import com.pocketly.shared.domain.PriceRange
 import com.pocketly.shared.domain.PriceSource
+import com.pocketly.shared.domain.PriceStats
 import com.pocketly.shared.domain.SpendingCalculator
 import com.pocketly.shared.domain.SpendingSummary
 import com.pocketly.shared.domain.StaleInfo
@@ -76,9 +77,11 @@ import com.pocketly.shared.sync.LedgerSync
 import com.pocketly.shared.sync.PaymentFlow
 import com.pocketly.shared.sync.liveFeed
 import com.pocketly.shared.sync.parseKlines
+import com.pocketly.shared.sync.parseStats
 import com.pocketly.shared.sync.platformPriceTransport
 import com.pocketly.shared.sync.simulatedFeed
 import com.pocketly.shared.sync.simulatedHistory
+import com.pocketly.shared.sync.simulatedStats
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -488,11 +491,7 @@ class PocketlyCore internal constructor(
     @Throws(CoreException::class, CancellationException::class)
     suspend fun getPriceHistory(symbol: String, range: PriceRange, source: PriceSource?): PriceHistory {
         val market = PriceFeedLimits.market(symbol)
-        when (controls.networkSimulation.mode) {
-            NetworkMode.OFFLINE -> throw CoreException(ErrorCode.NETWORK_UNAVAILABLE, "offline (developer menu)")
-            NetworkMode.ALWAYS_FAIL -> throw CoreException(ErrorCode.SERVER_ERROR, "always fail (developer menu)")
-            else -> Unit
-        }
+        checkPriceNetwork()
         if ((source ?: PriceSource.SIMULATED) == PriceSource.SIMULATED) {
             return PriceHistory(symbol, range, simulatedHistory(market, range, backend.now()))
         }
@@ -501,6 +500,30 @@ class PocketlyCore internal constructor(
                 "${PriceFeedLimits.BINANCE_REST_URL}/api/v3/klines?symbol=${market.symbol}&interval=${range.interval}&limit=${range.limit}",
             )
             PriceHistory(symbol, range, parseKlines(text))
+        }
+    }
+
+    /**
+     * The last 24 hours of each market, in the order asked (core-contract's getPriceStats). LIVE: one
+     * Binance /ticker/24hr call; SIMULATED (the default): the simulated DAY history, summed up.
+     */
+    @Throws(CoreException::class, CancellationException::class)
+    suspend fun getPriceStats(symbols: List<String>, source: PriceSource?): List<PriceStats> {
+        val markets = FeedConfig.of(symbols).markets
+        checkPriceNetwork()
+        if ((source ?: PriceSource.SIMULATED) == PriceSource.SIMULATED) return markets.map { simulatedStats(it, backend.now()) }
+        return withContext(Dispatchers.Default) {
+            val list = markets.joinToString("%2C", "%5B", "%5D") { "%22${it.symbol}%22" }
+            parseStats(priceTransport.get("${PriceFeedLimits.BINANCE_REST_URL}/api/v3/ticker/24hr?symbols=$list"), markets)
+        }
+    }
+
+    /** ADR-0019 §5: the developer menu's down modes apply to price requests from both sources. */
+    private fun checkPriceNetwork() {
+        when (controls.networkSimulation.mode) {
+            NetworkMode.OFFLINE -> throw CoreException(ErrorCode.NETWORK_UNAVAILABLE, "offline (developer menu)")
+            NetworkMode.ALWAYS_FAIL -> throw CoreException(ErrorCode.SERVER_ERROR, "always fail (developer menu)")
+            else -> Unit
         }
     }
 

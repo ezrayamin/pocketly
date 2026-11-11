@@ -26,7 +26,7 @@ data class PriceHistory(
   val range: PriceRange,
   @DoNotStrip
   @Keep
-  val points: Array<PricePoint>
+  val candles: Array<PriceCandle>
 ) {
   /* primary constructor */
 
@@ -35,14 +35,14 @@ data class PriceHistory(
     if (other !is PriceHistory) return false
     return Objects.deepEquals(this.symbol, other.symbol)
       && Objects.deepEquals(this.range, other.range)
-      && Objects.deepEquals(this.points, other.points)
+      && Objects.deepEquals(this.candles, other.candles)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
       symbol,
       range,
-      points
+      candles
     ).contentDeepHashCode()
   }
 
@@ -54,8 +54,8 @@ data class PriceHistory(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(symbol: String, range: PriceRange, points: Array<PricePoint>): PriceHistory {
-      return PriceHistory(symbol, range, points)
+    private fun fromCpp(symbol: String, range: PriceRange, candles: Array<PriceCandle>): PriceHistory {
+      return PriceHistory(symbol, range, candles)
     }
   }
 }

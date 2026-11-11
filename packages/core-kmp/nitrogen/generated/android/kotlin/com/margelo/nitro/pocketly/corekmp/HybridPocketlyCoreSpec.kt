@@ -218,6 +218,10 @@ abstract class HybridPocketlyCoreSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun getPriceStats(symbols: Array<String>, source: PriceSource): Promise<Array<PriceStats>>
+  
+  @DoNotStrip
+  @Keep
   abstract fun dropPriceConnection(): Unit
 
   // Default implementation of `HybridObject.toString()`

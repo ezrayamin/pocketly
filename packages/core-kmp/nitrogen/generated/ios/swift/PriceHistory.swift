@@ -18,10 +18,10 @@ public extension PriceHistory {
   /**
    * Create a new instance of `PriceHistory`.
    */
-  init(symbol: String, range: PriceRange, points: [PricePoint]) {
-    self.init(std.string(symbol), range, { () -> bridge.std__vector_PricePoint_ in
-      var __vector = bridge.create_std__vector_PricePoint_(points.count)
-      for __item in points {
+  init(symbol: String, range: PriceRange, candles: [PriceCandle]) {
+    self.init(std.string(symbol), range, { () -> bridge.std__vector_PriceCandle_ in
+      var __vector = bridge.create_std__vector_PriceCandle_(candles.count)
+      for __item in candles {
         __vector.push_back(__item)
       }
       return __vector
@@ -39,7 +39,7 @@ public extension PriceHistory {
   }
   
   @inline(__always)
-  var points: [PricePoint] {
-    return self.__points.map({ __item in __item })
+  var candles: [PriceCandle] {
+    return self.__candles.map({ __item in __item })
   }
 }

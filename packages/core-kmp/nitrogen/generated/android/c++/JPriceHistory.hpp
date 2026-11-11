@@ -10,9 +10,9 @@
 #include <fbjni/fbjni.h>
 #include "PriceHistory.hpp"
 
-#include "JPricePoint.hpp"
+#include "JPriceCandle.hpp"
 #include "JPriceRange.hpp"
-#include "PricePoint.hpp"
+#include "PriceCandle.hpp"
 #include "PriceRange.hpp"
 #include <string>
 #include <vector>
@@ -40,21 +40,21 @@ namespace margelo::nitro::pocketly {
       jni::local_ref<jni::JString> symbol = this->getFieldValue(fieldSymbol);
       static const auto fieldRange = clazz->getField<JPriceRange>("range");
       jni::local_ref<JPriceRange> range = this->getFieldValue(fieldRange);
-      static const auto fieldPoints = clazz->getField<jni::JArrayClass<JPricePoint>>("points");
-      jni::local_ref<jni::JArrayClass<JPricePoint>> points = this->getFieldValue(fieldPoints);
+      static const auto fieldCandles = clazz->getField<jni::JArrayClass<JPriceCandle>>("candles");
+      jni::local_ref<jni::JArrayClass<JPriceCandle>> candles = this->getFieldValue(fieldCandles);
       return PriceHistory(
         symbol->toStdString(),
         range->toCpp(),
         [&](auto&& __input) {
           size_t __size = __input->size();
-          std::vector<PricePoint> __vector;
+          std::vector<PriceCandle> __vector;
           __vector.reserve(__size);
           for (size_t __i = 0; __i < __size; __i++) {
             auto __element = __input->getElement(__i);
             __vector.push_back(__element->toCpp());
           }
           return __vector;
-        }(points)
+        }(candles)
       );
     }
 
@@ -64,7 +64,7 @@ namespace margelo::nitro::pocketly {
      */
     [[maybe_unused]]
     static jni::local_ref<JPriceHistory::javaobject> fromCpp(const PriceHistory& value) {
-      using JSignature = JPriceHistory(jni::alias_ref<jni::JString>, jni::alias_ref<JPriceRange>, jni::alias_ref<jni::JArrayClass<JPricePoint>>);
+      using JSignature = JPriceHistory(jni::alias_ref<jni::JString>, jni::alias_ref<JPriceRange>, jni::alias_ref<jni::JArrayClass<JPriceCandle>>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -73,14 +73,14 @@ namespace margelo::nitro::pocketly {
         JPriceRange::fromCpp(value.range),
         [&](auto&& __input) {
           size_t __size = __input.size();
-          jni::local_ref<jni::JArrayClass<JPricePoint>> __array = jni::JArrayClass<JPricePoint>::newArray(__size);
+          jni::local_ref<jni::JArrayClass<JPriceCandle>> __array = jni::JArrayClass<JPriceCandle>::newArray(__size);
           for (size_t __i = 0; __i < __size; __i++) {
             const auto& __element = __input[__i];
-            auto __elementJni = JPricePoint::fromCpp(__element);
+            auto __elementJni = JPriceCandle::fromCpp(__element);
             __array->setElement(__i, *__elementJni);
           }
           return __array;
-        }(value.points)
+        }(value.candles)
       );
     }
   };

@@ -148,8 +148,10 @@ namespace margelo::nitro::pocketly { enum class PriceConnection; }
 namespace margelo::nitro::pocketly { struct PriceHistory; }
 // Forward declaration of `PriceRange` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PriceRange; }
-// Forward declaration of `PricePoint` to properly resolve imports.
-namespace margelo::nitro::pocketly { struct PricePoint; }
+// Forward declaration of `PriceCandle` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceCandle; }
+// Forward declaration of `PriceStats` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceStats; }
 
 #include <NitroModules/Promise.hpp>
 #include "DatasetSeed.hpp"
@@ -225,7 +227,8 @@ namespace margelo::nitro::pocketly { struct PricePoint; }
 #include "PriceConnection.hpp"
 #include "PriceHistory.hpp"
 #include "PriceRange.hpp"
-#include "PricePoint.hpp"
+#include "PriceCandle.hpp"
+#include "PriceStats.hpp"
 
 #include "PocketlyCoreKmp-Swift-Cxx-Umbrella.hpp"
 
@@ -619,6 +622,14 @@ namespace margelo::nitro::pocketly {
     }
     inline std::shared_ptr<Promise<PriceHistory>> getPriceHistory(const std::string& symbol, PriceRange range, PriceSource source) override {
       auto __result = _swiftPart.getPriceHistory(symbol, static_cast<int>(range), static_cast<int>(source));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<std::vector<PriceStats>>> getPriceStats(const std::vector<std::string>& symbols, PriceSource source) override {
+      auto __result = _swiftPart.getPriceStats(symbols, static_cast<int>(source));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

@@ -121,11 +121,13 @@ class PocketlyCoreTest {
 
     @Test
     fun priceHistoryFollowsTheDeveloperMenu() = runTest {
-        assertEquals(60, core.getPriceHistory("BTC", PriceRange.HOUR, null).points.size)
+        assertEquals(60, core.getPriceHistory("BTC", PriceRange.HOUR, null).candles.size)
+        assertEquals(listOf("PAXG", "BTC"), core.getPriceStats(listOf("PAXG", "BTC"), null).map { it.symbol })
         core.setNetworkSimulation(NetworkSimulation(NetworkMode.OFFLINE, failureRatePercent = 0))
         assertEquals(ErrorCode.NETWORK_UNAVAILABLE, assertFailsWith<CoreException> { core.getPriceHistory("BTC", PriceRange.HOUR, null) }.code)
         core.setNetworkSimulation(NetworkSimulation(NetworkMode.ALWAYS_FAIL, failureRatePercent = 0))
         assertEquals(ErrorCode.SERVER_ERROR, assertFailsWith<CoreException> { core.getPriceHistory("BTC", PriceRange.HOUR, null) }.code)
+        assertEquals(ErrorCode.SERVER_ERROR, assertFailsWith<CoreException> { core.getPriceStats(listOf("BTC"), null) }.code)
         core.setNetworkSimulation(NetworkSimulation(NetworkMode.NORMAL, failureRatePercent = 0))
         assertEquals(ErrorCode.INVALID_ARGUMENT, assertFailsWith<CoreException> { core.getPriceHistory("DOGE", PriceRange.HOUR, null) }.code)
     }

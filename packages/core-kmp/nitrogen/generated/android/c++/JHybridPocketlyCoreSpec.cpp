@@ -125,8 +125,10 @@ namespace margelo::nitro::pocketly { enum class MoneyParseError; }
 namespace margelo::nitro::pocketly { struct PriceHistory; }
 // Forward declaration of `PriceRange` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PriceRange; }
-// Forward declaration of `PricePoint` to properly resolve imports.
-namespace margelo::nitro::pocketly { struct PricePoint; }
+// Forward declaration of `PriceCandle` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceCandle; }
+// Forward declaration of `PriceStats` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceStats; }
 // Forward declaration of `DatasetSeed` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct DatasetSeed; }
 // Forward declaration of `TxFilter` to properly resolve imports.
@@ -271,8 +273,10 @@ namespace margelo::nitro::pocketly { enum class PriceConnection; }
 #include "JPriceHistory.hpp"
 #include "PriceRange.hpp"
 #include "JPriceRange.hpp"
-#include "PricePoint.hpp"
-#include "JPricePoint.hpp"
+#include "PriceCandle.hpp"
+#include "JPriceCandle.hpp"
+#include "PriceStats.hpp"
+#include "JPriceStats.hpp"
 #include "DatasetSeed.hpp"
 #include "JDatasetSeed.hpp"
 #include "TxFilter.hpp"
@@ -892,6 +896,40 @@ namespace margelo::nitro::pocketly {
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
         auto __result = jni::static_ref_cast<JPriceHistory>(__boxedResult);
         __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<std::vector<PriceStats>>> JHybridPocketlyCoreSpec::getPriceStats(const std::vector<std::string>& symbols, PriceSource source) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JArrayClass<jni::JString>> /* symbols */, jni::alias_ref<JPriceSource> /* source */)>("getPriceStats");
+    auto __result = method(_javaPart, [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = jni::make_jstring(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(symbols), JPriceSource::fromCpp(source));
+    return [&]() {
+      auto __promise = Promise<std::vector<PriceStats>>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JArrayClass<JPriceStats>>(__boxedResult);
+        __promise->resolve([&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<PriceStats> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toCpp());
+          }
+          return __vector;
+        }(__result));
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
         jni::JniException __jniError(__throwable);

@@ -13,7 +13,7 @@ export type { SecureStore } from './security/secureStore';
 export type { PinCrypto } from './security/pinCrypto';
 export type { BiometricSigner } from './security/biometricSigner';
 export { generateTransactions } from './data/seedData';
-export { FeedGenerator, PriceStream, TradeParser, feedConfig, feedSource, generateMessages, listSource } from './sync/priceFeed';
+export { FeedGenerator, PriceStream, TradeParser, feedConfig, feedSource, generateMessages, listSource, parseKlines, parseStats } from './sync/priceFeed';
 export type { FeedConfig, MessageSource } from './sync/priceFeed';
 export { nextTransferState, transition, InvalidTransitionError } from './domain/transferStateMachine';
 

@@ -57,6 +57,7 @@ public protocol HybridPocketlyCoreSpec_protocol: HybridObject {
   func parseMoney(input: String) throws -> MoneyParseResult
   func subscribePrices(symbols: [String], source: PriceSource, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: @escaping (_ batch: PriceBatch) -> Void) throws -> (any HybridSubscriptionSpec)
   func getPriceHistory(symbol: String, range: PriceRange, source: PriceSource) throws -> Promise<PriceHistory>
+  func getPriceStats(symbols: [String], source: PriceSource) throws -> Promise<[PriceStats]>
   func dropPriceConnection() throws -> Void
 }
 

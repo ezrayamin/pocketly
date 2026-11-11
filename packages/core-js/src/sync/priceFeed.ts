@@ -18,9 +18,10 @@ import type {
   PriceBatch,
   PriceConnection,
   PriceMarket,
-  PricePoint,
+  PriceCandle,
   PriceRange,
   PriceSource,
+  PriceStats,
   PriceStreamOptions,
   PriceTick,
 } from '@pocketly/core-contract';
@@ -280,8 +281,32 @@ export class TradeParser {
   }
 }
 
-/** FR-INV-02: Binance klines (`[[openTime, open, high, low, close, …]…]`) → close prices; SERVER_ERROR if none is valid. */
-export function parseKlines(text: string): PricePoint[] {
+const QUOTE_RE = /^(0|[1-9]\d{0,12})\.(\d{1,8})$/;
+const BASE_VOLUME_RE = /^(0|[1-9]\d{0,14})\.\d{1,8}$/;
+
+/** An exchange turnover string (USDT) → cents, truncated; up to 13 integer digits. 0 is a valid turnover. */
+export function parseQuoteVolume(value: unknown): number | null {
+  const q = typeof value === 'string' ? QUOTE_RE.exec(value) : null;
+  if (!q) return null;
+  return parseInt(q[1], 10) * 100 + parseInt(`${q[2]}0`.slice(0, 2), 10);
+}
+
+/** A base-asset volume string → whole units, truncated. */
+export function parseBaseVolume(value: unknown): number | null {
+  const v = typeof value === 'string' ? BASE_VOLUME_RE.exec(value) : null;
+  return v ? parseInt(v[1], 10) : null;
+}
+
+function consistent(open: number, high: number, low: number, close: number): boolean {
+  return low <= Math.min(open, close) && high >= Math.max(open, close);
+}
+
+/**
+ * FR-INV-02: Binance klines (`[[openTime, open, high, low, close, volume, closeTime, quoteVolume, …]…]`)
+ * → candles, oldest first. A row with a bad field, low/high that don't hold open and close, or a
+ * time not after the previous row is skipped; SERVER_ERROR if none is valid.
+ */
+export function parseKlines(text: string): PriceCandle[] {
   let m: unknown;
   try {
     m = JSON.parse(text);
@@ -289,16 +314,47 @@ export function parseKlines(text: string): PricePoint[] {
     throw new CoreError('SERVER_ERROR', 'price history is not JSON');
   }
   if (!Array.isArray(m)) throw new CoreError('SERVER_ERROR', 'price history is not a list');
-  const points: PricePoint[] = [];
+  const candles: PriceCandle[] = [];
   for (const row of m) {
     if (!Array.isArray(row) || !isFeedInteger(row[0]) || row[0] < 0) continue;
-    const price = parsePrice(row[4]);
-    if (price === null) continue;
-    if (points.length > 0 && row[0] <= points[points.length - 1].t) continue; // oldest first, no repeats
-    points.push({ t: row[0], price });
+    const [open, high, low, close] = [row[1], row[2], row[3], row[4]].map(parsePrice);
+    const quoteVolume = parseQuoteVolume(row[7]);
+    if (open === null || high === null || low === null || close === null || quoteVolume === null) continue;
+    if (!consistent(open, high, low, close)) continue;
+    if (candles.length > 0 && row[0] <= candles[candles.length - 1].t) continue;
+    candles.push({ t: row[0], open, high, low, close, quoteVolume });
   }
-  if (points.length === 0) throw new CoreError('SERVER_ERROR', 'price history has no valid candles');
-  return points;
+  if (candles.length === 0) throw new CoreError('SERVER_ERROR', 'price history has no valid candles');
+  return candles;
+}
+
+/**
+ * Binance /ticker/24hr for several symbols → PriceStats in subscription order; entries for other
+ * symbols or with a bad field are skipped. SERVER_ERROR if nothing is valid.
+ */
+export function parseStats(text: string, markets: readonly PriceMarket[]): PriceStats[] {
+  let m: unknown;
+  try {
+    m = JSON.parse(text);
+  } catch {
+    throw new CoreError('SERVER_ERROR', 'price statistics are not JSON');
+  }
+  if (!Array.isArray(m)) throw new CoreError('SERVER_ERROR', 'price statistics are not a list');
+  const bySymbol = new Map<string, PriceStats>();
+  for (const e of m) {
+    if (!isObject(e) || typeof e.symbol !== 'string') continue;
+    const market = markets.find((x) => x.symbol === e.symbol);
+    if (!market) continue;
+    const [open, high, low, last] = [e.openPrice, e.highPrice, e.lowPrice, e.lastPrice].map(parsePrice);
+    const volume = parseBaseVolume(e.volume);
+    const quoteVolume = parseQuoteVolume(e.quoteVolume);
+    if (open === null || high === null || low === null || last === null || volume === null || quoteVolume === null) continue;
+    if (!consistent(open, high, low, last)) continue;
+    bySymbol.set(market.code, { symbol: market.code, open, high, low, last, volume, quoteVolume });
+  }
+  const stats = markets.flatMap((x) => bySymbol.get(x.code) ?? []);
+  if (stats.length === 0) throw new CoreError('SERVER_ERROR', 'price statistics have no valid market');
+  return stats;
 }
 
 /** FNV-1a 32-bit as a signed int (a seed); the feed is ASCII. */
@@ -311,19 +367,48 @@ export function fnv1aSeed(text: string): number {
   return h | 0;
 }
 
-/** FR-INV-02, SIMULATED: `limit` candles ending at the step that contains `nowMs`, from the market's base price. */
-export function simulatedHistory(market: PriceMarket, range: PriceRange, nowMs: number): PricePoint[] {
+const SIM_SUBSTEPS = 4;
+
+/**
+ * FR-INV-02, SIMULATED: `limit` candles ending at the step that contains `nowMs`, walking from the
+ * market's base price; each candle opens at the previous close and takes SIM_SUBSTEPS steps.
+ */
+export function simulatedHistory(market: PriceMarket, range: PriceRange, nowMs: number): PriceCandle[] {
   const { limit, stepMs } = PRICE_HISTORY_RANGES[range];
   const rng = new SeededRandom(fnv1aSeed(`${market.code}:${range}`));
   const end = Math.floor(nowMs / stepMs) * stepMs;
   let price = market.basePrice;
-  const points: PricePoint[] = [];
+  const candles: PriceCandle[] = [];
   for (let i = 0; i < limit; i++) {
-    const bps = rng.nextInt(2 * MAX_STEP_BPS + 1) - MAX_STEP_BPS;
-    price = Math.max(1, price + Math.trunc((price * bps) / 10_000));
-    points.push({ t: end - (limit - 1 - i) * stepMs, price });
+    const open = price;
+    let high = open;
+    let low = open;
+    for (let k = 0; k < SIM_SUBSTEPS; k++) {
+      const bps = rng.nextInt(2 * MAX_STEP_BPS + 1) - MAX_STEP_BPS;
+      price = Math.max(1, price + Math.trunc((price * bps) / 10_000));
+      high = Math.max(high, price);
+      low = Math.min(low, price);
+    }
+    const quoteVolume = price * (rng.nextInt(900) + 100);
+    candles.push({ t: end - (limit - 1 - i) * stepMs, open, high, low, close: price, quoteVolume });
   }
-  return points;
+  return candles;
+}
+
+/** SIMULATED 24 hours: the simulated DAY history, summed up, so the chart and the stats agree. */
+export function simulatedStats(market: PriceMarket, nowMs: number): PriceStats {
+  const day = simulatedHistory(market, 'DAY', nowMs);
+  const last = day[day.length - 1].close;
+  const quoteVolume = day.reduce((sum, c) => sum + c.quoteVolume, 0);
+  return {
+    symbol: market.code,
+    open: day[0].open,
+    high: Math.max(...day.map((c) => c.high)),
+    low: Math.min(...day.map((c) => c.low)),
+    last,
+    volume: Math.trunc(quoteVolume / last),
+    quoteVolume,
+  };
 }
 
 /** FR-INV-03: delay before reconnect attempt `attempt` (0-based), ± jitter from `rng`. */

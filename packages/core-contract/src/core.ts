@@ -20,6 +20,7 @@ import type {
   PriceHistory,
   PriceRange,
   PriceSource,
+  PriceStats,
   PriceStreamOptions,
   QrCode,
   QrPaymentDraft,
@@ -301,6 +302,12 @@ export interface Core {
    * failure; the developer menu's OFFLINE and ALWAYS_FAIL apply (ADR-0019 §5).
    */
   getPriceHistory(symbol: string, range: PriceRange, source?: PriceSource): Promise<PriceHistory>;
+  /**
+   * The last 24 hours of each market (1..PRICE_MAX_SYMBOLS distinct codes), in the order asked; a
+   * market the exchange didn't answer for is left out. LIVE: one Binance /ticker/24hr call;
+   * SIMULATED (the default): derived from the simulated DAY history. Same errors as getPriceHistory.
+   */
+  getPriceStats(symbols: string[], source?: PriceSource): Promise<PriceStats[]>;
   /** Developer menu (F11): closes every price connection once, so it reconnects (FR-INV-03). */
   dropPriceConnection(): void;
 }

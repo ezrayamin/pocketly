@@ -88,16 +88,18 @@ namespace margelo::nitro::pocketly { struct PinCheck; }
 namespace margelo::nitro::pocketly { enum class PinRejectReason; }
 // Forward declaration of `PriceBatch` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceBatch; }
+// Forward declaration of `PriceCandle` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceCandle; }
 // Forward declaration of `PriceConnection` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PriceConnection; }
 // Forward declaration of `PriceHistory` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceHistory; }
-// Forward declaration of `PricePoint` to properly resolve imports.
-namespace margelo::nitro::pocketly { struct PricePoint; }
 // Forward declaration of `PriceRange` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PriceRange; }
 // Forward declaration of `PriceSource` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PriceSource; }
+// Forward declaration of `PriceStats` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceStats; }
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
 // Forward declaration of `QrCode` to properly resolve imports.
@@ -190,11 +192,12 @@ namespace margelo::nitro::pocketly { struct Wallet; }
 #include "PinCheck.hpp"
 #include "PinRejectReason.hpp"
 #include "PriceBatch.hpp"
+#include "PriceCandle.hpp"
 #include "PriceConnection.hpp"
 #include "PriceHistory.hpp"
-#include "PricePoint.hpp"
 #include "PriceRange.hpp"
 #include "PriceSource.hpp"
+#include "PriceStats.hpp"
 #include "PriceTick.hpp"
 #include "QrCode.hpp"
 #include "QrKind.hpp"

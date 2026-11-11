@@ -32,6 +32,7 @@ import type {
   PriceHistory,
   PriceRange,
   PriceSource,
+  PriceStats,
   PriceStreamOptions,
   QrCode,
   QrPaymentDraft,
@@ -70,7 +71,7 @@ import type { SecureStore } from './security/secureStore';
 import { computeSpendingSummary } from './domain/spendingSummary';
 import { EventSync } from './sync/eventSync';
 import { LedgerSync } from './sync/ledgerSync';
-import { feedConfig, marketOf, parseKlines, simulatedHistory } from './sync/priceFeed';
+import { feedConfig, marketOf, parseKlines, parseStats, simulatedHistory, simulatedStats } from './sync/priceFeed';
 import { PriceHub, defaultPriceTransport, liveFeed, simulatedFeed } from './sync/priceSources';
 import type { PriceEnv, PriceTransport } from './sync/priceSources';
 import { PaymentFlow } from './sync/paymentFlow';
@@ -465,17 +466,29 @@ export class JsCore implements Core {
     const market = marketOf(symbol);
     const spec = PRICE_HISTORY_RANGES[range];
     if (!spec) throw new CoreError('INVALID_ARGUMENT', `unknown range "${range}"`);
-    // ADR-0019 §5: the developer menu's down modes apply to both sources.
-    const { mode } = this.backend.network.get();
-    if (mode === 'OFFLINE') throw new CoreError('NETWORK_UNAVAILABLE', 'offline (developer menu)');
-    if (mode === 'ALWAYS_FAIL') throw new CoreError('SERVER_ERROR', 'always fail (developer menu)');
+    this.checkPriceNetwork();
     if (source === 'SIMULATED') {
-      return { symbol, range, points: simulatedHistory(market, range, this.backend.now()) };
+      return { symbol, range, candles: simulatedHistory(market, range, this.backend.now()) };
     }
     const text = await this.priceTransport.get(
       `${BINANCE_REST_URL}/api/v3/klines?symbol=${market.symbol}&interval=${spec.interval}&limit=${spec.limit}`,
     );
-    return { symbol, range, points: parseKlines(text) };
+    return { symbol, range, candles: parseKlines(text) };
+  }
+
+  async getPriceStats(symbols: string[], source: PriceSource = 'SIMULATED'): Promise<PriceStats[]> {
+    const { markets } = feedConfig(symbols);
+    this.checkPriceNetwork();
+    if (source === 'SIMULATED') return markets.map((m) => simulatedStats(m, this.backend.now()));
+    const list = encodeURIComponent(JSON.stringify(markets.map((m) => m.symbol)));
+    return parseStats(await this.priceTransport.get(`${BINANCE_REST_URL}/api/v3/ticker/24hr?symbols=${list}`), markets);
+  }
+
+  /** ADR-0019 §5: the developer menu's down modes apply to price requests from both sources. */
+  private checkPriceNetwork(): void {
+    const { mode } = this.backend.network.get();
+    if (mode === 'OFFLINE') throw new CoreError('NETWORK_UNAVAILABLE', 'offline (developer menu)');
+    if (mode === 'ALWAYS_FAIL') throw new CoreError('SERVER_ERROR', 'always fail (developer menu)');
   }
 
   dropPriceConnection(): void {

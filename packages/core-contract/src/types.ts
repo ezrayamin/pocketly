@@ -265,18 +265,35 @@ export interface PriceStreamOptions {
 /** FR-INV-02: chart ranges, shown as 1H / 1D / 1W (contract PRICE_HISTORY_RANGES). Words, not "1H": they become native enum cases. */
 export type PriceRange = 'HOUR' | 'DAY' | 'WEEK';
 
-export interface PricePoint {
-  /** The candle's open time, epoch ms. */
+/** One candle (FR-INV-02). Prices are cents of USDT, truncated. */
+export interface PriceCandle {
+  /** Open time, epoch ms. */
   t: number;
-  /** Its close, cents of USDT (truncated). */
-  price: MinorUnits;
+  open: MinorUnits;
+  high: MinorUnits;
+  low: MinorUnits;
+  close: MinorUnits;
+  /** Turnover in the candle, cents of USDT (the chart's volume bars). */
+  quoteVolume: MinorUnits;
 }
 
 export interface PriceHistory {
   symbol: string;
   range: PriceRange;
   /** Oldest first. */
-  points: PricePoint[];
+  candles: PriceCandle[];
+}
+
+/** A market's last 24 hours (Binance /ticker/24hr). Prices and turnover are cents of USDT, truncated. */
+export interface PriceStats {
+  symbol: string;
+  open: MinorUnits;
+  high: MinorUnits;
+  low: MinorUnits;
+  last: MinorUnits;
+  /** Base-asset volume, whole units (e.g. 16,033 BTC). */
+  volume: number;
+  quoteVolume: MinorUnits;
 }
 
 export interface Subscription {

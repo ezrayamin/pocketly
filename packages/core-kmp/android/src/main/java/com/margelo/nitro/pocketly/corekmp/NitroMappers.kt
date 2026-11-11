@@ -33,6 +33,7 @@ import com.pocketly.shared.domain.PriceBatch as KPriceBatch
 import com.pocketly.shared.domain.PriceHistory as KPriceHistory
 import com.pocketly.shared.domain.PriceRange as KPriceRange
 import com.pocketly.shared.domain.PriceSource as KPriceSource
+import com.pocketly.shared.domain.PriceStats as KPriceStats
 import com.pocketly.shared.domain.PriceTick as KPriceTick
 import com.pocketly.shared.domain.QrCode as KQrCode
 import com.pocketly.shared.domain.QrPaymentDraft as KQrPaymentDraft
@@ -208,7 +209,20 @@ internal fun KPriceBatch.toNitro() = PriceBatch(
 internal fun KPriceHistory.toNitro() = PriceHistory(
     symbol,
     PriceRange.valueOf(range.name),
-    Array(points.size) { PricePoint(points[it].t.toDouble(), points[it].price.minor.toDouble()) },
+    Array(candles.size) {
+        val c = candles[it]
+        PriceCandle(c.t.toDouble(), c.open.minor.toDouble(), c.high.minor.toDouble(), c.low.minor.toDouble(), c.close.minor.toDouble(), c.quoteVolume.minor.toDouble())
+    },
+)
+
+internal fun KPriceStats.toNitro() = PriceStats(
+    symbol,
+    open.minor.toDouble(),
+    high.minor.toDouble(),
+    low.minor.toDouble(),
+    last.minor.toDouble(),
+    volume.toDouble(),
+    quoteVolume.minor.toDouble(),
 )
 
 internal fun PriceSource.toDomain() = KPriceSource.valueOf(name)

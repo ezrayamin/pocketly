@@ -84,14 +84,16 @@ namespace margelo::nitro::pocketly { struct PinCheck; }
 namespace margelo::nitro::pocketly { enum class PinRejectReason; }
 // Forward declaration of `PriceBatch` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceBatch; }
+// Forward declaration of `PriceCandle` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceCandle; }
 // Forward declaration of `PriceConnection` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PriceConnection; }
 // Forward declaration of `PriceHistory` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceHistory; }
-// Forward declaration of `PricePoint` to properly resolve imports.
-namespace margelo::nitro::pocketly { struct PricePoint; }
 // Forward declaration of `PriceRange` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PriceRange; }
+// Forward declaration of `PriceStats` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceStats; }
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
 // Forward declaration of `QrCode` to properly resolve imports.
@@ -188,10 +190,11 @@ namespace PocketlyCoreKmp { class HybridSubscriptionSpec_cxx; }
 #include "PinCheck.hpp"
 #include "PinRejectReason.hpp"
 #include "PriceBatch.hpp"
+#include "PriceCandle.hpp"
 #include "PriceConnection.hpp"
 #include "PriceHistory.hpp"
-#include "PricePoint.hpp"
 #include "PriceRange.hpp"
+#include "PriceStats.hpp"
 #include "PriceTick.hpp"
 #include "QrCode.hpp"
 #include "QrKind.hpp"
@@ -1482,13 +1485,13 @@ namespace margelo::nitro::pocketly::bridge::swift {
     return Func_void_PriceBatch_Wrapper(std::move(value));
   }
   
-  // pragma MARK: std::vector<PricePoint>
+  // pragma MARK: std::vector<PriceCandle>
   /**
-   * Specialized version of `std::vector<PricePoint>`.
+   * Specialized version of `std::vector<PriceCandle>`.
    */
-  using std__vector_PricePoint_ = std::vector<PricePoint>;
-  inline std::vector<PricePoint> create_std__vector_PricePoint_(size_t size) noexcept {
-    std::vector<PricePoint> vector;
+  using std__vector_PriceCandle_ = std::vector<PriceCandle>;
+  inline std::vector<PriceCandle> create_std__vector_PriceCandle_(size_t size) noexcept {
+    std::vector<PriceCandle> vector;
     vector.reserve(size);
     return vector;
   }
@@ -1525,6 +1528,51 @@ namespace margelo::nitro::pocketly::bridge::swift {
   Func_void_PriceHistory create_Func_void_PriceHistory(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_PriceHistory_Wrapper wrap_Func_void_PriceHistory(Func_void_PriceHistory value) noexcept {
     return Func_void_PriceHistory_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::vector<PriceStats>
+  /**
+   * Specialized version of `std::vector<PriceStats>`.
+   */
+  using std__vector_PriceStats_ = std::vector<PriceStats>;
+  inline std::vector<PriceStats> create_std__vector_PriceStats_(size_t size) noexcept {
+    std::vector<PriceStats> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<std::vector<PriceStats>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::vector<PriceStats>>>`.
+   */
+  using std__shared_ptr_Promise_std__vector_PriceStats___ = std::shared_ptr<Promise<std::vector<PriceStats>>>;
+  inline std::shared_ptr<Promise<std::vector<PriceStats>>> create_std__shared_ptr_Promise_std__vector_PriceStats___() noexcept {
+    return Promise<std::vector<PriceStats>>::create();
+  }
+  inline PromiseHolder<std::vector<PriceStats>> wrap_std__shared_ptr_Promise_std__vector_PriceStats___(std::shared_ptr<Promise<std::vector<PriceStats>>> promise) noexcept {
+    return PromiseHolder<std::vector<PriceStats>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<PriceStats>& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::vector<PriceStats>&)>`.
+   */
+  using Func_void_std__vector_PriceStats_ = std::function<void(const std::vector<PriceStats>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::vector<PriceStats>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__vector_PriceStats__Wrapper final {
+  public:
+    explicit Func_void_std__vector_PriceStats__Wrapper(std::function<void(const std::vector<PriceStats>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::vector<PriceStats>& /* result */)>>(std::move(func))) {}
+    inline void call(std::vector<PriceStats> result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::vector<PriceStats>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__vector_PriceStats_ create_Func_void_std__vector_PriceStats_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__vector_PriceStats__Wrapper wrap_Func_void_std__vector_PriceStats_(Func_void_std__vector_PriceStats_ value) noexcept {
+    return Func_void_std__vector_PriceStats__Wrapper(std::move(value));
   }
   
   // pragma MARK: std::shared_ptr<HybridPocketlyCoreSpec>
@@ -1816,6 +1864,15 @@ namespace margelo::nitro::pocketly::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_PriceHistory___ create_Result_std__shared_ptr_Promise_PriceHistory___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<PriceHistory>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<std::vector<PriceStats>>>>
+  using Result_std__shared_ptr_Promise_std__vector_PriceStats____ = Result<std::shared_ptr<Promise<std::vector<PriceStats>>>>;
+  inline Result_std__shared_ptr_Promise_std__vector_PriceStats____ create_Result_std__shared_ptr_Promise_std__vector_PriceStats____(const std::shared_ptr<Promise<std::vector<PriceStats>>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<PriceStats>>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__vector_PriceStats____ create_Result_std__shared_ptr_Promise_std__vector_PriceStats____(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<PriceStats>>>>::withError(error);
   }
 
 } // namespace margelo::nitro::pocketly::bridge::swift

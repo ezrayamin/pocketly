@@ -491,9 +491,16 @@ export function runContractSuite(name: string, createCore: CoreFactory): void {
         'getPriceHistory %s (simulated) is the fixture\'s',
         async (_, h) => {
           const history = await core.getPriceHistory(h.symbol, h.range as PriceRange);
-          expect(history).toEqual({ symbol: h.symbol, range: h.range, points: h.points });
+          expect(history).toEqual({ symbol: h.symbol, range: h.range, candles: h.candles });
         },
       );
+
+      it('getPriceStats (simulated): the fixture\'s, in the order asked', async () => {
+        const all = stream.simulatedStats.stats;
+        expect(await core.getPriceStats(['PAXG', 'BTC'])).toEqual([all.find((s) => s.symbol === 'PAXG'), all.find((s) => s.symbol === 'BTC')]);
+        await expect(core.getPriceStats(['BTC', 'BTC'])).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+        await expect(core.getPriceStats([])).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+      });
 
       it('getPriceHistory: unknown market or range is INVALID_ARGUMENT', async () => {
         await expect(core.getPriceHistory('DOGE', 'HOUR')).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
@@ -505,6 +512,7 @@ export function runContractSuite(name: string, createCore: CoreFactory): void {
         await expect(core.getPriceHistory('BTC', 'HOUR')).rejects.toMatchObject({ code: 'NETWORK_UNAVAILABLE' });
         core.setNetworkSimulation({ mode: 'ALWAYS_FAIL', failureRatePercent: 0 });
         await expect(core.getPriceHistory('BTC', 'HOUR')).rejects.toMatchObject({ code: 'SERVER_ERROR' });
+        await expect(core.getPriceStats(['BTC'])).rejects.toMatchObject({ code: 'SERVER_ERROR' });
         core.setNetworkSimulation(NETWORK_NORMAL);
         await expect(core.getPriceHistory('BTC', 'HOUR')).resolves.toMatchObject({ symbol: 'BTC' });
       });

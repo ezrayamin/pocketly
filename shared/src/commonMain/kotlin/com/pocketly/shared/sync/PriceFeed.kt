@@ -7,9 +7,10 @@ import com.pocketly.shared.domain.Money
 import com.pocketly.shared.domain.PriceBatch
 import com.pocketly.shared.domain.PriceConnection
 import com.pocketly.shared.domain.PriceMarket
-import com.pocketly.shared.domain.PricePoint
+import com.pocketly.shared.domain.PriceCandle
 import com.pocketly.shared.domain.PriceRange
 import com.pocketly.shared.domain.PriceSource
+import com.pocketly.shared.domain.PriceStats
 import com.pocketly.shared.domain.PriceTick
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -270,21 +271,70 @@ internal class TradeParser(markets: List<PriceMarket>) {
     }
 }
 
-/** FR-INV-02: Binance klines (`[[openTime, open, high, low, close, …]…]`) → close prices; SERVER_ERROR if none is valid. */
-internal fun parseKlines(text: String): List<PricePoint> {
+private val QUOTE_RE = Regex("""(0|[1-9][0-9]{0,12})\.([0-9]{1,8})""")
+private val BASE_VOLUME_RE = Regex("""(0|[1-9][0-9]{0,14})\.[0-9]{1,8}""")
+
+/** An exchange turnover string (USDT) → cents, truncated; up to 13 integer digits. 0 is a valid turnover. */
+internal fun parseQuoteVolume(value: JsonElement?): Long? {
+    val q = value.string()?.let { QUOTE_RE.matchEntire(it) } ?: return null
+    return q.groupValues[1].toLong() * 100 + (q.groupValues[2] + "0").substring(0, 2).toLong()
+}
+
+/** A base-asset volume string → whole units, truncated. */
+internal fun parseBaseVolume(value: JsonElement?): Long? =
+    value.string()?.let { BASE_VOLUME_RE.matchEntire(it) }?.groupValues?.get(1)?.toLong()
+
+private fun consistent(open: Long, high: Long, low: Long, close: Long) = low <= minOf(open, close) && high >= maxOf(open, close)
+
+/**
+ * FR-INV-02: Binance klines (`[[openTime, open, high, low, close, volume, closeTime, quoteVolume, …]…]`)
+ * → candles, oldest first. A row with a bad field, low/high that don't hold open and close, or a
+ * time not after the previous row is skipped; SERVER_ERROR if none is valid.
+ */
+internal fun parseKlines(text: String): List<PriceCandle> {
     val m = parseJson(text) ?: throw CoreException(ErrorCode.SERVER_ERROR, "price history is not JSON")
     if (m !is JsonArray) throw CoreException(ErrorCode.SERVER_ERROR, "price history is not a list")
-    val points = ArrayList<PricePoint>()
+    val candles = ArrayList<PriceCandle>()
     for (row in m) {
         if (row !is JsonArray) continue
         val t = row.getOrNull(0).feedInteger()
         if (t == null || t < 0) continue
-        val price = parsePrice(row.getOrNull(4)) ?: continue
-        if (points.isNotEmpty() && t <= points.last().t) continue // oldest first, no repeats
-        points += PricePoint(t, Money(price))
+        val open = parsePrice(row.getOrNull(1)) ?: continue
+        val high = parsePrice(row.getOrNull(2)) ?: continue
+        val low = parsePrice(row.getOrNull(3)) ?: continue
+        val close = parsePrice(row.getOrNull(4)) ?: continue
+        val quoteVolume = parseQuoteVolume(row.getOrNull(7)) ?: continue
+        if (!consistent(open, high, low, close)) continue
+        if (candles.isNotEmpty() && t <= candles.last().t) continue
+        candles += PriceCandle(t, Money(open), Money(high), Money(low), Money(close), Money(quoteVolume))
     }
-    if (points.isEmpty()) throw CoreException(ErrorCode.SERVER_ERROR, "price history has no valid candles")
-    return points
+    if (candles.isEmpty()) throw CoreException(ErrorCode.SERVER_ERROR, "price history has no valid candles")
+    return candles
+}
+
+/**
+ * Binance /ticker/24hr for several symbols → PriceStats in subscription order; entries for other
+ * symbols or with a bad field are skipped. SERVER_ERROR if nothing is valid.
+ */
+internal fun parseStats(text: String, markets: List<PriceMarket>): List<PriceStats> {
+    val m = parseJson(text) ?: throw CoreException(ErrorCode.SERVER_ERROR, "price statistics are not JSON")
+    if (m !is JsonArray) throw CoreException(ErrorCode.SERVER_ERROR, "price statistics are not a list")
+    val byCode = HashMap<String, PriceStats>()
+    for (e in m) {
+        val o = e as? JsonObject ?: continue
+        val market = o["symbol"].string()?.let { s -> markets.firstOrNull { it.symbol == s } } ?: continue
+        val open = parsePrice(o["openPrice"]) ?: continue
+        val high = parsePrice(o["highPrice"]) ?: continue
+        val low = parsePrice(o["lowPrice"]) ?: continue
+        val last = parsePrice(o["lastPrice"]) ?: continue
+        val volume = parseBaseVolume(o["volume"]) ?: continue
+        val quoteVolume = parseQuoteVolume(o["quoteVolume"]) ?: continue
+        if (!consistent(open, high, low, last)) continue
+        byCode[market.code] = PriceStats(market.code, Money(open), Money(high), Money(low), Money(last), volume, Money(quoteVolume))
+    }
+    val stats = markets.mapNotNull { byCode[it.code] }
+    if (stats.isEmpty()) throw CoreException(ErrorCode.SERVER_ERROR, "price statistics have no valid market")
+    return stats
 }
 
 /** FNV-1a 32-bit as a signed Int (a seed); the feed is ASCII. */
@@ -297,16 +347,45 @@ internal fun fnv1aSeed(text: String): Int {
     return h
 }
 
-/** FR-INV-02, SIMULATED: `limit` candles ending at the step that contains [nowMs], from the market's base price. */
-internal fun simulatedHistory(market: PriceMarket, range: PriceRange, nowMs: Long): List<PricePoint> {
+private const val SIM_SUBSTEPS = 4
+
+/**
+ * FR-INV-02, SIMULATED: `limit` candles ending at the step that contains [nowMs], walking from the
+ * market's base price; each candle opens at the previous close and takes SIM_SUBSTEPS steps.
+ */
+internal fun simulatedHistory(market: PriceMarket, range: PriceRange, nowMs: Long): List<PriceCandle> {
     val rng = SeededRandom(fnv1aSeed("${market.code}:${range.name}"))
     val end = nowMs.floorDiv(range.stepMs) * range.stepMs
     var price = market.basePrice.minor
     return List(range.limit) { i ->
-        val bps = rng.nextInt(2 * MAX_STEP_BPS + 1) - MAX_STEP_BPS
-        price = max(1L, price + price * bps / 10_000)
-        PricePoint(end - (range.limit - 1 - i) * range.stepMs, Money(price))
+        val open = price
+        var high = open
+        var low = open
+        repeat(SIM_SUBSTEPS) {
+            val bps = rng.nextInt(2 * MAX_STEP_BPS + 1) - MAX_STEP_BPS
+            price = max(1L, price + price * bps / 10_000)
+            high = maxOf(high, price)
+            low = minOf(low, price)
+        }
+        val quoteVolume = price * (rng.nextInt(900) + 100)
+        PriceCandle(end - (range.limit - 1 - i) * range.stepMs, Money(open), Money(high), Money(low), Money(price), Money(quoteVolume))
     }
+}
+
+/** SIMULATED 24 hours: the simulated DAY history, summed up, so the chart and the stats agree. */
+internal fun simulatedStats(market: PriceMarket, nowMs: Long): PriceStats {
+    val day = simulatedHistory(market, PriceRange.DAY, nowMs)
+    val last = day.last().close.minor
+    val quoteVolume = day.sumOf { it.quoteVolume.minor }
+    return PriceStats(
+        market.code,
+        day.first().open,
+        Money(day.maxOf { it.high.minor }),
+        Money(day.minOf { it.low.minor }),
+        Money(last),
+        quoteVolume / last,
+        Money(quoteVolume),
+    )
 }
 
 /** FR-INV-03: delay before reconnect attempt [attempt] (0-based), ± jitter from [rng]. */

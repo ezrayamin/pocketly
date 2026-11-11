@@ -30,12 +30,12 @@
 
 // Forward declaration of `PriceRange` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PriceRange; }
-// Forward declaration of `PricePoint` to properly resolve imports.
-namespace margelo::nitro::pocketly { struct PricePoint; }
+// Forward declaration of `PriceCandle` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceCandle; }
 
 #include <string>
 #include "PriceRange.hpp"
-#include "PricePoint.hpp"
+#include "PriceCandle.hpp"
 #include <vector>
 
 namespace margelo::nitro::pocketly {
@@ -47,11 +47,11 @@ namespace margelo::nitro::pocketly {
   public:
     std::string symbol     SWIFT_PRIVATE;
     PriceRange range     SWIFT_PRIVATE;
-    std::vector<PricePoint> points     SWIFT_PRIVATE;
+    std::vector<PriceCandle> candles     SWIFT_PRIVATE;
 
   public:
     PriceHistory() = default;
-    explicit PriceHistory(std::string symbol, PriceRange range, std::vector<PricePoint> points): symbol(symbol), range(range), points(points) {}
+    explicit PriceHistory(std::string symbol, PriceRange range, std::vector<PriceCandle> candles): symbol(symbol), range(range), candles(candles) {}
 
   public:
     friend bool operator==(const PriceHistory& lhs, const PriceHistory& rhs) = default;
@@ -69,14 +69,14 @@ namespace margelo::nitro {
       return margelo::nitro::pocketly::PriceHistory(
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "symbol"))),
         JSIConverter<margelo::nitro::pocketly::PriceRange>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "range"))),
-        JSIConverter<std::vector<margelo::nitro::pocketly::PricePoint>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "points")))
+        JSIConverter<std::vector<margelo::nitro::pocketly::PriceCandle>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "candles")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::pocketly::PriceHistory& arg) {
       jsi::Object obj(runtime);
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "symbol"), JSIConverter<std::string>::toJSI(runtime, arg.symbol));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "range"), JSIConverter<margelo::nitro::pocketly::PriceRange>::toJSI(runtime, arg.range));
-      obj.setProperty(runtime, PropNameIDCache::get(runtime, "points"), JSIConverter<std::vector<margelo::nitro::pocketly::PricePoint>>::toJSI(runtime, arg.points));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "candles"), JSIConverter<std::vector<margelo::nitro::pocketly::PriceCandle>>::toJSI(runtime, arg.candles));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -89,7 +89,7 @@ namespace margelo::nitro {
       }
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "symbol")))) return false;
       if (!JSIConverter<margelo::nitro::pocketly::PriceRange>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "range")))) return false;
-      if (!JSIConverter<std::vector<margelo::nitro::pocketly::PricePoint>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "points")))) return false;
+      if (!JSIConverter<std::vector<margelo::nitro::pocketly::PriceCandle>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "candles")))) return false;
       return true;
     }
   };

@@ -146,10 +146,21 @@ enum class PriceRange(val interval: String, val limit: Int, val stepMs: Long) {
     WEEK("2h", 84, 7_200_000),
 }
 
-/** A candle's open time (epoch ms) and close (cents of USDT, truncated). */
-data class PricePoint(val t: Long, val price: Money)
+/** One candle (FR-INV-02): open time (epoch ms), OHLC and turnover in cents of USDT, truncated. */
+data class PriceCandle(val t: Long, val open: Money, val high: Money, val low: Money, val close: Money, val quoteVolume: Money)
 
-data class PriceHistory(val symbol: String, val range: PriceRange, val points: List<PricePoint>)
+data class PriceHistory(val symbol: String, val range: PriceRange, val candles: List<PriceCandle>)
+
+/** A market's last 24 hours (Binance /ticker/24hr): cents of USDT; [volume] in whole base units. */
+data class PriceStats(
+    val symbol: String,
+    val open: Money,
+    val high: Money,
+    val low: Money,
+    val last: Money,
+    val volume: Long,
+    val quoteVolume: Money,
+)
 
 /**
  * [nowMillis] set = the fake backend's clock is frozen there (tests, golden, benchmarks);

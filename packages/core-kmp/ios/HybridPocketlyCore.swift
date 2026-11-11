@@ -418,8 +418,27 @@ final class HybridPocketlyCore: HybridPocketlyCoreSpec {
       return PriceHistory(
         symbol: h.symbol,
         range: PriceRange(fromString: h.range.name)!,
-        points: h.points.map { PricePoint(t: Double($0.t), price: Double($0.price)) }
+        candles: h.candles.map {
+          PriceCandle(t: Double($0.t), open: Double($0.open), high: Double($0.high), low: Double($0.low), close: Double($0.close), quoteVolume: Double($0.quoteVolume))
+        }
       )
+    }
+  }
+
+  func getPriceStats(symbols: [String], source: PriceSource) throws -> Promise<[PriceStats]> {
+    let kSource = PocketlyShared.PriceSource.entries.first { $0.name == source.stringValue }!
+    return Promise.async { [core] in
+      try await core.getPriceStats(symbols: symbols, source: kSource).map {
+        PriceStats(
+          symbol: $0.symbol,
+          open: Double($0.open),
+          high: Double($0.high),
+          low: Double($0.low),
+          last: Double($0.last),
+          volume: Double($0.volume),
+          quoteVolume: Double($0.quoteVolume)
+        )
+      }
     }
   }
 

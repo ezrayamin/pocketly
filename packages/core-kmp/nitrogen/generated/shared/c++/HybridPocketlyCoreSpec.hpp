@@ -85,6 +85,8 @@ namespace margelo::nitro::pocketly { struct PriceBatch; }
 namespace margelo::nitro::pocketly { struct PriceHistory; }
 // Forward declaration of `PriceRange` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PriceRange; }
+// Forward declaration of `PriceStats` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceStats; }
 
 #include <NitroModules/Promise.hpp>
 #include "DatasetSeed.hpp"
@@ -128,6 +130,7 @@ namespace margelo::nitro::pocketly { enum class PriceRange; }
 #include "PriceBatch.hpp"
 #include "PriceHistory.hpp"
 #include "PriceRange.hpp"
+#include "PriceStats.hpp"
 
 namespace margelo::nitro::pocketly {
 
@@ -204,6 +207,7 @@ namespace margelo::nitro::pocketly {
       virtual MoneyParseResult parseMoney(const std::string& input) = 0;
       virtual std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, PriceSource source, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) = 0;
       virtual std::shared_ptr<Promise<PriceHistory>> getPriceHistory(const std::string& symbol, PriceRange range, PriceSource source) = 0;
+      virtual std::shared_ptr<Promise<std::vector<PriceStats>>> getPriceStats(const std::vector<std::string>& symbols, PriceSource source) = 0;
       virtual void dropPriceConnection() = 0;
 
     protected:

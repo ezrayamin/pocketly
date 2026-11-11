@@ -167,6 +167,9 @@ class HybridPocketlyCore : HybridPocketlyCoreSpec() {
     override fun getPriceHistory(symbol: String, range: PriceRange, source: PriceSource): Promise<PriceHistory> =
         Promise.async { core.getPriceHistory(symbol, range.toDomain(), source.toDomain()).toNitro() }
 
+    override fun getPriceStats(symbols: Array<String>, source: PriceSource): Promise<Array<PriceStats>> =
+        Promise.async { core.getPriceStats(symbols.toList(), source.toDomain()).map { it.toNitro() }.toTypedArray() }
+
     override fun dropPriceConnection() = core.dropPriceConnection()
 }
 

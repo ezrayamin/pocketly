@@ -29,6 +29,7 @@ import type {
   PriceHistory,
   PriceRange,
   PriceSource,
+  PriceStats,
   QrCode,
   QrPaymentDraft,
   QrPaymentReview,
@@ -287,6 +288,10 @@ export class KmpCore implements Core {
 
   getPriceHistory(symbol: string, range: PriceRange, source: PriceSource = 'SIMULATED'): Promise<PriceHistory> {
     return this.native.getPriceHistory(symbol, range, source).catch(rethrow);
+  }
+
+  getPriceStats(symbols: string[], source: PriceSource = 'SIMULATED'): Promise<PriceStats[]> {
+    return this.native.getPriceStats(symbols, source).catch(rethrow);
   }
 
   dropPriceConnection(): void {

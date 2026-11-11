@@ -98,6 +98,7 @@ namespace margelo::nitro::pocketly {
     MoneyParseResult parseMoney(const std::string& input) override;
     std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, PriceSource source, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) override;
     std::shared_ptr<Promise<PriceHistory>> getPriceHistory(const std::string& symbol, PriceRange range, PriceSource source) override;
+    std::shared_ptr<Promise<std::vector<PriceStats>>> getPriceStats(const std::vector<std::string>& symbols, PriceSource source) override;
     void dropPriceConnection() override;
 
   private:

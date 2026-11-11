@@ -21,8 +21,9 @@ import com.pocketly.shared.domain.NetworkSimulation
 import com.pocketly.shared.domain.PriceBatch
 import com.pocketly.shared.domain.PriceConnection
 import com.pocketly.shared.domain.PriceMarket
-import com.pocketly.shared.domain.PricePoint
+import com.pocketly.shared.domain.PriceCandle
 import com.pocketly.shared.domain.PriceRange
+import com.pocketly.shared.domain.PriceStats
 import com.pocketly.shared.domain.PriceTick
 import com.pocketly.shared.domain.SpendingSummary
 import com.pocketly.shared.domain.Transaction
@@ -43,7 +44,9 @@ import com.pocketly.shared.sync.backoffDelay
 import com.pocketly.shared.sync.feedSource
 import com.pocketly.shared.sync.generateMessages
 import com.pocketly.shared.sync.parseKlines
+import com.pocketly.shared.sync.parseStats
 import com.pocketly.shared.sync.simulatedHistory
+import com.pocketly.shared.sync.simulatedStats
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -427,13 +430,29 @@ class ContractFixturesTest {
             }
         }
 
+        val stats = stream["stats"]!!.jsonObject
+        val statsMarkets = stats["symbols"]!!.strings().map(PriceFeedLimits::market)
+        for (case in stats["cases"]!!.jsonArray.map { it.jsonObject }) {
+            val text = case["text"]!!.jsonPrimitive.content
+            val expect = case["expect"]!!
+            if (expect is JsonPrimitive) {
+                assertEquals(ErrorCode.valueOf(expect.content), assertFailsWith<CoreException> { parseStats(text, statsMarkets) }.code, "stats: ${case["name"]}")
+            } else {
+                assertEquals(expect, JsonArray(parseStats(text, statsMarkets).map { it.toJson() }), "stats: ${case["name"]}")
+            }
+        }
+
+        val simStats = stream["simulatedStats"]!!.jsonObject
+        val simNow = simStats["nowMs"]!!.jsonPrimitive.long
+        assertEquals(simStats["stats"], JsonArray(PriceFeedLimits.MARKETS.map { simulatedStats(it, simNow).toJson() }), "simulated stats")
+
         for (h in stream["history"]!!.jsonArray.map { it.jsonObject }) {
             val points = simulatedHistory(
                 PriceFeedLimits.market(h["symbol"]!!.jsonPrimitive.content),
                 PriceRange.valueOf(h["range"]!!.jsonPrimitive.content),
                 h["nowMs"]!!.jsonPrimitive.long,
             )
-            assertEquals(h["points"], JsonArray(points.map { it.toJson() }), "history ${h["symbol"]} ${h["range"]}")
+            assertEquals(h["candles"], JsonArray(points.map { it.toJson() }), "history ${h["symbol"]} ${h["range"]}")
         }
 
         val backoff = stream["backoff"]!!.jsonObject
@@ -564,7 +583,24 @@ private fun MoneyParseResult.toJson() = JsonObject.of("ok" to ok, "minor" to min
 private fun PriceTick.toJson() =
     JsonObject.of("symbol" to symbol, "price" to price.minor, "changeBps" to changeBps, "tradeId" to tradeId)
 
-private fun PricePoint.toJson() = JsonObject.of("t" to t, "price" to price.minor)
+private fun PriceCandle.toJson() = JsonObject.of(
+    "t" to t,
+    "open" to open.minor,
+    "high" to high.minor,
+    "low" to low.minor,
+    "close" to close.minor,
+    "quoteVolume" to quoteVolume.minor,
+)
+
+private fun PriceStats.toJson() = JsonObject.of(
+    "symbol" to symbol,
+    "open" to open.minor,
+    "high" to high.minor,
+    "low" to low.minor,
+    "last" to last.minor,
+    "volume" to volume,
+    "quoteVolume" to quoteVolume.minor,
+)
 
 private fun PriceMarket.toJson() = JsonObject.of("code" to code, "name" to name, "symbol" to symbol, "basePrice" to basePrice.minor)
 

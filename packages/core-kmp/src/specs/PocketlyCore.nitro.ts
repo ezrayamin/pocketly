@@ -22,6 +22,7 @@ import type {
   PriceHistory,
   PriceRange,
   PriceSource,
+  PriceStats,
   QrCode,
   QrPaymentDraft,
   QrPaymentReview,
@@ -125,5 +126,6 @@ export interface PocketlyCore extends HybridObject<Platforms> {
     onBatch: (batch: PriceBatch) => void,
   ): Subscription;
   getPriceHistory(symbol: string, range: PriceRange, source: PriceSource): Promise<PriceHistory>;
+  getPriceStats(symbols: string[], source: PriceSource): Promise<PriceStats[]>;
   dropPriceConnection(): void;
 }

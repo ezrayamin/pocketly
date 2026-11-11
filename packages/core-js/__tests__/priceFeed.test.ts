@@ -11,7 +11,9 @@ import {
   generateMessages,
   marketOf,
   parseKlines,
+  parseStats,
   simulatedHistory,
+  simulatedStats,
 } from '../src/sync/priceFeed';
 
 /**
@@ -70,8 +72,22 @@ describe('price feed fixtures (stream.json)', () => {
     }
   });
 
+  it.each(stream.stats.cases.map((c) => [c.name, c] as const))('24h stats: %s', (_, c) => {
+    const markets = stream.stats.symbols.map(marketOf);
+    if (c.expect === 'SERVER_ERROR') {
+      expect(() => parseStats(c.text, markets)).toThrow(expect.objectContaining({ code: 'SERVER_ERROR' }));
+    } else {
+      expect(parseStats(c.text, markets)).toEqual(c.expect);
+    }
+  });
+
   it.each(stream.history.map((h) => [`${h.symbol} ${h.range}`, h] as const))('simulated history: %s', (_, h) => {
-    expect(simulatedHistory(marketOf(h.symbol), h.range as PriceRange, h.nowMs)).toEqual(h.points);
+    expect(simulatedHistory(marketOf(h.symbol), h.range as PriceRange, h.nowMs)).toEqual(h.candles);
+  });
+
+  it('simulated 24h stats', () => {
+    const { nowMs, stats } = stream.simulatedStats;
+    expect(PRICE_MARKETS.map((m) => simulatedStats(m, nowMs))).toEqual(stats);
   });
 
   it('reconnect backoff', () => {
