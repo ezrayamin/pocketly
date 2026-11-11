@@ -146,6 +146,7 @@ class HybridPocketlyCore : HybridPocketlyCoreSpec() {
 
     override fun subscribePrices(
         symbols: Array<String>,
+        source: PriceSource,
         ticksPerSymbolPerSecond: Double,
         batchIntervalMs: Double,
         durationMs: Double?,
@@ -154,6 +155,7 @@ class HybridPocketlyCore : HybridPocketlyCoreSpec() {
     ): HybridSubscriptionSpec {
         val cancellable = core.subscribePrices(
             symbols.toList(),
+            source.toDomain(),
             BridgeConversions.toIntExact(ticksPerSymbolPerSecond, "ticksPerSymbolPerSecond"),
             BridgeConversions.toIntExact(batchIntervalMs, "batchIntervalMs"),
             durationMs?.let { BridgeConversions.toIntExact(it, "durationMs") },
@@ -161,6 +163,11 @@ class HybridPocketlyCore : HybridPocketlyCoreSpec() {
         ) { batch -> onBatch(batch.toNitro()) }
         return HybridSubscription(cancellable)
     }
+
+    override fun getPriceHistory(symbol: String, range: PriceRange, source: PriceSource): Promise<PriceHistory> =
+        Promise.async { core.getPriceHistory(symbol, range.toDomain(), source.toDomain()).toNitro() }
+
+    override fun dropPriceConnection() = core.dropPriceConnection()
 }
 
 @DoNotStrip

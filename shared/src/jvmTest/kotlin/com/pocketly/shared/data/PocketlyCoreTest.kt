@@ -12,6 +12,8 @@ import com.pocketly.shared.domain.ErrorCode
 import com.pocketly.shared.domain.NetworkMode
 import com.pocketly.shared.domain.NetworkSimulation
 import com.pocketly.shared.domain.PriceBatch
+import com.pocketly.shared.domain.PriceConnection
+import com.pocketly.shared.domain.PriceRange
 import com.pocketly.shared.domain.TransactionStatus
 import com.pocketly.shared.domain.TxFilter
 import kotlinx.coroutines.CompletableDeferred
@@ -70,16 +72,17 @@ class PocketlyCoreTest {
         assertEquals(ErrorCode.INVALID_ARGUMENT, assertFailsWith<CoreException> { core.computeSpendingSummary("2026-13") }.code)
     }
 
-    // Price stream (ADR-0018). Real time: the feed's clock is TimeSource.Monotonic, not runTest's.
+    // Prices (ADR-0018, ADR-0019). Real time: the feed's clock is TimeSource.Monotonic, not runTest's.
 
     @Test
     fun priceStreamEndsWithOneFinalBatch() = runBlocking {
-        val batches = withTimeout(10_000) { core.priceBatches(listOf("BTC", "ETH"), 50, 100, 500, 3).toList() }
+        val batches = withTimeout(10_000) { core.priceBatches(listOf("BTC", "ETH"), null, 50, 100, 500, 3).toList() }
         assertEquals(1, batches.count { it.final })
         assertTrue(batches.last().final)
         assertTrue(batches.dropLast(1).all { it.ticks.isNotEmpty() })
+        assertTrue(batches.all { it.connection == PriceConnection.LIVE })
         assertEquals(batches.map { it.window }.sorted(), batches.map { it.window })
-        // 2 symbols × 50/s × 0.5 s
+        // 2 markets × 50/s × 0.5 s
         assertEquals(50, batches.last().messagesParsed + batches.last().messagesRejected)
     }
 
@@ -87,7 +90,7 @@ class PocketlyCoreTest {
     fun callbackSubscriptionCancels() = runBlocking {
         val first = CompletableDeferred<PriceBatch>()
         val count = AtomicInteger()
-        val sub = core.subscribePrices(listOf("SOL"), 100, 50, null, 1) {
+        val sub = core.subscribePrices(listOf("SOL"), null, 100, 50, null, 1) {
             count.incrementAndGet()
             first.complete(it)
         }
@@ -100,14 +103,43 @@ class PocketlyCoreTest {
     }
 
     @Test
+    fun dropReconnectsASimulatedFeedWithASnapshot() = runBlocking {
+        val got = java.util.concurrent.CopyOnWriteArrayList<PriceBatch>()
+        // 1 trade/s per market: without the snapshot, the first LIVE batch would rarely have both.
+        val sub = core.subscribePrices(listOf("BTC", "PAXG"), null, 1, 50, null, 1) { got += it }
+        delay(200)
+        core.dropPriceConnection()
+        delay(1_600) // the first backoff for seed 1 is 1,090 ms
+        sub.cancel()
+        val down = got.indexOfFirst { it.connection == PriceConnection.RECONNECTING }
+        assertTrue(down > 0)
+        assertTrue(got[down].ticks.isEmpty())
+        val back = got.withIndex().first { (i, b) -> i > down && b.connection == PriceConnection.LIVE }.value
+        // The snapshot gives every market a price at once (a trade in the same window may replace it).
+        assertEquals(listOf("BTC", "PAXG"), back.ticks.map { it.symbol })
+    }
+
+    @Test
+    fun priceHistoryFollowsTheDeveloperMenu() = runTest {
+        assertEquals(60, core.getPriceHistory("BTC", PriceRange.HOUR, null).points.size)
+        core.setNetworkSimulation(NetworkSimulation(NetworkMode.OFFLINE, failureRatePercent = 0))
+        assertEquals(ErrorCode.NETWORK_UNAVAILABLE, assertFailsWith<CoreException> { core.getPriceHistory("BTC", PriceRange.HOUR, null) }.code)
+        core.setNetworkSimulation(NetworkSimulation(NetworkMode.ALWAYS_FAIL, failureRatePercent = 0))
+        assertEquals(ErrorCode.SERVER_ERROR, assertFailsWith<CoreException> { core.getPriceHistory("BTC", PriceRange.HOUR, null) }.code)
+        core.setNetworkSimulation(NetworkSimulation(NetworkMode.NORMAL, failureRatePercent = 0))
+        assertEquals(ErrorCode.INVALID_ARGUMENT, assertFailsWith<CoreException> { core.getPriceHistory("DOGE", PriceRange.HOUR, null) }.code)
+    }
+
+    @Test
     fun badPriceArgumentsAreInvalid() {
         val bad = listOf<() -> Unit>(
-            { core.priceBatches(emptyList(), null, null, null, null) },
-            { core.priceBatches(listOf("BTC", "BTC"), null, null, null, null) },
-            { core.priceBatches(listOf("DOGE"), null, null, null, null) },
-            { core.priceBatches(listOf("BTC"), 201, null, null, null) },
-            { core.priceBatches(listOf("BTC"), null, 49, null, null) },
-            { core.priceBatches(listOf("BTC"), null, null, 60_001, null) },
+            { core.priceBatches(emptyList(), null, null, null, null, null) },
+            { core.priceBatches(listOf("BTC", "BTC"), null, null, null, null, null) },
+            { core.priceBatches(listOf("DOGE"), null, null, null, null, null) },
+            { core.priceBatches(listOf("BTCUSDT"), null, null, null, null, null) },
+            { core.priceBatches(listOf("BTC"), null, 401, null, null, null) },
+            { core.priceBatches(listOf("BTC"), null, null, 49, null, null) },
+            { core.priceBatches(listOf("BTC"), null, null, null, 60_001, null) },
         )
         for (call in bad) assertEquals(ErrorCode.INVALID_ARGUMENT, assertFailsWith<CoreException> { call() }.code)
     }

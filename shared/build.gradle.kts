@@ -40,12 +40,17 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.sqldelight.android.driver) // system SQLite (ADR-0009)
             implementation(libs.androidx.biometric) // BiometricPrompt + CryptoObject (ADR-0012)
+            compileOnly(libs.okhttp) // F10 prices: the app's OkHttp is React Native's (ADR-0019 §6)
         }
         iosMain.dependencies {
             implementation(libs.sqldelight.native.driver) // system SQLite (ADR-0009)
         }
         jvmMain.dependencies {
             implementation(libs.sqldelight.sqlite.driver) // tests only
+            implementation(libs.okhttp) // tests only: the price transport against MockWebServer
+        }
+        jvmTest.dependencies {
+            implementation(libs.okhttp.mockwebserver)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

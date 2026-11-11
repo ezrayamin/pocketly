@@ -203,14 +203,22 @@ abstract class HybridPocketlyCoreSpec: HybridObject() {
   @Keep
   abstract fun parseMoney(input: String): MoneyParseResult
   
-  abstract fun subscribePrices(symbols: Array<String>, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: (batch: PriceBatch) -> Unit): HybridSubscriptionSpec
+  abstract fun subscribePrices(symbols: Array<String>, source: PriceSource, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: (batch: PriceBatch) -> Unit): HybridSubscriptionSpec
   
   @DoNotStrip
   @Keep
-  private fun subscribePrices_cxx(symbols: Array<String>, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: Func_void_PriceBatch): HybridSubscriptionSpec {
-    val __result = subscribePrices(symbols, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed, onBatch)
+  private fun subscribePrices_cxx(symbols: Array<String>, source: PriceSource, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: Func_void_PriceBatch): HybridSubscriptionSpec {
+    val __result = subscribePrices(symbols, source, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed, onBatch)
     return __result
   }
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getPriceHistory(symbol: String, range: PriceRange, source: PriceSource): Promise<PriceHistory>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun dropPriceConnection(): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

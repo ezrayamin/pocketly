@@ -26,6 +26,9 @@ import type {
   PinCheck,
   PriceStreamOptions,
   PriceBatch,
+  PriceHistory,
+  PriceRange,
+  PriceSource,
   QrCode,
   QrPaymentDraft,
   QrPaymentReview,
@@ -269,6 +272,7 @@ export class KmpCore implements Core {
     try {
       const sub = this.native.subscribePrices(
         symbols,
+        options?.source ?? 'SIMULATED',
         options?.ticksPerSymbolPerSecond ?? DEFAULT_PRICE_TICKS_PER_SYMBOL_PER_SECOND,
         options?.batchIntervalMs ?? DEFAULT_PRICE_BATCH_INTERVAL_MS,
         options?.durationMs,
@@ -279,6 +283,14 @@ export class KmpCore implements Core {
     } catch (e) {
       throw toCoreError(e);
     }
+  }
+
+  getPriceHistory(symbol: string, range: PriceRange, source: PriceSource = 'SIMULATED'): Promise<PriceHistory> {
+    return this.native.getPriceHistory(symbol, range, source).catch(rethrow);
+  }
+
+  dropPriceConnection(): void {
+    this.native.dropPriceConnection();
   }
 
 }

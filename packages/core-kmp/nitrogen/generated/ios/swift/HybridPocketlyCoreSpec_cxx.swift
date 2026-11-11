@@ -879,9 +879,9 @@ open class HybridPocketlyCoreSpec_cxx {
   }
   
   @inline(__always)
-  public final func subscribePrices(symbols: bridge.std__vector_std__string_, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: bridge.std__optional_double_, seed: Double, onBatch: bridge.Func_void_PriceBatch) -> bridge.Result_std__shared_ptr_HybridSubscriptionSpec__ {
+  public final func subscribePrices(symbols: bridge.std__vector_std__string_, source: Int32, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: bridge.std__optional_double_, seed: Double, onBatch: bridge.Func_void_PriceBatch) -> bridge.Result_std__shared_ptr_HybridSubscriptionSpec__ {
     do {
-      let __result = try self.__implementation.subscribePrices(symbols: symbols.map({ __item in String(__item) }), ticksPerSymbolPerSecond: ticksPerSymbolPerSecond, batchIntervalMs: batchIntervalMs, durationMs: { () -> Double? in
+      let __result = try self.__implementation.subscribePrices(symbols: symbols.map({ __item in String(__item) }), source: margelo.nitro.pocketly.PriceSource(rawValue: source)!, ticksPerSymbolPerSecond: ticksPerSymbolPerSecond, batchIntervalMs: batchIntervalMs, durationMs: { () -> Double? in
         if bridge.has_value_std__optional_double_(durationMs) {
           let __unwrapped = bridge.get_std__optional_double_(durationMs)
           return __unwrapped
@@ -902,6 +902,36 @@ open class HybridPocketlyCoreSpec_cxx {
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_HybridSubscriptionSpec__(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func getPriceHistory(symbol: std.string, range: Int32, source: Int32) -> bridge.Result_std__shared_ptr_Promise_PriceHistory___ {
+    do {
+      let __result = try self.__implementation.getPriceHistory(symbol: String(symbol), range: margelo.nitro.pocketly.PriceRange(rawValue: range)!, source: margelo.nitro.pocketly.PriceSource(rawValue: source)!)
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_PriceHistory__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_PriceHistory__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_PriceHistory__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_PriceHistory___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_PriceHistory___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func dropPriceConnection() -> bridge.Result_void_ {
+    do {
+      try self.__implementation.dropPriceConnection()
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
     }
   }
 }

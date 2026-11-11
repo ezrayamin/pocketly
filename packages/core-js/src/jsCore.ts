@@ -1,11 +1,12 @@
 import {
+  BINANCE_REST_URL,
   CoreError,
   DEFAULT_DATASET,
   DEFAULT_PAGE_SIZE,
   MAX_PAGE_SIZE,
   NOTIFICATIONS_KEPT,
   OTP_LENGTH,
-  PRICE_FEED_TIMER_MS,
+  PRICE_HISTORY_RANGES,
   toCoreError,
 } from '@pocketly/core-contract';
 import type {
@@ -28,6 +29,9 @@ import type {
   PhoneCheck,
   PinCheck,
   PriceBatch,
+  PriceHistory,
+  PriceRange,
+  PriceSource,
   PriceStreamOptions,
   QrCode,
   QrPaymentDraft,
@@ -66,7 +70,9 @@ import type { SecureStore } from './security/secureStore';
 import { computeSpendingSummary } from './domain/spendingSummary';
 import { EventSync } from './sync/eventSync';
 import { LedgerSync } from './sync/ledgerSync';
-import { PriceStream, feedConfig, feedSource } from './sync/priceFeed';
+import { feedConfig, marketOf, parseKlines, simulatedHistory } from './sync/priceFeed';
+import { PriceHub, defaultPriceTransport, liveFeed, simulatedFeed } from './sync/priceSources';
+import type { PriceEnv, PriceTransport } from './sync/priceSources';
 import { PaymentFlow } from './sync/paymentFlow';
 
 const now: () => number =
@@ -93,6 +99,8 @@ export interface JsCoreOptions {
   clock?: () => number;
   /** PBKDF2 work factor for new PIN records. Tests only; default PIN_PBKDF2_ITERATIONS. */
   pinIterations?: number;
+  /** F10 (ADR-0019 §6): the exchange's socket and HTTP. Default: React Native's WebSocket and fetch. */
+  priceTransport?: PriceTransport;
 }
 
 /** Composition root for the TypeScript core. Counterpart of shared/.../bridge/PocketlyCore.kt. */
@@ -119,6 +127,10 @@ export class JsCore implements Core {
   private readonly biometric: BiometricAuth;
   private readonly payments: PaymentFlow;
   private readonly events: EventSync;
+  /** F10: open price feeds, and how they reach the exchange (ADR-0019). */
+  private readonly prices = new PriceHub();
+  private readonly priceTransport: PriceTransport;
+  private readonly priceEnv: PriceEnv;
 
   constructor(options: JsCoreOptions) {
     const backend = new FakeWalletApi(
@@ -129,6 +141,8 @@ export class JsCore implements Core {
     );
     const cache = new CacheStore(options.cache);
     this.backend = backend;
+    this.priceTransport = options.priceTransport ?? defaultPriceTransport();
+    this.priceEnv = { now, networkMode: () => backend.network.get().mode };
     this.api = new TimeoutWalletApi(backend, (kind) => {
       const simulation = backend.network.get();
       return (kind === 'write' ? simulation.writeTimeoutMs : simulation.readTimeoutMs)!;
@@ -258,6 +272,7 @@ export class JsCore implements Core {
 
   setNetworkSimulation(simulation: NetworkSimulation): void {
     this.backend.network.set(simulation);
+    this.prices.networkChanged();
   }
 
   getNetworkSimulation(): NetworkSimulation {
@@ -438,14 +453,33 @@ export class JsCore implements Core {
     options?: PriceStreamOptions,
   ): Subscription {
     const config = feedConfig(symbols, options);
-    // ADR-0018 §4: the JS thread takes what's due every PRICE_FEED_TIMER_MS, where onmessage would run.
-    const stream = new PriceStream(config.symbols, config.batchIntervalMs, feedSource(config), config.durationMs !== undefined);
-    const start = now();
-    const handle = setInterval(() => {
-      for (const batch of stream.step(now() - start)) onBatch(batch);
-      if (stream.finished) clearInterval(handle);
-    }, PRICE_FEED_TIMER_MS);
-    return { unsubscribe: () => clearInterval(handle) };
+    // ADR-0019 §6: both sources run on the JS thread, where WebSocket.onmessage is delivered.
+    const feed =
+      config.source === 'LIVE'
+        ? liveFeed(config, this.priceEnv, this.priceTransport, onBatch)
+        : simulatedFeed(config, this.priceEnv, onBatch);
+    return this.prices.add(feed);
+  }
+
+  async getPriceHistory(symbol: string, range: PriceRange, source: PriceSource = 'SIMULATED'): Promise<PriceHistory> {
+    const market = marketOf(symbol);
+    const spec = PRICE_HISTORY_RANGES[range];
+    if (!spec) throw new CoreError('INVALID_ARGUMENT', `unknown range "${range}"`);
+    // ADR-0019 §5: the developer menu's down modes apply to both sources.
+    const { mode } = this.backend.network.get();
+    if (mode === 'OFFLINE') throw new CoreError('NETWORK_UNAVAILABLE', 'offline (developer menu)');
+    if (mode === 'ALWAYS_FAIL') throw new CoreError('SERVER_ERROR', 'always fail (developer menu)');
+    if (source === 'SIMULATED') {
+      return { symbol, range, points: simulatedHistory(market, range, this.backend.now()) };
+    }
+    const text = await this.priceTransport.get(
+      `${BINANCE_REST_URL}/api/v3/klines?symbol=${market.symbol}&interval=${spec.interval}&limit=${spec.limit}`,
+    );
+    return { symbol, range, points: parseKlines(text) };
+  }
+
+  dropPriceConnection(): void {
+    this.prices.drop();
   }
 
   private timed<T>(work: () => T): T {

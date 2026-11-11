@@ -32,6 +32,9 @@ data class PriceBatch(
   val messagesRejected: Double,
   @DoNotStrip
   @Keep
+  val connection: PriceConnection,
+  @DoNotStrip
+  @Keep
   val final: Boolean
 ) {
   /* primary constructor */
@@ -43,6 +46,7 @@ data class PriceBatch(
       && Objects.deepEquals(this.ticks, other.ticks)
       && Objects.deepEquals(this.messagesParsed, other.messagesParsed)
       && Objects.deepEquals(this.messagesRejected, other.messagesRejected)
+      && Objects.deepEquals(this.connection, other.connection)
       && Objects.deepEquals(this.final, other.final)
   }
 
@@ -52,6 +56,7 @@ data class PriceBatch(
       ticks,
       messagesParsed,
       messagesRejected,
+      connection,
       final
     ).contentDeepHashCode()
   }
@@ -64,8 +69,8 @@ data class PriceBatch(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(window: Double, ticks: Array<PriceTick>, messagesParsed: Double, messagesRejected: Double, final: Boolean): PriceBatch {
-      return PriceBatch(window, ticks, messagesParsed, messagesRejected, final)
+    private fun fromCpp(window: Double, ticks: Array<PriceTick>, messagesParsed: Double, messagesRejected: Double, connection: PriceConnection, final: Boolean): PriceBatch {
+      return PriceBatch(window, ticks, messagesParsed, messagesRejected, connection, final)
     }
   }
 }

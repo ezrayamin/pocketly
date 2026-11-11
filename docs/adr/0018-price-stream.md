@@ -1,6 +1,6 @@
 # ADR-0018: Price stream: JSON trades parsed by the core, batched by feed time
 
-**Status:** Accepted · 2026-11-11 · Implements BM-05 (H2), FR-INV-04 (throttled updates) · Prepares F10 (FR-INV-01) · Builds on ADR-0002, ADR-0005
+**Status:** Accepted · 2026-11-11 · **Amended by ADR-0019** (wire format, trade ids, windows by receive time, connection state) · Implements FR-INV-04 (throttled updates) · Builds on ADR-0002, ADR-0005
 
 ## Context
 
@@ -18,6 +18,9 @@ out of scope; F10 will reuse this.
 ## Decisions
 
 ### 1. The feed is the core's fake backend, sending JSON text
+
+> **Amended (ADR-0019 §1, §3):** the feed now sends Binance's combined trade format for the ten
+> `PRICE_MARKETS`, and `seq` became the per-symbol trade id `t`. The design below is the original.
 
 - Each core has a seeded **feed generator** (the "exchange"): for the subscribed symbols it
   produces trade messages as JSON **text**, as a socket would deliver them:
@@ -39,6 +42,9 @@ out of scope; F10 will reuse this.
 
 ### 2. Money in the wire format never goes through floating point or a locale
 
+> **Amended (ADR-0019 §3):** `p` carries up to 8 decimals and is truncated to cents; the
+> integer-only, locale-free rule stands.
+
 - **Building `p`** (the generator): from integer minor units only,
   `${minor / 100}.${pad2(minor % 100)}` with integer division. No `String.format`, `toFixed`,
   `Double` or locale: on an Indonesian phone `String.format("%.2f")` writes `64123,45`, and the
@@ -55,6 +61,9 @@ out of scope; F10 will reuse this.
   price; 0 for its first.
 
 ### 3. Batches are cut by feed time, so both cores send identical batches
+
+> **Amended (ADR-0019 §4, §5):** windows are cut by receive time (the simulated feed receives
+> at its schedule, so this is unchanged for it), and a batch may also carry a connection change.
 
 - **Window *k*** covers the messages with `T` in `[k·I, (k+1)·I)`, `I = batchIntervalMs`
   (50..5,000, default 250: 4 crossings a second however fast the feed is, FR-INV-04). Its batch

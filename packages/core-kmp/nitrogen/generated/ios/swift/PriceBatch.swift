@@ -18,14 +18,14 @@ public extension PriceBatch {
   /**
    * Create a new instance of `PriceBatch`.
    */
-  init(window: Double, ticks: [PriceTick], messagesParsed: Double, messagesRejected: Double, final: Bool) {
+  init(window: Double, ticks: [PriceTick], messagesParsed: Double, messagesRejected: Double, connection: PriceConnection, final: Bool) {
     self.init(window, { () -> bridge.std__vector_PriceTick_ in
       var __vector = bridge.create_std__vector_PriceTick_(ticks.count)
       for __item in ticks {
         __vector.push_back(__item)
       }
       return __vector
-    }(), messagesParsed, messagesRejected, final)
+    }(), messagesParsed, messagesRejected, connection, final)
   }
 
   @inline(__always)
@@ -46,6 +46,11 @@ public extension PriceBatch {
   @inline(__always)
   var messagesRejected: Double {
     return self.__messagesRejected
+  }
+  
+  @inline(__always)
+  var connection: PriceConnection {
+    return self.__connection
   }
   
   @inline(__always)

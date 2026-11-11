@@ -10,6 +10,9 @@ koin = "4.1.1"
 sqldelight = "2.2.1"
 # The same version @sbaiahmed1/react-native-biometrics pulls into the app (ADR-0012), so one copy ships.
 biometric = "1.4.0-alpha04"
+# F10 (ADR-0019 §6): compileOnly on Android, so the app ships React Native's own copy (one OkHttp, its
+# version: node_modules/react-native/gradle/libs.versions.toml). Real only in JVM tests (MockWebServer).
+okhttp = "4.9.2"
 # BM-10 only (ADR-0010 §8): pure-Kotlin HMAC-SHA256, the counterpart of @noble/hashes in jsCore.
 kotlincrypto-macs = "0.8.0"
 
@@ -23,6 +26,8 @@ sqldelight-android-driver = { module = "app.cash.sqldelight:android-driver", ver
 sqldelight-native-driver = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" }
 sqldelight-sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
 androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }
 kotlincrypto-hmac-sha2 = { module = "org.kotlincrypto.macs:hmac-sha2", version.ref = "kotlincrypto-macs" }
 
 [plugins]

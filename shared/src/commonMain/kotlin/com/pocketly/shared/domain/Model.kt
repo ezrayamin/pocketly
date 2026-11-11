@@ -113,20 +113,43 @@ data class MoneyParseResult(val minor: Money?, val error: MoneyParseError?) {
     }
 }
 
-/** One trade, as the core parsed it from the feed (ADR-0018). [seq] is the feed's 1-based message number. */
-data class PriceTick(val symbol: String, val price: Money, val changeBps: Int, val seq: Long)
+/** FR-INV-01: one watchlist market (core-contract's PRICE_MARKETS). Prices are cents of USDT. */
+data class PriceMarket(val code: String, val name: String, val symbol: String, val basePrice: Money)
+
+/** Where prices come from (ADR-0019 §3). */
+enum class PriceSource { LIVE, SIMULATED }
+
+/** FR-INV-03. */
+enum class PriceConnection { LIVE, RECONNECTING }
+
+/** One trade (or snapshot price), as the core parsed it (ADR-0019 §3). [tradeId] is Binance's `t`; 0 for a snapshot. */
+data class PriceTick(val symbol: String, val price: Money, val changeBps: Int, val tradeId: Long)
 
 /**
- * One window of feed time (FR-INV-04, ADR-0018 §3): the latest accepted tick per symbol, in
- * subscription order; counts are cumulative through the window's end. Mirrors core-contract's PriceBatch.
+ * One window of receive time (FR-INV-04, ADR-0018 §3, ADR-0019 §4–§5): the latest accepted tick per
+ * market, in subscription order; counts are cumulative through the window's end; no ticks means the
+ * connection changed (or [final]). Mirrors core-contract's PriceBatch.
  */
 data class PriceBatch(
     val window: Long,
     val ticks: List<PriceTick>,
     val messagesParsed: Int,
     val messagesRejected: Int,
+    val connection: PriceConnection,
     val final: Boolean,
 )
+
+/** FR-INV-02: chart ranges, shown as 1H / 1D / 1W (core-contract's PRICE_HISTORY_RANGES). */
+enum class PriceRange(val interval: String, val limit: Int, val stepMs: Long) {
+    HOUR("1m", 60, 60_000),
+    DAY("15m", 96, 900_000),
+    WEEK("2h", 84, 7_200_000),
+}
+
+/** A candle's open time (epoch ms) and close (cents of USDT, truncated). */
+data class PricePoint(val t: Long, val price: Money)
+
+data class PriceHistory(val symbol: String, val range: PriceRange, val points: List<PricePoint>)
 
 /**
  * [nowMillis] set = the fake backend's clock is frozen there (tests, golden, benchmarks);

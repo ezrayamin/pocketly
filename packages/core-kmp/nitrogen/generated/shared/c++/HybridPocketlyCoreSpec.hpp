@@ -77,8 +77,14 @@ namespace margelo::nitro::pocketly { struct AppNotification; }
 namespace margelo::nitro::pocketly { struct NotificationList; }
 // Forward declaration of `MoneyParseResult` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct MoneyParseResult; }
+// Forward declaration of `PriceSource` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceSource; }
 // Forward declaration of `PriceBatch` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceBatch; }
+// Forward declaration of `PriceHistory` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceHistory; }
+// Forward declaration of `PriceRange` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceRange; }
 
 #include <NitroModules/Promise.hpp>
 #include "DatasetSeed.hpp"
@@ -118,7 +124,10 @@ namespace margelo::nitro::pocketly { struct PriceBatch; }
 #include <functional>
 #include "NotificationList.hpp"
 #include "MoneyParseResult.hpp"
+#include "PriceSource.hpp"
 #include "PriceBatch.hpp"
+#include "PriceHistory.hpp"
+#include "PriceRange.hpp"
 
 namespace margelo::nitro::pocketly {
 
@@ -193,7 +202,9 @@ namespace margelo::nitro::pocketly {
       virtual std::shared_ptr<Promise<void>> markNotificationsRead() = 0;
       virtual std::string formatMoney(double minor) = 0;
       virtual MoneyParseResult parseMoney(const std::string& input) = 0;
-      virtual std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) = 0;
+      virtual std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, PriceSource source, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) = 0;
+      virtual std::shared_ptr<Promise<PriceHistory>> getPriceHistory(const std::string& symbol, PriceRange range, PriceSource source) = 0;
+      virtual void dropPriceConnection() = 0;
 
     protected:
       // Hybrid Setup

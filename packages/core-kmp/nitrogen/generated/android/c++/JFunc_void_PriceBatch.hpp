@@ -18,6 +18,8 @@
 #include <vector>
 #include "JPriceTick.hpp"
 #include <string>
+#include "PriceConnection.hpp"
+#include "JPriceConnection.hpp"
 
 namespace margelo::nitro::pocketly {
 

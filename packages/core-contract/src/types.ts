@@ -203,39 +203,80 @@ export interface MoneyParseResult {
   error?: MoneyParseError;
 }
 
-/** One trade on the price feed, as the core parsed it from the feed's JSON message (ADR-0018). */
-export interface PriceTick {
+/** FR-INV-01: one watchlist market (contract PRICE_MARKETS). */
+export interface PriceMarket {
+  /** What the app shows and subscribes with, e.g. "BTC", "PAXG". */
+  code: string;
+  /** Display name, e.g. "Bitcoin", "Gold (PAXG)". */
+  name: string;
+  /** Binance market, e.g. "BTCUSDT". */
   symbol: string;
+  /** Cents of USDT; seeds the simulated feed only. */
+  basePrice: MinorUnits;
+}
+
+/** Where prices come from (ADR-0019 §3). The app uses LIVE unless the developer menu says otherwise. */
+export type PriceSource = 'LIVE' | 'SIMULATED';
+
+/** FR-INV-03: LIVE while connected; RECONNECTING after a close or error, until a message arrives. */
+export type PriceConnection = 'LIVE' | 'RECONNECTING';
+
+/** One trade (or snapshot price), as the core parsed it (ADR-0018, ADR-0019 §3). */
+export interface PriceTick {
+  /** The market's code, e.g. "BTC". */
+  symbol: string;
+  /** Cents of USDT, truncated (never rounded) from the exchange's 8-decimal price. */
   price: MinorUnits;
   /** Change vs this symbol's previous accepted tick, in basis points, rounded toward zero; 0 for its first. */
   changeBps: number;
-  /** The message's sequence number in the feed (1-based, across all symbols). */
-  seq: number;
+  /** The exchange's trade id (`t`, per symbol); 0 for a snapshot price after a (re)connect. */
+  tradeId: number;
 }
 
-/** What the core hands the UI once per window (FR-INV-04; ADR-0018 §3). */
+/** What the core hands the UI once per window (FR-INV-04; ADR-0018 §3, ADR-0019 §4–§5). */
 export interface PriceBatch {
-  /** The window's index k: its messages have T in [k·batchIntervalMs, (k+1)·batchIntervalMs). */
+  /** The window's index k: what the core received in [k·batchIntervalMs, (k+1)·batchIntervalMs) since subscribing. */
   window: number;
-  /** The latest accepted tick of each symbol that traded in the window, in subscription order. */
+  /** The latest accepted tick of each market that traded in the window, in subscription order. */
   ticks: PriceTick[];
   /** Messages accepted since subscribing, through the end of this window. */
   messagesParsed: number;
   /** Messages rejected since subscribing, through the end of this window. */
   messagesRejected: number;
-  /** The finite feed's last batch; nothing follows it. The only batch whose ticks may be empty. */
+  /** FR-INV-03. A batch with no ticks means this changed (or `final`). */
+  connection: PriceConnection;
+  /** A finite feed's last batch; nothing follows it. */
   final: boolean;
 }
 
 export interface PriceStreamOptions {
-  /** Trades per second per symbol, 1..PRICE_MAX_TICKS_PER_SYMBOL_PER_SECOND (default 10). */
+  /** Default SIMULATED, so tests never touch the network; the app passes LIVE. */
+  source?: PriceSource;
+  /** SIMULATED: trades per second per market, 1..PRICE_MAX_TICKS_PER_SYMBOL_PER_SECOND (default 10). */
   ticksPerSymbolPerSecond?: number;
   /** Window length, PRICE_MIN_BATCH_INTERVAL_MS..PRICE_MAX_BATCH_INTERVAL_MS (default 250). */
   batchIntervalMs?: number;
-  /** Feed length, PRICE_MIN_DURATION_MS..PRICE_MAX_DURATION_MS; absent: endless. */
+  /** SIMULATED: feed length, PRICE_MIN_DURATION_MS..PRICE_MAX_DURATION_MS; absent: endless. */
   durationMs?: number;
-  /** Seeds the feed (default 1): the same seed gives the same messages in both cores. */
+  /** SIMULATED: seeds the feed (default 1); the same seed gives the same messages in both cores. LIVE: seeds the reconnect jitter. */
   seed?: number;
+}
+
+/** FR-INV-02: chart ranges, shown as 1H / 1D / 1W (contract PRICE_HISTORY_RANGES). Words, not "1H": they become native enum cases. */
+export type PriceRange = 'HOUR' | 'DAY' | 'WEEK';
+
+export interface PricePoint {
+  /** The candle's open time, epoch ms. */
+  t: number;
+  /** Its close, cents of USDT (truncated). */
+  price: MinorUnits;
+}
+
+export interface PriceHistory {
+  symbol: string;
+  range: PriceRange;
+  /** Oldest first. */
+  points: PricePoint[];
 }
 
 export interface Subscription {

@@ -29,7 +29,7 @@ data class PriceTick(
   val changeBps: Double,
   @DoNotStrip
   @Keep
-  val seq: Double
+  val tradeId: Double
 ) {
   /* primary constructor */
 
@@ -39,7 +39,7 @@ data class PriceTick(
     return Objects.deepEquals(this.symbol, other.symbol)
       && Objects.deepEquals(this.price, other.price)
       && Objects.deepEquals(this.changeBps, other.changeBps)
-      && Objects.deepEquals(this.seq, other.seq)
+      && Objects.deepEquals(this.tradeId, other.tradeId)
   }
 
   override fun hashCode(): Int {
@@ -47,7 +47,7 @@ data class PriceTick(
       symbol,
       price,
       changeBps,
-      seq
+      tradeId
     ).contentDeepHashCode()
   }
 
@@ -59,8 +59,8 @@ data class PriceTick(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(symbol: String, price: Double, changeBps: Double, seq: Double): PriceTick {
-      return PriceTick(symbol, price, changeBps, seq)
+    private fun fromCpp(symbol: String, price: Double, changeBps: Double, tradeId: Double): PriceTick {
+      return PriceTick(symbol, price, changeBps, tradeId)
     }
   }
 }

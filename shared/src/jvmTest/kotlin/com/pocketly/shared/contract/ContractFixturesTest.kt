@@ -6,6 +6,7 @@ import com.pocketly.shared.bridge.CoreProbe
 import com.pocketly.shared.bridge.PocketlyCore
 import com.pocketly.shared.data.TransactionDtoValidator
 import com.pocketly.shared.data.db.JvmDatabaseDrivers
+import com.pocketly.shared.data.fake.SeededRandom
 import com.pocketly.shared.domain.BalanceCheck
 import com.pocketly.shared.domain.CategoryTotal
 import com.pocketly.shared.domain.Counterparty
@@ -18,6 +19,10 @@ import com.pocketly.shared.domain.MoneyParseResult
 import com.pocketly.shared.domain.NetworkMode
 import com.pocketly.shared.domain.NetworkSimulation
 import com.pocketly.shared.domain.PriceBatch
+import com.pocketly.shared.domain.PriceConnection
+import com.pocketly.shared.domain.PriceMarket
+import com.pocketly.shared.domain.PricePoint
+import com.pocketly.shared.domain.PriceRange
 import com.pocketly.shared.domain.PriceTick
 import com.pocketly.shared.domain.SpendingSummary
 import com.pocketly.shared.domain.Transaction
@@ -30,12 +35,15 @@ import com.pocketly.shared.domain.TransferStateMachine
 import com.pocketly.shared.domain.TxFilter
 import com.pocketly.shared.domain.Wallet
 import com.pocketly.shared.sync.FeedConfig
+import com.pocketly.shared.sync.FeedGenerator
 import com.pocketly.shared.sync.PriceFeedLimits
 import com.pocketly.shared.sync.PriceStream
 import com.pocketly.shared.sync.TradeParser
+import com.pocketly.shared.sync.backoffDelay
 import com.pocketly.shared.sync.feedSource
 import com.pocketly.shared.sync.generateMessages
-import com.pocketly.shared.sync.listSource
+import com.pocketly.shared.sync.parseKlines
+import com.pocketly.shared.sync.simulatedHistory
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -355,19 +363,19 @@ class ContractFixturesTest {
         kotlin.test.assertTrue(updatedAt in before..System.currentTimeMillis())
     }
 
-    // ── prices (stream.json, ADR-0018) ──────────────────────────────────────
+    // ── Invest prices (stream.json, ADR-0018, ADR-0019) ─────────────────────
 
     private val stream = fixture("stream.json")
 
     @Test
-    fun priceSymbols() {
-        assertEquals(stream["symbols"], JsonObject(PriceFeedLimits.SYMBOLS.mapValues { JsonPrimitive(it.value) }))
+    fun priceMarkets() {
+        assertEquals(stream["markets"], JsonArray(PriceFeedLimits.MARKETS.map { it.toJson() }))
     }
 
     @Test
     fun priceStreamFixtures() = priceStreamChecks()
 
-    /** ADR-0018 §2: no locale anywhere. On an Indonesian phone String.format would write "64123,45". */
+    /** ADR-0019 §3: no locale anywhere. On an Indonesian phone String.format would write "64123,45". */
     @Test
     fun priceStreamFixturesInIndonesianLocale() {
         val saved = Locale.getDefault()
@@ -382,25 +390,56 @@ class ContractFixturesTest {
 
     private fun priceStreamChecks() {
         val parse = stream["parse"]!!.jsonObject
-        val parseSymbols = parse["symbols"]!!.strings()
+        val parseMarkets = parse["symbols"]!!.strings().map(PriceFeedLimits::market)
         for (case in parse["cases"]!!.jsonArray.map { it.jsonObject }) {
-            val parser = TradeParser(parseSymbols)
-            val actual = JsonArray(case["messages"]!!.strings().map { parser.parse(it)?.toJson() ?: JsonNull })
+            val parser = TradeParser(parseMarkets)
+            val actual = JsonArray(
+                case["steps"]!!.jsonArray.map { step ->
+                    if (step is JsonObject) {
+                        JsonArray(parser.snapshot(step["snapshot"]!!.jsonPrimitive.content).map { it.toJson() })
+                    } else {
+                        parser.parse(step.jsonPrimitive.content)?.toJson() ?: JsonNull
+                    }
+                },
+            )
             assertEquals(case["expect"], actual, "parse: ${case["name"]}")
         }
 
         val windows = stream["windows"]!!.jsonObject
-        val windowSymbols = windows["symbols"]!!.strings()
+        val windowMarkets = windows["symbols"]!!.strings().map(PriceFeedLimits::market)
         val interval = windows["intervalMs"]!!.jsonPrimitive.int
         for (case in windows["cases"]!!.jsonArray.map { it.jsonObject }) {
-            val messages = case["messages"]!!.jsonArray.map { it.jsonObject["T"]!!.jsonPrimitive.long to it.jsonObject["text"]!!.jsonPrimitive.content }
+            val events = case["events"]!!.jsonArray.map { it.jsonObject }
             val finite = case["finite"]!!.jsonPrimitive.boolean
-            val once = PriceStream(windowSymbols, interval, listSource(messages), finite).step(Long.MAX_VALUE)
-            assertEquals(case["expect"], JsonArray(once.map { it.toJson() }), "windows: ${case["name"]}")
-            val stepped = PriceStream(windowSymbols, interval, listSource(messages), finite)
-            val inSteps = (0L..1000L step 10).flatMap { stepped.step(it) }
-            assertEquals(case["expect"], JsonArray(inSteps.map { it.toJson() }), "windows in 10 ms steps: ${case["name"]}")
+            for (stepped in listOf(false, true)) {
+                val got = runWindows(windowMarkets, interval, events, finite, stepped)
+                assertEquals(case["expect"], JsonArray(got.map { it.toJson() }), "windows${if (stepped) " in 10 ms steps" else ""}: ${case["name"]}")
+            }
         }
+
+        for (case in stream["klines"]!!.jsonArray.map { it.jsonObject }) {
+            val text = case["text"]!!.jsonPrimitive.content
+            val expect = case["expect"]!!
+            if (expect is JsonPrimitive) {
+                assertEquals(ErrorCode.valueOf(expect.content), assertFailsWith<CoreException> { parseKlines(text) }.code, "klines: ${case["name"]}")
+            } else {
+                assertEquals(expect, JsonArray(parseKlines(text).map { it.toJson() }), "klines: ${case["name"]}")
+            }
+        }
+
+        for (h in stream["history"]!!.jsonArray.map { it.jsonObject }) {
+            val points = simulatedHistory(
+                PriceFeedLimits.market(h["symbol"]!!.jsonPrimitive.content),
+                PriceRange.valueOf(h["range"]!!.jsonPrimitive.content),
+                h["nowMs"]!!.jsonPrimitive.long,
+            )
+            assertEquals(h["points"], JsonArray(points.map { it.toJson() }), "history ${h["symbol"]} ${h["range"]}")
+        }
+
+        val backoff = stream["backoff"]!!.jsonObject
+        val rng = SeededRandom(backoff["seed"]!!.jsonPrimitive.int)
+        val delays = backoff["delaysMs"]!!.jsonArray.map { it.jsonPrimitive.long }
+        assertEquals(delays, delays.indices.map { backoffDelay(it, rng) }, "backoff")
 
         for (feed in stream["feeds"]!!.jsonArray.map { it.jsonObject }) {
             val name = feed["name"]!!.jsonPrimitive.content
@@ -408,6 +447,7 @@ class ContractFixturesTest {
             fun option(key: String) = options[key]?.jsonPrimitive?.int
             val config = FeedConfig.of(
                 feed["symbols"]!!.strings(),
+                null,
                 option("ticksPerSymbolPerSecond"),
                 option("batchIntervalMs"),
                 option("durationMs"),
@@ -421,9 +461,38 @@ class ContractFixturesTest {
             for (r in feed["rejected"]!!.jsonArray.map { it.jsonObject }) {
                 assertEquals(r["text"]!!.jsonPrimitive.content, messages[r["i"]!!.jsonPrimitive.int], name)
             }
-            val batches = PriceStream(config.symbols, config.batchIntervalMs, feedSource(config), finite = true).step(Long.MAX_VALUE)
-            assertEquals(feed["batches"], JsonArray(batches.map { it.toJson() }), name)
+            val s = PriceStream(config.markets, config.batchIntervalMs, PriceConnection.LIVE)
+            val source = feedSource(config, FeedGenerator(config))
+            while (true) {
+                val t = source.peekTime() ?: break
+                s.receive(source.take(), t)
+            }
+            assertEquals(feed["batches"], JsonArray(s.finish().map { it.toJson() }), name)
         }
+    }
+
+    private fun runWindows(markets: List<PriceMarket>, interval: Int, events: List<JsonObject>, finite: Boolean, stepped: Boolean): List<PriceBatch> {
+        val s = PriceStream(markets, interval, PriceConnection.LIVE)
+        fun apply(e: JsonObject) {
+            val at = e["T"]!!.jsonPrimitive.long
+            when {
+                "text" in e -> s.receive(e["text"]!!.jsonPrimitive.content, at)
+                "connection" in e -> s.setConnection(PriceConnection.valueOf(e["connection"]!!.jsonPrimitive.content), at)
+                else -> s.snapshot(e["snapshot"]!!.jsonPrimitive.content, at)
+            }
+        }
+        if (!stepped) {
+            events.forEach(::apply)
+            return if (finite) s.finish() else s.closeDue(Long.MAX_VALUE)
+        }
+        val last = events.last()["T"]!!.jsonPrimitive.long
+        val out = ArrayList<PriceBatch>()
+        var i = 0
+        for (t in 0L..1000L step 10) {
+            while (i < events.size && events[i]["T"]!!.jsonPrimitive.long <= t) apply(events[i++])
+            out += if (finite && t >= last) s.finish() else s.closeDue(t)
+        }
+        return out
     }
 }
 
@@ -493,13 +562,18 @@ private fun IngestResult.toJson() = JsonObject.of(
 private fun MoneyParseResult.toJson() = JsonObject.of("ok" to ok, "minor" to minor?.minor, "error" to error)
 
 private fun PriceTick.toJson() =
-    JsonObject.of("symbol" to symbol, "price" to price.minor, "changeBps" to changeBps, "seq" to seq)
+    JsonObject.of("symbol" to symbol, "price" to price.minor, "changeBps" to changeBps, "tradeId" to tradeId)
+
+private fun PricePoint.toJson() = JsonObject.of("t" to t, "price" to price.minor)
+
+private fun PriceMarket.toJson() = JsonObject.of("code" to code, "name" to name, "symbol" to symbol, "basePrice" to basePrice.minor)
 
 private fun PriceBatch.toJson() = JsonObject.of(
     "window" to window,
     "ticks" to JsonArray(ticks.map { it.toJson() }),
     "messagesParsed" to messagesParsed,
     "messagesRejected" to messagesRejected,
+    "connection" to connection,
     "final" to final,
 )
 

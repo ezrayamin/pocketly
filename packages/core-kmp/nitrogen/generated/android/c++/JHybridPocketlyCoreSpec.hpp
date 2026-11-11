@@ -96,7 +96,9 @@ namespace margelo::nitro::pocketly {
     std::shared_ptr<Promise<void>> markNotificationsRead() override;
     std::string formatMoney(double minor) override;
     MoneyParseResult parseMoney(const std::string& input) override;
-    std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) override;
+    std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, PriceSource source, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) override;
+    std::shared_ptr<Promise<PriceHistory>> getPriceHistory(const std::string& symbol, PriceRange range, PriceSource source) override;
+    void dropPriceConnection() override;
 
   private:
     jni::global_ref<JHybridPocketlyCoreSpec::JavaPart> _javaPart;

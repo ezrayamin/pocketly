@@ -30,9 +30,12 @@
 
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
+// Forward declaration of `PriceConnection` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceConnection; }
 
 #include "PriceTick.hpp"
 #include <vector>
+#include "PriceConnection.hpp"
 
 namespace margelo::nitro::pocketly {
 
@@ -45,11 +48,12 @@ namespace margelo::nitro::pocketly {
     std::vector<PriceTick> ticks     SWIFT_PRIVATE;
     double messagesParsed     SWIFT_PRIVATE;
     double messagesRejected     SWIFT_PRIVATE;
+    PriceConnection connection     SWIFT_PRIVATE;
     bool final     SWIFT_PRIVATE;
 
   public:
     PriceBatch() = default;
-    explicit PriceBatch(double window, std::vector<PriceTick> ticks, double messagesParsed, double messagesRejected, bool final): window(window), ticks(ticks), messagesParsed(messagesParsed), messagesRejected(messagesRejected), final(final) {}
+    explicit PriceBatch(double window, std::vector<PriceTick> ticks, double messagesParsed, double messagesRejected, PriceConnection connection, bool final): window(window), ticks(ticks), messagesParsed(messagesParsed), messagesRejected(messagesRejected), connection(connection), final(final) {}
 
   public:
     friend bool operator==(const PriceBatch& lhs, const PriceBatch& rhs) = default;
@@ -69,6 +73,7 @@ namespace margelo::nitro {
         JSIConverter<std::vector<margelo::nitro::pocketly::PriceTick>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "ticks"))),
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "messagesParsed"))),
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "messagesRejected"))),
+        JSIConverter<margelo::nitro::pocketly::PriceConnection>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "connection"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "final")))
       );
     }
@@ -78,6 +83,7 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "ticks"), JSIConverter<std::vector<margelo::nitro::pocketly::PriceTick>>::toJSI(runtime, arg.ticks));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "messagesParsed"), JSIConverter<double>::toJSI(runtime, arg.messagesParsed));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "messagesRejected"), JSIConverter<double>::toJSI(runtime, arg.messagesRejected));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "connection"), JSIConverter<margelo::nitro::pocketly::PriceConnection>::toJSI(runtime, arg.connection));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "final"), JSIConverter<bool>::toJSI(runtime, arg.final));
       return obj;
     }
@@ -93,6 +99,7 @@ namespace margelo::nitro {
       if (!JSIConverter<std::vector<margelo::nitro::pocketly::PriceTick>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "ticks")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "messagesParsed")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "messagesRejected")))) return false;
+      if (!JSIConverter<margelo::nitro::pocketly::PriceConnection>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "connection")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "final")))) return false;
       return true;
     }

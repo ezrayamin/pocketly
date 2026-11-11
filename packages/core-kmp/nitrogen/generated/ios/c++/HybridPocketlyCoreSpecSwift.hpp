@@ -136,10 +136,20 @@ namespace margelo::nitro::pocketly { struct NotificationList; }
 namespace margelo::nitro::pocketly { struct MoneyParseResult; }
 // Forward declaration of `MoneyParseError` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class MoneyParseError; }
+// Forward declaration of `PriceSource` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceSource; }
 // Forward declaration of `PriceBatch` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceBatch; }
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
+// Forward declaration of `PriceConnection` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceConnection; }
+// Forward declaration of `PriceHistory` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceHistory; }
+// Forward declaration of `PriceRange` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceRange; }
+// Forward declaration of `PricePoint` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PricePoint; }
 
 #include <NitroModules/Promise.hpp>
 #include "DatasetSeed.hpp"
@@ -209,8 +219,13 @@ namespace margelo::nitro::pocketly { struct PriceTick; }
 #include "NotificationList.hpp"
 #include "MoneyParseResult.hpp"
 #include "MoneyParseError.hpp"
+#include "PriceSource.hpp"
 #include "PriceBatch.hpp"
 #include "PriceTick.hpp"
+#include "PriceConnection.hpp"
+#include "PriceHistory.hpp"
+#include "PriceRange.hpp"
+#include "PricePoint.hpp"
 
 #include "PocketlyCoreKmp-Swift-Cxx-Umbrella.hpp"
 
@@ -594,13 +609,27 @@ namespace margelo::nitro::pocketly {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) override {
-      auto __result = _swiftPart.subscribePrices(symbols, std::forward<decltype(ticksPerSymbolPerSecond)>(ticksPerSymbolPerSecond), std::forward<decltype(batchIntervalMs)>(batchIntervalMs), durationMs, std::forward<decltype(seed)>(seed), onBatch);
+    inline std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, PriceSource source, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) override {
+      auto __result = _swiftPart.subscribePrices(symbols, static_cast<int>(source), std::forward<decltype(ticksPerSymbolPerSecond)>(ticksPerSymbolPerSecond), std::forward<decltype(batchIntervalMs)>(batchIntervalMs), durationMs, std::forward<decltype(seed)>(seed), onBatch);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
       auto __value = std::move(__result.value());
       return __value;
+    }
+    inline std::shared_ptr<Promise<PriceHistory>> getPriceHistory(const std::string& symbol, PriceRange range, PriceSource source) override {
+      auto __result = _swiftPart.getPriceHistory(symbol, static_cast<int>(range), static_cast<int>(source));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline void dropPriceConnection() override {
+      auto __result = _swiftPart.dropPriceConnection();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
     }
 
   private:

@@ -391,6 +391,7 @@ final class HybridPocketlyCore: HybridPocketlyCoreSpec {
 
   func subscribePrices(
     symbols: [String],
+    source: PriceSource,
     ticksPerSymbolPerSecond: Double,
     batchIntervalMs: Double,
     durationMs: Double?,
@@ -399,6 +400,7 @@ final class HybridPocketlyCore: HybridPocketlyCoreSpec {
   ) throws -> (any HybridSubscriptionSpec) {
     let cancellable = try core.subscribePrices(
       symbols: symbols,
+      source: PocketlyShared.PriceSource.entries.first { $0.name == source.stringValue }!,
       ticksPerSymbolPerSecond: KotlinInt(int: convert.toIntExact(value: ticksPerSymbolPerSecond, field: "ticksPerSymbolPerSecond")),
       batchIntervalMs: KotlinInt(int: convert.toIntExact(value: batchIntervalMs, field: "batchIntervalMs")),
       durationMs: durationMs.map { KotlinInt(int: try convert.toIntExact(value: $0, field: "durationMs")) },
@@ -406,6 +408,23 @@ final class HybridPocketlyCore: HybridPocketlyCoreSpec {
       onBatch: { batch in onBatch(batch.toNitro()) }
     )
     return HybridSubscription(cancellable: cancellable)
+  }
+
+  func getPriceHistory(symbol: String, range: PriceRange, source: PriceSource) throws -> Promise<PriceHistory> {
+    let kRange = PocketlyShared.PriceRange.entries.first { $0.name == range.stringValue }!
+    let kSource = PocketlyShared.PriceSource.entries.first { $0.name == source.stringValue }!
+    return Promise.async { [core] in
+      let h = try await core.getPriceHistory(symbol: symbol, range: kRange, source: kSource)
+      return PriceHistory(
+        symbol: h.symbol,
+        range: PriceRange(fromString: h.range.name)!,
+        points: h.points.map { PricePoint(t: Double($0.t), price: Double($0.price)) }
+      )
+    }
+  }
+
+  func dropPriceConnection() throws {
+    core.dropPriceConnection()
   }
 
 }
@@ -530,7 +549,7 @@ private extension PocketlyShared.SpendingSummary {
 
 private extension PocketlyShared.PriceTick {
   func toNitro() -> PriceTick {
-    PriceTick(symbol: symbol, price: Double(price), changeBps: Double(changeBps), seq: Double(seq))
+    PriceTick(symbol: symbol, price: Double(price), changeBps: Double(changeBps), tradeId: Double(tradeId))
   }
 }
 
@@ -541,6 +560,7 @@ private extension PocketlyShared.PriceBatch {
       ticks: ticks.map { $0.toNitro() },
       messagesParsed: Double(messagesParsed),
       messagesRejected: Double(messagesRejected),
+      connection: PriceConnection(fromString: connection.name)!,
       final: final
     )
   }

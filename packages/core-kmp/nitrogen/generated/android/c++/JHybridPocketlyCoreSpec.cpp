@@ -121,6 +121,12 @@ namespace margelo::nitro::pocketly { enum class NotificationKind; }
 namespace margelo::nitro::pocketly { struct MoneyParseResult; }
 // Forward declaration of `MoneyParseError` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class MoneyParseError; }
+// Forward declaration of `PriceHistory` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceHistory; }
+// Forward declaration of `PriceRange` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceRange; }
+// Forward declaration of `PricePoint` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PricePoint; }
 // Forward declaration of `DatasetSeed` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct DatasetSeed; }
 // Forward declaration of `TxFilter` to properly resolve imports.
@@ -131,10 +137,14 @@ namespace margelo::nitro::pocketly { struct BiometricPromptText; }
 namespace margelo::nitro::pocketly { struct TransferAuth; }
 // Forward declaration of `TransferAuthMethod` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class TransferAuthMethod; }
+// Forward declaration of `PriceSource` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceSource; }
 // Forward declaration of `PriceBatch` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceBatch; }
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
+// Forward declaration of `PriceConnection` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceConnection; }
 
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/JPromise.hpp>
@@ -257,6 +267,12 @@ namespace margelo::nitro::pocketly { struct PriceTick; }
 #include "JMoneyParseResult.hpp"
 #include "MoneyParseError.hpp"
 #include "JMoneyParseError.hpp"
+#include "PriceHistory.hpp"
+#include "JPriceHistory.hpp"
+#include "PriceRange.hpp"
+#include "JPriceRange.hpp"
+#include "PricePoint.hpp"
+#include "JPricePoint.hpp"
 #include "DatasetSeed.hpp"
 #include "JDatasetSeed.hpp"
 #include "TxFilter.hpp"
@@ -270,11 +286,15 @@ namespace margelo::nitro::pocketly { struct PriceTick; }
 #include <functional>
 #include "JFunc_void_std__vector_AppNotification_.hpp"
 #include <NitroModules/JNICallable.hpp>
+#include "PriceSource.hpp"
+#include "JPriceSource.hpp"
 #include "PriceBatch.hpp"
 #include "JFunc_void_PriceBatch.hpp"
 #include "JPriceBatch.hpp"
 #include "PriceTick.hpp"
 #include "JPriceTick.hpp"
+#include "PriceConnection.hpp"
+#include "JPriceConnection.hpp"
 
 namespace margelo::nitro::pocketly {
 
@@ -850,8 +870,8 @@ namespace margelo::nitro::pocketly {
     auto __result = method(_javaPart, jni::make_jstring(input));
     return __result->toCpp();
   }
-  std::shared_ptr<HybridSubscriptionSpec> JHybridPocketlyCoreSpec::subscribePrices(const std::vector<std::string>& symbols, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridSubscriptionSpec::JavaPart>(jni::alias_ref<jni::JArrayClass<jni::JString>> /* symbols */, double /* ticksPerSymbolPerSecond */, double /* batchIntervalMs */, jni::alias_ref<jni::JDouble> /* durationMs */, double /* seed */, jni::alias_ref<JFunc_void_PriceBatch::javaobject> /* onBatch */)>("subscribePrices_cxx");
+  std::shared_ptr<HybridSubscriptionSpec> JHybridPocketlyCoreSpec::subscribePrices(const std::vector<std::string>& symbols, PriceSource source, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridSubscriptionSpec::JavaPart>(jni::alias_ref<jni::JArrayClass<jni::JString>> /* symbols */, jni::alias_ref<JPriceSource> /* source */, double /* ticksPerSymbolPerSecond */, double /* batchIntervalMs */, jni::alias_ref<jni::JDouble> /* durationMs */, double /* seed */, jni::alias_ref<JFunc_void_PriceBatch::javaobject> /* onBatch */)>("subscribePrices_cxx");
     auto __result = method(_javaPart, [&](auto&& __input) {
       size_t __size = __input.size();
       jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
@@ -861,8 +881,28 @@ namespace margelo::nitro::pocketly {
         __array->setElement(__i, *__elementJni);
       }
       return __array;
-    }(symbols), ticksPerSymbolPerSecond, batchIntervalMs, durationMs.has_value() ? jni::JDouble::valueOf(durationMs.value()) : nullptr, seed, JFunc_void_PriceBatch_cxx::fromCpp(onBatch));
+    }(symbols), JPriceSource::fromCpp(source), ticksPerSymbolPerSecond, batchIntervalMs, durationMs.has_value() ? jni::JDouble::valueOf(durationMs.value()) : nullptr, seed, JFunc_void_PriceBatch_cxx::fromCpp(onBatch));
     return __result->getJHybridSubscriptionSpec();
+  }
+  std::shared_ptr<Promise<PriceHistory>> JHybridPocketlyCoreSpec::getPriceHistory(const std::string& symbol, PriceRange range, PriceSource source) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* symbol */, jni::alias_ref<JPriceRange> /* range */, jni::alias_ref<JPriceSource> /* source */)>("getPriceHistory");
+    auto __result = method(_javaPart, jni::make_jstring(symbol), JPriceRange::fromCpp(range), JPriceSource::fromCpp(source));
+    return [&]() {
+      auto __promise = Promise<PriceHistory>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JPriceHistory>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  void JHybridPocketlyCoreSpec::dropPriceConnection() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("dropPriceConnection");
+    method(_javaPart);
   }
 
 } // namespace margelo::nitro::pocketly

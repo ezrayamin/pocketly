@@ -42,11 +42,11 @@ namespace margelo::nitro::pocketly {
     std::string symbol     SWIFT_PRIVATE;
     double price     SWIFT_PRIVATE;
     double changeBps     SWIFT_PRIVATE;
-    double seq     SWIFT_PRIVATE;
+    double tradeId     SWIFT_PRIVATE;
 
   public:
     PriceTick() = default;
-    explicit PriceTick(std::string symbol, double price, double changeBps, double seq): symbol(symbol), price(price), changeBps(changeBps), seq(seq) {}
+    explicit PriceTick(std::string symbol, double price, double changeBps, double tradeId): symbol(symbol), price(price), changeBps(changeBps), tradeId(tradeId) {}
 
   public:
     friend bool operator==(const PriceTick& lhs, const PriceTick& rhs) = default;
@@ -65,7 +65,7 @@ namespace margelo::nitro {
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "symbol"))),
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "price"))),
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "changeBps"))),
-        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "seq")))
+        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "tradeId")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::pocketly::PriceTick& arg) {
@@ -73,7 +73,7 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "symbol"), JSIConverter<std::string>::toJSI(runtime, arg.symbol));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "price"), JSIConverter<double>::toJSI(runtime, arg.price));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "changeBps"), JSIConverter<double>::toJSI(runtime, arg.changeBps));
-      obj.setProperty(runtime, PropNameIDCache::get(runtime, "seq"), JSIConverter<double>::toJSI(runtime, arg.seq));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "tradeId"), JSIConverter<double>::toJSI(runtime, arg.tradeId));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -87,7 +87,7 @@ namespace margelo::nitro {
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "symbol")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "price")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "changeBps")))) return false;
-      if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "seq")))) return false;
+      if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "tradeId")))) return false;
       return true;
     }
   };

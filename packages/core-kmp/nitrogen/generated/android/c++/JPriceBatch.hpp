@@ -10,7 +10,9 @@
 #include <fbjni/fbjni.h>
 #include "PriceBatch.hpp"
 
+#include "JPriceConnection.hpp"
 #include "JPriceTick.hpp"
+#include "PriceConnection.hpp"
 #include "PriceTick.hpp"
 #include <string>
 #include <vector>
@@ -42,6 +44,8 @@ namespace margelo::nitro::pocketly {
       double messagesParsed = this->getFieldValue(fieldMessagesParsed);
       static const auto fieldMessagesRejected = clazz->getField<double>("messagesRejected");
       double messagesRejected = this->getFieldValue(fieldMessagesRejected);
+      static const auto fieldConnection = clazz->getField<JPriceConnection>("connection");
+      jni::local_ref<JPriceConnection> connection = this->getFieldValue(fieldConnection);
       static const auto fieldFinal = clazz->getField<jboolean>("final");
       jboolean final = this->getFieldValue(fieldFinal);
       return PriceBatch(
@@ -58,6 +62,7 @@ namespace margelo::nitro::pocketly {
         }(ticks),
         messagesParsed,
         messagesRejected,
+        connection->toCpp(),
         static_cast<bool>(final)
       );
     }
@@ -68,7 +73,7 @@ namespace margelo::nitro::pocketly {
      */
     [[maybe_unused]]
     static jni::local_ref<JPriceBatch::javaobject> fromCpp(const PriceBatch& value) {
-      using JSignature = JPriceBatch(double, jni::alias_ref<jni::JArrayClass<JPriceTick>>, double, double, jboolean);
+      using JSignature = JPriceBatch(double, jni::alias_ref<jni::JArrayClass<JPriceTick>>, double, double, jni::alias_ref<JPriceConnection>, jboolean);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -86,6 +91,7 @@ namespace margelo::nitro::pocketly {
         }(value.ticks),
         value.messagesParsed,
         value.messagesRejected,
+        JPriceConnection::fromCpp(value.connection),
         value.final
       );
     }
