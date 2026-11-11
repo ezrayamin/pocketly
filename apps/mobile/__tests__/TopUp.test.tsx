@@ -168,7 +168,10 @@ describe('Top-Up flow (F6, jsCore)', () => {
   it('processing longer than the timeout (here 100 ms) is Still processing, not yet in the balance', async () => {
     const tree = await launch();
     await toReview(tree, 'CARD');
-    core.setNetworkSimulation({ ...NETWORK_NORMAL, topUpProcessingMs: 300, writeTimeoutMs: 100 });
+    // The server takes 10 s, the client gives up after 100 ms: the balance check below must land
+    // in between. With 300 ms it raced on slow CI runners (the top-up had settled by then). The next
+    // test's resetData clears the pending settlement.
+    core.setNetworkSimulation({ ...NETWORK_NORMAL, topUpProcessingMs: 10_000, writeTimeoutMs: 100 });
     await press(tree, 'topup-review-confirm');
     await until(tree, () => has(tree, 'topup-result-pending'));
     expect(text(tree, 'topup-result-title')).toBe('Still processing');
