@@ -61,6 +61,14 @@ abstract class HybridPocketlyBenchSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun pbkdf2WhatIf(password: String, saltHex: String, iterations: Double): Promise<String>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun prepareStream(symbols: Array<String>, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun usePriceServer(streamUrl: String, restUrl: String): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

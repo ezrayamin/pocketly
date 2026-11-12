@@ -1,5 +1,5 @@
 import type { Core } from './core';
-import type { IngestResult, MinorUnits } from './types';
+import type { IngestResult, MinorUnits, PriceStreamOptions } from './types';
 
 /**
  * Benchmark-only entry points (benchmarking.md §5.2), next to a {@link Core}, never part of it.
@@ -54,4 +54,18 @@ export interface BenchCore {
    * lowercase hex, `iterations` 1..BM10_MAX_ITERATIONS, else INVALID_ARGUMENT. Lowercase hex out.
    */
   pbkdf2WhatIf(password: string, saltHex: string, iterations: number): Promise<string>;
+  /**
+   * BM-05 staged feed (ADR-0018 §5, ADR-0020 §2): generates the finite feed for these symbols and
+   * options (`durationMs` required, `source` SIMULATED) and stages it, so the next
+   * `Core.subscribePrices` with the same arguments delivers it instead of generating it as it
+   * goes. Not timed. Replaces any staged feed; that subscription uses it up.
+   */
+  prepareStream(symbols: string[], options: PriceStreamOptions): Promise<void>;
+  /**
+   * BM-05 replay (ADR-0020 §4): `LIVE` subscriptions from now on connect to `streamUrl` (the
+   * combined-stream path, `?streams=…` appended as for Binance) and take their snapshot from
+   * `restUrl`, for the rest of the process. Only `ws://` / `http://` on `localhost` or
+   * `127.0.0.1`, else INVALID_ARGUMENT. Open subscriptions keep their connection.
+   */
+  usePriceServer(streamUrl: string, restUrl: string): void;
 }

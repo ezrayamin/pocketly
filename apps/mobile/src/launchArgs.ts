@@ -1,6 +1,6 @@
 import { CoreError, LIVE_DATASET } from '@pocketly/core-contract';
 import type { DatasetConfig } from '@pocketly/core-contract';
-import { BENCH_SCENARIOS } from '@pocketly/bench-app';
+import { BENCH_SCENARIOS, STREAM_RUNS } from '@pocketly/bench-app';
 import type { BenchScenario } from './bench/harness';
 import type { TabKey } from './components/TabBar';
 import { core } from './core';
@@ -21,6 +21,9 @@ import { applyNetworkParams } from './features/devmenu/devLinks';
  *   bench                  BM-03 | BM-04 | BM-04b | BM-06 | BM-10 | BM-11   in-app harness instead
  *   benchRuns, benchWarmup integers (default 10, 5)           of the app (bench/harness.ts)
  *   benchMemory            true | false (default false)       memory round: log phase markers
+ *   stream                 replay-20 | replay-100 | replay-400 | staged-20 | staged-100 | staged-400
+ *                                                            BM-05 on the Invest tab (ADR-0020): the
+ *                                                            tab waits for its bench Start button
  *   skipLock               true | false (default false)       open the app without the PIN gate
  *                                                            (FR-LOCK-01), so BM-01/BM-02 reach
  *                                                            Home; recorded in the session NOTES
@@ -33,6 +36,8 @@ export interface LaunchArgs {
   /** Benchmarks only (perf builds pass launch arguments, release doesn't): no PIN gate. */
   skipLock?: boolean;
   bench?: { scenario: BenchScenario; runs: number; warmup: number; memory: boolean };
+  /** BM-05 (bench/streamBench.tsx): `<feed>-<rate>`. */
+  stream?: string;
   dataset?: DatasetConfig;
   network?: Record<string, string>;
 }
@@ -72,6 +77,11 @@ export function parseLaunchArgs(raw: Readonly<Record<string, string>> | undefine
         throw new CoreError('INVALID_ARGUMENT', `launch argument benchMemory="${value}" must be true or false`);
       }
       benchMemory = value === 'true';
+    } else if (key === 'stream') {
+      if (!STREAM_RUNS.includes(value)) {
+        throw new CoreError('INVALID_ARGUMENT', `launch argument stream="${value}" must be one of ${STREAM_RUNS.join(', ')}`);
+      }
+      args.stream = value;
     } else if (key === 'skipLock') {
       if (value !== 'true' && value !== 'false') {
         throw new CoreError('INVALID_ARGUMENT', `launch argument skipLock="${value}" must be true or false`);

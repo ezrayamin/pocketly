@@ -694,6 +694,45 @@ export function runContractSuite(name: string, createCore: CoreFactory): void {
       });
     });
 
+    describe('bench: prepareStream and usePriceServer (BM-05, ADR-0020)', () => {
+      it('a staged feed gives the fixture\'s batches, once', async () => {
+        const feed = stream.feeds[0];
+        await bench.prepareStream(feed.symbols, feed.options);
+        expect(await collectPriceBatches(core, feed.symbols, feed.options)).toEqual(feed.batches);
+        // Used up: the next subscription generates it again, with the same result.
+        expect(await collectPriceBatches(core, feed.symbols, feed.options)).toEqual(feed.batches);
+      }, 30_000);
+
+      it('a staged feed is only used by a subscription with the same arguments', async () => {
+        const feed = stream.feeds[0];
+        await bench.prepareStream(feed.symbols, { ...feed.options, seed: (feed.options.seed ?? 1) + 1 });
+        expect(await collectPriceBatches(core, feed.symbols, feed.options)).toEqual(feed.batches);
+      }, 30_000);
+
+      it.each([
+        ['no durationMs', ['BTC'], { ticksPerSymbolPerSecond: 10 }],
+        ['a LIVE source', ['BTC'], { source: 'LIVE', durationMs: 1_000 }],
+        ['an unknown market', ['DOGE'], { durationMs: 1_000 }],
+      ] as [string, string[], PriceStreamOptions][])('prepareStream with %s is INVALID_ARGUMENT', async (_, symbols, options) => {
+        await expectCoreError(bench.prepareStream(symbols, options), 'INVALID_ARGUMENT');
+      });
+
+      it.each([
+        ['Binance', 'wss://data-stream.binance.vision/stream', 'https://data-api.binance.vision'],
+        ['another host', 'ws://example.com:8765/stream', 'http://localhost:8765'],
+        ['a REST path', 'ws://localhost:8765/stream', 'http://localhost:8765/api'],
+        ['a query', 'ws://localhost:8765/stream?streams=x', 'http://localhost:8765'],
+        ['https REST', 'ws://localhost:8765/stream', 'https://localhost:8765'],
+      ])('usePriceServer refuses %s', (_, streamUrl, restUrl) => {
+        expect(() => bench.usePriceServer(streamUrl, restUrl)).toThrow(expect.objectContaining({ code: 'INVALID_ARGUMENT' }));
+      });
+
+      it('usePriceServer accepts the replay server on localhost and 127.0.0.1', () => {
+        expect(() => bench.usePriceServer('ws://localhost:8765/stream', 'http://localhost:8765')).not.toThrow();
+        expect(() => bench.usePriceServer('ws://127.0.0.1:8765/stream', 'http://127.0.0.1:8765')).not.toThrow();
+      });
+    });
+
     describe('bench: pbkdf2WhatIf (BM-10, ADR-0010 §8)', () => {
       it.each(pin.pbkdf2)('matches fixtures/pin.json: $pin, $iterations iterations', async ({ pin: password, saltHex, iterations, hashHex }) => {
         expect(await bench.pbkdf2WhatIf(password, saltHex, iterations)).toBe(hashHex);

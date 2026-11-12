@@ -3,6 +3,7 @@ import { Animated, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { StreamBenchPanel, streamTap } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceStats } from '@pocketly/core-contract';
 import { AppHeader } from '../../components/AppHeader';
@@ -122,7 +123,13 @@ export function InvestScreen() {
   const { state, start, reloadInfo } = useInvest();
   useEffect(start, [start]);
   const stale = state.connection !== 'LIVE';
-  const open = React.useCallback((code: string) => navigation.navigate('AssetDetail', { symbol: code }), [navigation]);
+  const open = React.useCallback(
+    (code: string) => {
+      streamTap('open'); // BM-05 tap mark (perf builds; a no-op in release)
+      navigation.navigate('AssetDetail', { symbol: code });
+    },
+    [navigation],
+  );
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
@@ -184,6 +191,8 @@ export function InvestScreen() {
           {state.source === 'LIVE' ? 'Prices from Binance, in USDT. Gold is PAXG, a gold-backed token.' : 'Simulated prices (developer menu), in USDT.'}
         </Text>
       </ScrollView>
+      {/* BM-05 (perf builds, ADR-0020): Start and the probe, over the header; null in release. */}
+      {StreamBenchPanel && <StreamBenchPanel />}
     </SafeAreaView>
   );
 }

@@ -20,6 +20,7 @@ namespace margelo::nitro::pocketly::bench { struct IngestResult; }
 #include <vector>
 #include "IngestResult.hpp"
 #include <NitroModules/Promise.hpp>
+#include <optional>
 
 namespace margelo::nitro::pocketly::bench {
 
@@ -60,6 +61,8 @@ namespace margelo::nitro::pocketly::bench {
       virtual double lastComputeMs() = 0;
       virtual double lastStorageMs() = 0;
       virtual std::shared_ptr<Promise<std::string>> pbkdf2WhatIf(const std::string& password, const std::string& saltHex, double iterations) = 0;
+      virtual std::shared_ptr<Promise<void>> prepareStream(const std::vector<std::string>& symbols, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed) = 0;
+      virtual void usePriceServer(const std::string& streamUrl, const std::string& restUrl) = 0;
 
     protected:
       // Hybrid Setup

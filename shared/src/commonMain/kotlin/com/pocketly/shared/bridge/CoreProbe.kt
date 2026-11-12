@@ -23,4 +23,13 @@ class CoreProbe(private val core: PocketlyCore) {
 
     /** BM-06 batched: the core's formatMoney over every amount, timed as compute. */
     fun formatMoneyBatch(minors: LongArray): List<String> = core.formatMoneyBatch(minors)
+
+    /** BM-05 staged feed: generates it now, for the next matching SIMULATED subscription (ADR-0020 §2). */
+    @Throws(CoreException::class)
+    fun prepareStream(symbols: List<String>, ticksPerSymbolPerSecond: Int?, batchIntervalMs: Int?, durationMs: Int?, seed: Int?) =
+        core.stagePriceFeed(symbols, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed)
+
+    /** BM-05 replay: LIVE goes to this localhost server from now on (ADR-0020 §4). */
+    @Throws(CoreException::class)
+    fun usePriceServer(streamUrl: String, restUrl: String) = core.usePriceServer(streamUrl, restUrl)
 }

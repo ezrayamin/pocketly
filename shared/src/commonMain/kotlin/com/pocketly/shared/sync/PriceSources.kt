@@ -1,6 +1,8 @@
 package com.pocketly.shared.sync
 
 import com.pocketly.shared.data.fake.SeededRandom
+import com.pocketly.shared.domain.CoreException
+import com.pocketly.shared.domain.ErrorCode
 import com.pocketly.shared.domain.NetworkMode
 import com.pocketly.shared.domain.PriceBatch
 import com.pocketly.shared.domain.PriceConnection
@@ -147,14 +149,36 @@ internal fun simulatedFeed(
     }
 }
 
-/** Binance's combined trade stream for these markets (ADR-0019 §2). */
-internal fun streamUrl(config: FeedConfig): String =
-    "${PriceFeedLimits.BINANCE_STREAM_URL}?streams=" + config.markets.joinToString("/") { "${it.symbol.lowercase()}@trade" }
+/**
+ * Where LIVE goes: Binance, or BM-05's replay server in perf builds (BenchCore.usePriceServer,
+ * ADR-0020 §4). [stream] is the combined-stream path without `?streams=`; [rest] has no trailing slash.
+ */
+internal data class PriceEndpoints(val stream: String, val rest: String) {
+    companion object {
+        val BINANCE = PriceEndpoints(PriceFeedLimits.BINANCE_STREAM_URL, PriceFeedLimits.BINANCE_REST_URL)
 
-internal fun snapshotUrl(config: FeedConfig): String {
+        /** core-contract's BM05_STREAM_URL_RE / BM05_REST_URL_RE (benchConstants.ts). */
+        private val STREAM_RE = Regex("""^ws://(localhost|127\.0\.0\.1)(:\d{1,5})?(/[A-Za-z0-9._~/-]*)?$""")
+        private val REST_RE = Regex("""^http://(localhost|127\.0\.0\.1)(:\d{1,5})?$""")
+
+        @Throws(CoreException::class)
+        fun benchServer(stream: String, rest: String): PriceEndpoints {
+            if (!STREAM_RE.matches(stream) || !REST_RE.matches(rest)) {
+                throw CoreException(ErrorCode.INVALID_ARGUMENT, "price server must be ws:// and http:// on localhost, got $stream $rest")
+            }
+            return PriceEndpoints(stream, rest)
+        }
+    }
+}
+
+/** Binance's combined trade stream for these markets (ADR-0019 §2). */
+internal fun streamUrl(config: FeedConfig, endpoints: PriceEndpoints = PriceEndpoints.BINANCE): String =
+    "${endpoints.stream}?streams=" + config.markets.joinToString("/") { "${it.symbol.lowercase()}@trade" }
+
+internal fun snapshotUrl(config: FeedConfig, endpoints: PriceEndpoints = PriceEndpoints.BINANCE): String {
     // URL-encoded ["BTCUSDT","ETHUSDT"]: symbols are A–Z and 0–9, so only the brackets, quotes and commas need it.
     val list = config.markets.joinToString("%2C", "%5B", "%5D") { "%22${it.symbol}%22" }
-    return "${PriceFeedLimits.BINANCE_REST_URL}/api/v3/ticker/price?symbols=$list"
+    return "${endpoints.rest}/api/v3/ticker/price?symbols=$list"
 }
 
 private sealed interface SocketEvent {

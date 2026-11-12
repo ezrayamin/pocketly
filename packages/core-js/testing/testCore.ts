@@ -1,5 +1,6 @@
 import type { DatasetConfig } from '@pocketly/core-contract';
 import { JsCore } from '../src/jsCore';
+import type { PriceTransport } from '../src/sync/priceSources';
 import { MemorySecureStore, type SecureStore } from '../src/security/secureStore';
 import { FakeBiometricSigner } from './fakeBiometricSigner';
 import { nodePinCrypto } from './nodePinCrypto';
@@ -15,6 +16,7 @@ export function testCore(
     clock?: () => number;
     pinIterations?: number;
     biometrics?: FakeBiometricSigner;
+    priceTransport?: PriceTransport;
   } = {},
 ): JsCore {
   return new JsCore({
@@ -26,5 +28,6 @@ export function testCore(
     biometrics: options.biometrics ?? new FakeBiometricSigner(),
     clock: options.clock,
     pinIterations: options.pinIterations,
+    priceTransport: options.priceTransport,
   });
 }

@@ -127,13 +127,28 @@ export function simulatedFeed(
   };
 }
 
-/** Binance's combined trade stream for these markets (ADR-0019 §2). */
-export function streamUrl(config: FeedConfig): string {
-  return `${BINANCE_STREAM_URL}?streams=${config.markets.map((m) => `${m.symbol.toLowerCase()}@trade`).join('/')}`;
+/** A staged feed (BenchCore.prepareStream) is used by the next subscription with this same validated config. */
+export function stagedFeedKey(config: FeedConfig): string {
+  return JSON.stringify(config);
 }
 
-export function snapshotUrl(config: FeedConfig): string {
-  return `${BINANCE_REST_URL}/api/v3/ticker/price?symbols=${encodeURIComponent(JSON.stringify(config.markets.map((m) => m.symbol)))}`;
+/** Where LIVE goes: Binance, or BM-05's replay server in perf builds (BenchCore.usePriceServer, ADR-0020 §4). */
+export interface PriceEndpoints {
+  /** The combined-stream path, without `?streams=`. */
+  stream: string;
+  /** The REST base, without a trailing slash. */
+  rest: string;
+}
+
+export const BINANCE_ENDPOINTS: PriceEndpoints = { stream: BINANCE_STREAM_URL, rest: BINANCE_REST_URL };
+
+/** Binance's combined trade stream for these markets (ADR-0019 §2). */
+export function streamUrl(config: FeedConfig, endpoints: PriceEndpoints = BINANCE_ENDPOINTS): string {
+  return `${endpoints.stream}?streams=${config.markets.map((m) => `${m.symbol.toLowerCase()}@trade`).join('/')}`;
+}
+
+export function snapshotUrl(config: FeedConfig, endpoints: PriceEndpoints = BINANCE_ENDPOINTS): string {
+  return `${endpoints.rest}/api/v3/ticker/price?symbols=${encodeURIComponent(JSON.stringify(config.markets.map((m) => m.symbol)))}`;
 }
 
 /**
@@ -146,8 +161,9 @@ export function liveFeed(
   env: PriceEnv,
   transport: PriceTransport,
   onBatch: (batch: PriceBatch) => void,
-  url = streamUrl(config),
+  endpoints: PriceEndpoints = BINANCE_ENDPOINTS,
 ): PriceFeedHandle {
+  const url = streamUrl(config, endpoints);
   const stream = new PriceStream(config.markets, config.batchIntervalMs, 'RECONNECTING');
   const rng = new SeededRandom(config.seed);
   const start = env.now();
@@ -193,7 +209,7 @@ export function liveFeed(
     const s = transport.connect(url);
     socket = s;
     s.onopen = () => {
-      transport.get(snapshotUrl(config)).then(
+      transport.get(snapshotUrl(config, endpoints)).then(
         (text) => {
           if (s !== socket || stopped) return;
           stream.snapshot(text, elapsed());

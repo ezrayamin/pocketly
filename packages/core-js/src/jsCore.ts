@@ -1,5 +1,4 @@
 import {
-  BINANCE_REST_URL,
   CoreError,
   DEFAULT_DATASET,
   DEFAULT_PAGE_SIZE,
@@ -72,8 +71,8 @@ import { computeSpendingSummary } from './domain/spendingSummary';
 import { EventSync } from './sync/eventSync';
 import { LedgerSync } from './sync/ledgerSync';
 import { feedConfig, marketOf, parseKlines, parseStats, simulatedHistory, simulatedStats } from './sync/priceFeed';
-import { PriceHub, defaultPriceTransport, liveFeed, simulatedFeed } from './sync/priceSources';
-import type { PriceEnv, PriceTransport } from './sync/priceSources';
+import { BINANCE_ENDPOINTS, PriceHub, defaultPriceTransport, liveFeed, simulatedFeed, stagedFeedKey } from './sync/priceSources';
+import type { PriceEndpoints, PriceEnv, PriceTransport } from './sync/priceSources';
 import { PaymentFlow } from './sync/paymentFlow';
 
 const now: () => number =
@@ -132,6 +131,15 @@ export class JsCore implements Core {
   private readonly prices = new PriceHub();
   private readonly priceTransport: PriceTransport;
   private readonly priceEnv: PriceEnv;
+  /**
+   * BM-05 (ADR-0020), written only by core-js-bench in perf builds: a feed generated ahead for the
+   * next subscribePrices whose config matches `key` (prepareStream), and where LIVE connects
+   * (usePriceServer). Release never changes them: no staged feed, Binance's hosts.
+   */
+  /** @internal */
+  stagedPriceFeed: { key: string; messages: readonly string[] } | undefined;
+  /** @internal */
+  priceEndpoints: PriceEndpoints = BINANCE_ENDPOINTS;
 
   constructor(options: JsCoreOptions) {
     const backend = new FakeWalletApi(
@@ -454,11 +462,14 @@ export class JsCore implements Core {
     options?: PriceStreamOptions,
   ): Subscription {
     const config = feedConfig(symbols, options);
+    const staged = this.stagedPriceFeed;
+    const prepared = staged !== undefined && staged.key === stagedFeedKey(config) ? staged.messages : undefined;
+    if (prepared) this.stagedPriceFeed = undefined;
     // ADR-0019 §6: both sources run on the JS thread, where WebSocket.onmessage is delivered.
     const feed =
       config.source === 'LIVE'
-        ? liveFeed(config, this.priceEnv, this.priceTransport, onBatch)
-        : simulatedFeed(config, this.priceEnv, onBatch);
+        ? liveFeed(config, this.priceEnv, this.priceTransport, onBatch, this.priceEndpoints)
+        : simulatedFeed(config, this.priceEnv, onBatch, prepared);
     return this.prices.add(feed);
   }
 
@@ -471,7 +482,7 @@ export class JsCore implements Core {
       return { symbol, range, candles: simulatedHistory(market, range, this.backend.now()) };
     }
     const text = await this.priceTransport.get(
-      `${BINANCE_REST_URL}/api/v3/klines?symbol=${market.symbol}&interval=${spec.interval}&limit=${spec.limit}`,
+      `${this.priceEndpoints.rest}/api/v3/klines?symbol=${market.symbol}&interval=${spec.interval}&limit=${spec.limit}`,
     );
     return { symbol, range, candles: parseKlines(text) };
   }
@@ -481,7 +492,7 @@ export class JsCore implements Core {
     this.checkPriceNetwork();
     if (source === 'SIMULATED') return markets.map((m) => simulatedStats(m, this.backend.now()));
     const list = encodeURIComponent(JSON.stringify(markets.map((m) => m.symbol)));
-    return parseStats(await this.priceTransport.get(`${BINANCE_REST_URL}/api/v3/ticker/24hr?symbols=${list}`), markets);
+    return parseStats(await this.priceTransport.get(`${this.priceEndpoints.rest}/api/v3/ticker/24hr?symbols=${list}`), markets);
   }
 
   /** ADR-0019 §5: the developer menu's down modes apply to price requests from both sources. */

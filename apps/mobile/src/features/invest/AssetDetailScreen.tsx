@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { benchHistory, streamTap } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceCandle, PriceRange } from '@pocketly/core-contract';
 import { NoticeBanner } from '../../components/NoticeBanner';
@@ -40,25 +41,33 @@ export function AssetDetailScreen({ route, navigation }: Props) {
   const { symbol } = route.params;
   const index = PRICE_MARKETS.findIndex((m) => m.code === symbol);
   const market = PRICE_MARKETS[index];
-  const { state } = useInvest();
+  const { state, infoSource } = useInvest();
   const [range, setRange] = useState<PriceRange>('DAY');
-  const [candles, setCandles] = useState<PriceCandle[] | null>(null);
+  // BM-05 (perf builds): the run's preloaded candles, so opening the detail doesn't generate them
+  // (ADR-0020 §5). Always undefined in release.
+  const [candles, setCandles] = useState<PriceCandle[] | null>(() => benchHistory(symbol, 'DAY') ?? null);
   const [error, setError] = useState<UserError | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [width, setWidth] = useState(0);
 
   useEffect(() => {
+    const preloaded = benchHistory(symbol, range);
+    if (preloaded) {
+      setCandles(preloaded);
+      setError(null);
+      return;
+    }
     let cancelled = false;
     setCandles(null);
     setError(null);
-    core.getPriceHistory(symbol, range, state.source).then(
+    core.getPriceHistory(symbol, range, infoSource).then(
       (h) => !cancelled && setCandles(h.candles),
       (e: unknown) => !cancelled && setError(toUserError(e)),
     );
     return () => {
       cancelled = true;
     };
-  }, [symbol, range, state.source, attempt]);
+  }, [symbol, range, infoSource, attempt]);
 
   const price = state.prices[symbol];
   const stats = state.stats[symbol];
@@ -73,7 +82,10 @@ export function AssetDetailScreen({ route, navigation }: Props) {
       <StatusBar barStyle="light-content" />
       <View style={styles.header}>
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+            streamTap('back'); // BM-05 tap mark (perf builds; a no-op in release)
+            navigation.goBack();
+          }}
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel="Back"

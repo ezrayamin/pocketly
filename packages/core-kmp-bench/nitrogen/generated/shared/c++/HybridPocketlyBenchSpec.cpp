@@ -22,6 +22,8 @@ namespace margelo::nitro::pocketly::bench {
       prototype.registerHybridMethod("lastComputeMs", &HybridPocketlyBenchSpec::lastComputeMs);
       prototype.registerHybridMethod("lastStorageMs", &HybridPocketlyBenchSpec::lastStorageMs);
       prototype.registerHybridMethod("pbkdf2WhatIf", &HybridPocketlyBenchSpec::pbkdf2WhatIf);
+      prototype.registerHybridMethod("prepareStream", &HybridPocketlyBenchSpec::prepareStream);
+      prototype.registerHybridMethod("usePriceServer", &HybridPocketlyBenchSpec::usePriceServer);
     });
   }
 

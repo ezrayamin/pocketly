@@ -11,6 +11,8 @@
 #   - the APK: no libPocketlyCoreKmpBench.so
 #   - the JS bundle (Hermes bytecode, searched as bytes: its string table packs strings back to
 #     back, so `strings` can't split them): no @noble/hashes, no harness, no BenchCore
+#   - the merged manifest (aapt2 dump): no network security config, so no cleartext to the BM-05
+#     replay server (ADR-0020 §4)
 #
 # `check-release-clean.sh perf` inverts it: every marker must be present in perf builds, which
 # shows the checks can find what they look for.
@@ -36,7 +38,17 @@ CHECKS=(
   "PocketlyBench object|bundle|PocketlyBench|kmpCore"
   # Same contract index in both bundles; only jsCore's perf bench imports benchConstants.ts.
   "bench constants (core-contract/src/benchConstants.ts)|bundle|BM10_MAX_ITERATIONS|jsCore"
+  # BM-05 (ADR-0020). Internal Kotlin names are mangled (stagePriceFeed$shared_release), so no anchors.
+  "BM-05 stream bench (Start, probe)|bundle|stream-probe|jsCore kmpCore"
+  "BenchCore prepareStream (JS adapter)|bundle|prepareStream stages a SIMULATED feed|jsCore kmpCore"
+  "BenchCore usePriceServer (jsCore)|bundle|price server must be ws://|jsCore"
+  "staged price feed in the core (R8-removed)|mapping|stagePriceFeed|kmpCore"
+  "replay endpoint in the core (R8-removed)|mapping|benchServer|kmpCore"
+  "cleartext to localhost (network security config)|manifest|networkSecurityConfig|jsCore kmpCore"
 )
+
+AAPT2="$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"
+[ -x "$AAPT2" ] || { echo "✗ no aapt2 under \$ANDROID_HOME/build-tools" >&2; exit 1; }
 
 failures=0
 for flavor in jsCore kmpCore; do
@@ -48,6 +60,7 @@ for flavor in jsCore kmpCore; do
   libs="$(unzip -Z1 "$apk" 'lib/*' 2>/dev/null || true)"
   bundle="$(mktemp)"
   unzip -p "$apk" assets/index.android.bundle >"$bundle"
+  manifest="$("$AAPT2" dump xmltree --file AndroidManifest.xml "$apk")"
 
   for check in "${CHECKS[@]}"; do
     IFS='|' read -r label where regex applies <<<"$check"
@@ -56,6 +69,7 @@ for flavor in jsCore kmpCore; do
       mapping) found=$(grep -cE "$regex" "$mapping" || true) ;;
       lib) found=$(grep -cE "$regex" <<<"$libs" || true) ;;
       bundle) found=$(LC_ALL=C grep -acE "$regex" "$bundle" || true) ;;
+      manifest) found=$(grep -cE "$regex" <<<"$manifest" || true) ;;
     esac
     if [ "$EXPECT" = absent ] && [ "$found" -gt 0 ]; then
       echo "✗ $flavor $BUILD_TYPE contains $label ($found × /$regex/ in $where)"
