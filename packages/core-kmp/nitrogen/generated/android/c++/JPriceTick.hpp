@@ -37,13 +37,13 @@ namespace margelo::nitro::pocketly {
       double price = this->getFieldValue(fieldPrice);
       static const auto fieldChangeBps = clazz->getField<double>("changeBps");
       double changeBps = this->getFieldValue(fieldChangeBps);
-      static const auto fieldSeq = clazz->getField<double>("seq");
-      double seq = this->getFieldValue(fieldSeq);
+      static const auto fieldTradeId = clazz->getField<double>("tradeId");
+      double tradeId = this->getFieldValue(fieldTradeId);
       return PriceTick(
         symbol->toStdString(),
         price,
         changeBps,
-        seq
+        tradeId
       );
     }
 
@@ -61,7 +61,7 @@ namespace margelo::nitro::pocketly {
         jni::make_jstring(value.symbol),
         value.price,
         value.changeBps,
-        value.seq
+        value.tradeId
       );
     }
   };

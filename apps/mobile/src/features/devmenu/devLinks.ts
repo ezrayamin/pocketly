@@ -1,6 +1,7 @@
 import { CoreError, LIVE_DATASET } from '@pocketly/core-contract';
 import type { NetworkSimulation } from '@pocketly/core-contract';
 import { core } from '../../core';
+import { getPriceSource, setPriceSource } from '../invest/priceSettings';
 
 /**
  * Scriptable developer controls (ADR-0008), for Maestro flows and benchmark runners that
@@ -12,6 +13,8 @@ import { core } from '../../core';
  *   pocketly://dev/incoming
  *   pocketly://dev/limit?minor=100000           (FR-TRF-10: the server's daily transfer limit)
  *   pocketly://dev/scan?code=<url-encoded code>  (ADR-0016 §7: as if the scanner read it)
+ *   pocketly://dev/prices?source=SIMULATED      (F10: the Invest tab's source, LIVE or SIMULATED)
+ *   pocketly://dev/prices?drop=1                 (FR-INV-03: close the price connection once)
  *
  * Network params not given keep their current value. Only active when DEV_TOOLS_ENABLED.
  */
@@ -76,6 +79,16 @@ export async function applyDevLink(url: string): Promise<DevLinkResult | null> {
     case 'scan': {
       // The app opens the scanner screen with it; nothing changes in the core here.
       return { action, detail: parseQuery(query).code ?? '' };
+    }
+    case 'prices': {
+      // pocketly://dev/prices?source=LIVE|SIMULATED, pocketly://dev/prices?drop=1 (F10, ADR-0019 §5)
+      const q = parseQuery(query);
+      if (q.source !== undefined) {
+        if (q.source !== 'LIVE' && q.source !== 'SIMULATED') throw new CoreError('INVALID_ARGUMENT', 'source must be LIVE or SIMULATED');
+        setPriceSource(q.source);
+      }
+      if (q.drop !== undefined) core.dropPriceConnection();
+      return { action, detail: `prices ${getPriceSource()}${q.drop !== undefined ? ', connection dropped' : ''}` };
     }
     case 'incoming': {
       const tx = await core.simulateIncomingTransfer();

@@ -131,9 +131,9 @@ class HybridPocketlyCore : HybridPocketlyCoreSpec() {
 
     override fun getMyQr(): Promise<String> = Promise.async { core.getMyQr() }
 
-    override fun subscribeNotifications(onNew: (notifications: Array<AppNotification>) -> Unit): HybridNotificationSubscriptionSpec {
+    override fun subscribeNotifications(onNew: (notifications: Array<AppNotification>) -> Unit): HybridSubscriptionSpec {
         val cancellable = core.subscribeNotifications { added -> onNew(Array(added.size) { added[it].toNitro() }) }
-        return HybridNotificationSubscription(cancellable)
+        return HybridSubscription(cancellable)
     }
 
     override fun getNotifications(): Promise<NotificationList> = Promise.async { core.getNotifications().toNitro() }
@@ -146,27 +146,35 @@ class HybridPocketlyCore : HybridPocketlyCoreSpec() {
 
     override fun subscribePrices(
         symbols: Array<String>,
-        intervalMs: Double,
+        source: PriceSource,
+        ticksPerSymbolPerSecond: Double,
+        batchIntervalMs: Double,
+        durationMs: Double?,
         seed: Double,
-        onTicks: (ticks: Array<PriceTick>) -> Unit,
-    ): HybridPriceSubscriptionSpec {
+        onBatch: (batch: PriceBatch) -> Unit,
+    ): HybridSubscriptionSpec {
         val cancellable = core.subscribePrices(
             symbols.toList(),
-            BridgeConversions.toLongExact(intervalMs, "intervalMs"),
+            source.toDomain(),
+            BridgeConversions.toIntExact(ticksPerSymbolPerSecond, "ticksPerSymbolPerSecond"),
+            BridgeConversions.toIntExact(batchIntervalMs, "batchIntervalMs"),
+            durationMs?.let { BridgeConversions.toIntExact(it, "durationMs") },
             BridgeConversions.toIntExact(seed, "seed"),
-        ) { ticks -> onTicks(Array(ticks.size) { ticks[it].toNitro() }) }
-        return HybridPriceSubscription(cancellable)
+        ) { batch -> onBatch(batch.toNitro()) }
+        return HybridSubscription(cancellable)
     }
+
+    override fun getPriceHistory(symbol: String, range: PriceRange, source: PriceSource): Promise<PriceHistory> =
+        Promise.async { core.getPriceHistory(symbol, range.toDomain(), source.toDomain()).toNitro() }
+
+    override fun getPriceStats(symbols: Array<String>, source: PriceSource): Promise<Array<PriceStats>> =
+        Promise.async { core.getPriceStats(symbols.toList(), source.toDomain()).map { it.toNitro() }.toTypedArray() }
+
+    override fun dropPriceConnection() = core.dropPriceConnection()
 }
 
 @DoNotStrip
 @Keep
-class HybridPriceSubscription(private val cancellable: Cancellable) : HybridPriceSubscriptionSpec() {
-    override fun unsubscribe() = cancellable.cancel()
-}
-
-@DoNotStrip
-@Keep
-class HybridNotificationSubscription(private val cancellable: Cancellable) : HybridNotificationSubscriptionSpec() {
+class HybridSubscription(private val cancellable: Cancellable) : HybridSubscriptionSpec() {
     override fun unsubscribe() = cancellable.cancel()
 }

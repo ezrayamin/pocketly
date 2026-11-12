@@ -11,7 +11,7 @@ import { applyNetworkParams } from './features/devmenu/devLinks';
  * `pocketly.*` intent extras, prefix removed, as the root `launchArgs` prop (LaunchArgs.kt);
  * other builds pass nothing. All values arrive as strings.
  *
- *   tab                    home | history | profile          start tab
+ *   tab                    home | history | invest | profile start tab
  *   seed, transactionCount, nowMillis                         resetData() with this dataset
  *                                                            (unset fields: LIVE_DATASET's)
  *   network.mode, network.failureRatePercent, network.normalLatencyMs,
@@ -37,7 +37,7 @@ export interface LaunchArgs {
   network?: Record<string, string>;
 }
 
-const TABS: readonly TabKey[] = ['home', 'history', 'profile'];
+const TABS: readonly TabKey[] = ['home', 'history', 'invest', 'profile'];
 const DATASET_KEYS = ['seed', 'transactionCount', 'nowMillis'] as const;
 const NETWORK_PREFIX = 'network.';
 

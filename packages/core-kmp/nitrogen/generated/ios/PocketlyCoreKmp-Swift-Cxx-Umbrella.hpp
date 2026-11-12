@@ -52,12 +52,10 @@ namespace margelo::nitro::pocketly { struct DatasetSeed; }
 namespace margelo::nitro::pocketly { struct DayTotal; }
 // Forward declaration of `ErrorCode` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class ErrorCode; }
-// Forward declaration of `HybridNotificationSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridNotificationSubscriptionSpec; }
 // Forward declaration of `HybridPocketlyCoreSpec` to properly resolve imports.
 namespace margelo::nitro::pocketly { class HybridPocketlyCoreSpec; }
-// Forward declaration of `HybridPriceSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridPriceSubscriptionSpec; }
+// Forward declaration of `HybridSubscriptionSpec` to properly resolve imports.
+namespace margelo::nitro::pocketly { class HybridSubscriptionSpec; }
 // Forward declaration of `MoneyParseError` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class MoneyParseError; }
 // Forward declaration of `MoneyParseResult` to properly resolve imports.
@@ -88,6 +86,20 @@ namespace margelo::nitro::pocketly { enum class PhoneRejectReason; }
 namespace margelo::nitro::pocketly { struct PinCheck; }
 // Forward declaration of `PinRejectReason` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class PinRejectReason; }
+// Forward declaration of `PriceBatch` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceBatch; }
+// Forward declaration of `PriceCandle` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceCandle; }
+// Forward declaration of `PriceConnection` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceConnection; }
+// Forward declaration of `PriceHistory` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceHistory; }
+// Forward declaration of `PriceRange` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceRange; }
+// Forward declaration of `PriceSource` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceSource; }
+// Forward declaration of `PriceStats` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceStats; }
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
 // Forward declaration of `QrCode` to properly resolve imports.
@@ -162,9 +174,8 @@ namespace margelo::nitro::pocketly { struct Wallet; }
 #include "DatasetSeed.hpp"
 #include "DayTotal.hpp"
 #include "ErrorCode.hpp"
-#include "HybridNotificationSubscriptionSpec.hpp"
 #include "HybridPocketlyCoreSpec.hpp"
-#include "HybridPriceSubscriptionSpec.hpp"
+#include "HybridSubscriptionSpec.hpp"
 #include "MoneyParseError.hpp"
 #include "MoneyParseResult.hpp"
 #include "NetworkMode.hpp"
@@ -180,6 +191,13 @@ namespace margelo::nitro::pocketly { struct Wallet; }
 #include "PhoneRejectReason.hpp"
 #include "PinCheck.hpp"
 #include "PinRejectReason.hpp"
+#include "PriceBatch.hpp"
+#include "PriceCandle.hpp"
+#include "PriceConnection.hpp"
+#include "PriceHistory.hpp"
+#include "PriceRange.hpp"
+#include "PriceSource.hpp"
+#include "PriceStats.hpp"
 #include "PriceTick.hpp"
 #include "QrCode.hpp"
 #include "QrKind.hpp"
@@ -224,12 +242,10 @@ namespace margelo::nitro::pocketly { struct Wallet; }
 #include <NitroModules/DateToChronoDate.hpp>
 
 // Forward declarations of Swift defined types
-// Forward declaration of `HybridNotificationSubscriptionSpec_cxx` to properly resolve imports.
-namespace PocketlyCoreKmp { class HybridNotificationSubscriptionSpec_cxx; }
 // Forward declaration of `HybridPocketlyCoreSpec_cxx` to properly resolve imports.
 namespace PocketlyCoreKmp { class HybridPocketlyCoreSpec_cxx; }
-// Forward declaration of `HybridPriceSubscriptionSpec_cxx` to properly resolve imports.
-namespace PocketlyCoreKmp { class HybridPriceSubscriptionSpec_cxx; }
+// Forward declaration of `HybridSubscriptionSpec_cxx` to properly resolve imports.
+namespace PocketlyCoreKmp { class HybridSubscriptionSpec_cxx; }
 
 // Include Swift defined types
 #if __has_include("PocketlyCoreKmp-Swift.h")

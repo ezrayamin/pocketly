@@ -16,8 +16,12 @@ import type {
   OtpVerifyResult,
   PhoneCheck,
   PinCheck,
+  PriceBatch,
+  PriceHistory,
+  PriceRange,
+  PriceSource,
+  PriceStats,
   PriceStreamOptions,
-  PriceTick,
   QrCode,
   QrPaymentDraft,
   QrPaymentReview,
@@ -275,11 +279,36 @@ export interface Core {
   formatMoney(minor: MinorUnits): string;
   parseMoney(input: string): MoneyParseResult;
 
-  // ── Streams (BM-05, NFR-ARCH-04) ──────────────────────────────────────
+  // ── Invest (F10, FR-INV-01..04, NFR-ARCH-04; ADR-0018, ADR-0019) ──────
+  /**
+   * Live prices for `symbols` (1..PRICE_MAX_SYMBOLS distinct PRICE_MARKETS codes). Every trade
+   * arrives as Binance's JSON text message (LIVE: the exchange's socket; SIMULATED: the core's
+   * seeded feed, in the same format), and the core parses and validates it where the socket hands
+   * it over (jsCore: the JS thread; kmpCore: a background thread). `onBatch` gets one batch per
+   * window that had an accepted tick or a connection change, in window order, then (SIMULATED with
+   * `durationMs`) a `final` batch. LIVE reconnects with backoff and sends a ticker snapshot after
+   * each (re)connect. Throws INVALID_ARGUMENT for bad symbols or options. Call it when the Invest
+   * tab opens, not at launch, and unsubscribe in the background (ADR-0019 §8).
+   */
   subscribePrices(
     symbols: string[],
-    onTicks: (ticks: PriceTick[]) => void,
+    onBatch: (batch: PriceBatch) => void,
     options?: PriceStreamOptions,
   ): Subscription;
+  /**
+   * FR-INV-02: close prices for one market (a PRICE_MARKETS code) over a range, oldest first
+   * (PRICE_HISTORY_RANGES). LIVE reads Binance's klines; SIMULATED (the default) generates them
+   * from the market and the core clock. NETWORK_TIMEOUT / NETWORK_UNAVAILABLE / SERVER_ERROR on
+   * failure; the developer menu's OFFLINE and ALWAYS_FAIL apply (ADR-0019 §5).
+   */
+  getPriceHistory(symbol: string, range: PriceRange, source?: PriceSource): Promise<PriceHistory>;
+  /**
+   * The last 24 hours of each market (1..PRICE_MAX_SYMBOLS distinct codes), in the order asked; a
+   * market the exchange didn't answer for is left out. LIVE: one Binance /ticker/24hr call;
+   * SIMULATED (the default): derived from the simulated DAY history. Same errors as getPriceHistory.
+   */
+  getPriceStats(symbols: string[], source?: PriceSource): Promise<PriceStats[]>;
+  /** Developer menu (F11): closes every price connection once, so it reconnects (FR-INV-03). */
+  dropPriceConnection(): void;
 }
 

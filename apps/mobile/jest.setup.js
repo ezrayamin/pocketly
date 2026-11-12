@@ -132,3 +132,5 @@ jest.mock('@sbaiahmed1/react-native-biometrics', () => {
     },
   };
 });
+// F10: the Invest tab starts on the simulated feed, so no test opens a socket to Binance (ADR-0019 §3).
+require('./src/features/invest/priceSettings').setPriceSource('SIMULATED');

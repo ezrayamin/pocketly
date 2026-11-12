@@ -8,43 +8,26 @@
 #include "PocketlyCoreKmp-Swift-Cxx-Bridge.hpp"
 
 // Include C++ implementation defined types
-#include "HybridNotificationSubscriptionSpecSwift.hpp"
 #include "HybridPocketlyCoreSpecSwift.hpp"
-#include "HybridPriceSubscriptionSpecSwift.hpp"
+#include "HybridSubscriptionSpecSwift.hpp"
 #include "PocketlyCoreKmp-Swift-Cxx-Umbrella.hpp"
 #include <NitroModules/NitroDefines.hpp>
 
 namespace margelo::nitro::pocketly::bridge::swift {
 
-  // pragma MARK: std::shared_ptr<HybridPriceSubscriptionSpec>
-  std::shared_ptr<HybridPriceSubscriptionSpec> create_std__shared_ptr_HybridPriceSubscriptionSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    PocketlyCoreKmp::HybridPriceSubscriptionSpec_cxx swiftPart = PocketlyCoreKmp::HybridPriceSubscriptionSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::pocketly::HybridPriceSubscriptionSpecSwift>(swiftPart);
+  // pragma MARK: std::shared_ptr<HybridSubscriptionSpec>
+  std::shared_ptr<HybridSubscriptionSpec> create_std__shared_ptr_HybridSubscriptionSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    PocketlyCoreKmp::HybridSubscriptionSpec_cxx swiftPart = PocketlyCoreKmp::HybridSubscriptionSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::pocketly::HybridSubscriptionSpecSwift>(swiftPart);
   }
-  void* NON_NULL get_std__shared_ptr_HybridPriceSubscriptionSpec_(std__shared_ptr_HybridPriceSubscriptionSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::pocketly::HybridPriceSubscriptionSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::pocketly::HybridPriceSubscriptionSpecSwift>(cppType);
+  void* NON_NULL get_std__shared_ptr_HybridSubscriptionSpec_(std__shared_ptr_HybridSubscriptionSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::pocketly::HybridSubscriptionSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::pocketly::HybridSubscriptionSpecSwift>(cppType);
     #ifdef NITRO_DEBUG
     if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridPriceSubscriptionSpec\" is not implemented in Swift!");
+      throw std::runtime_error("Class \"HybridSubscriptionSpec\" is not implemented in Swift!");
     }
     #endif
-    PocketlyCoreKmp::HybridPriceSubscriptionSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridNotificationSubscriptionSpec>
-  std::shared_ptr<HybridNotificationSubscriptionSpec> create_std__shared_ptr_HybridNotificationSubscriptionSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    PocketlyCoreKmp::HybridNotificationSubscriptionSpec_cxx swiftPart = PocketlyCoreKmp::HybridNotificationSubscriptionSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::pocketly::HybridNotificationSubscriptionSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridNotificationSubscriptionSpec_(std__shared_ptr_HybridNotificationSubscriptionSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::pocketly::HybridNotificationSubscriptionSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::pocketly::HybridNotificationSubscriptionSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridNotificationSubscriptionSpec\" is not implemented in Swift!");
-    }
-    #endif
-    PocketlyCoreKmp::HybridNotificationSubscriptionSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    PocketlyCoreKmp::HybridSubscriptionSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
   
@@ -240,11 +223,27 @@ namespace margelo::nitro::pocketly::bridge::swift {
     };
   }
   
-  // pragma MARK: std::function<void(const std::vector<PriceTick>& /* ticks */)>
-  Func_void_std__vector_PriceTick_ create_Func_void_std__vector_PriceTick_(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = PocketlyCoreKmp::Func_void_std__vector_PriceTick_::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::vector<PriceTick>& ticks) mutable -> void {
-      swiftClosure.call(ticks);
+  // pragma MARK: std::function<void(const PriceBatch& /* batch */)>
+  Func_void_PriceBatch create_Func_void_PriceBatch(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = PocketlyCoreKmp::Func_void_PriceBatch::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const PriceBatch& batch) mutable -> void {
+      swiftClosure.call(batch);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const PriceHistory& /* result */)>
+  Func_void_PriceHistory create_Func_void_PriceHistory(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = PocketlyCoreKmp::Func_void_PriceHistory::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const PriceHistory& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<PriceStats>& /* result */)>
+  Func_void_std__vector_PriceStats_ create_Func_void_std__vector_PriceStats_(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = PocketlyCoreKmp::Func_void_std__vector_PriceStats_::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::vector<PriceStats>& result) mutable -> void {
+      swiftClosure.call(result);
     };
   }
   

@@ -18,7 +18,11 @@ import type {
   OtpVerifyResult,
   PhoneCheck,
   PinCheck,
-  PriceTick,
+  PriceBatch,
+  PriceHistory,
+  PriceRange,
+  PriceSource,
+  PriceStats,
   QrCode,
   QrPaymentDraft,
   QrPaymentReview,
@@ -38,13 +42,11 @@ import type {
 
 type Platforms = { ios: 'swift'; android: 'kotlin' };
 
-/** A live price stream. Dropping it (or calling unsubscribe) cancels the Kotlin Flow. */
-export interface PriceSubscription extends HybridObject<Platforms> {
-  unsubscribe(): void;
-}
-
-/** F9 (ADR-0017): new notifications. Unsubscribing stops delivery, not the core's catching up. */
-export interface NotificationSubscription extends HybridObject<Platforms> {
+/**
+ * One handle for every stream (prices, notifications, ...). Dropping it (or calling unsubscribe)
+ * cancels the Kotlin Flow. For notifications that stops delivery, not the core's catching up (ADR-0017).
+ */
+export interface Subscription extends HybridObject<Platforms> {
   unsubscribe(): void;
 }
 
@@ -105,18 +107,25 @@ export interface PocketlyCore extends HybridObject<Platforms> {
   reviewQrPayment(amount: number): Promise<QrPaymentReview>;
   getMyQr(): Promise<string>;
 
-  // F9 (ADR-0017). Three methods: a stream (a callback plus a subscription, as subscribePrices), the list, read.
-  subscribeNotifications(onNew: (notifications: AppNotification[]) => void): NotificationSubscription;
+  // F9 (ADR-0017). Three methods: a stream (a callback plus a Subscription, as subscribePrices), the list, read.
+  subscribeNotifications(onNew: (notifications: AppNotification[]) => void): Subscription;
   getNotifications(): Promise<NotificationList>;
   markNotificationsRead(): Promise<void>;
 
   formatMoney(minor: number): string;
   parseMoney(input: string): MoneyParseResult;
 
+  // F10 (ADR-0018, ADR-0019). One crossing per batch; the core parses and batches on Dispatchers.Default.
   subscribePrices(
     symbols: string[],
-    intervalMs: number,
+    source: PriceSource,
+    ticksPerSymbolPerSecond: number,
+    batchIntervalMs: number,
+    durationMs: number | undefined,
     seed: number,
-    onTicks: (ticks: PriceTick[]) => void,
-  ): PriceSubscription;
+    onBatch: (batch: PriceBatch) => void,
+  ): Subscription;
+  getPriceHistory(symbol: string, range: PriceRange, source: PriceSource): Promise<PriceHistory>;
+  getPriceStats(symbols: string[], source: PriceSource): Promise<PriceStats[]>;
+  dropPriceConnection(): void;
 }

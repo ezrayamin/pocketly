@@ -25,6 +25,7 @@ import com.pocketly.shared.domain.IngestResult
 import com.pocketly.shared.domain.Money
 import com.pocketly.shared.domain.MoneyFormatter
 import com.pocketly.shared.domain.MoneyParseResult
+import com.pocketly.shared.domain.NetworkMode
 import com.pocketly.shared.domain.NetworkSimulation
 import com.pocketly.shared.domain.NotificationList
 import com.pocketly.shared.domain.OtpSendResult
@@ -32,7 +33,11 @@ import com.pocketly.shared.domain.OtpVerifyOutcome
 import com.pocketly.shared.domain.OtpVerifyResult
 import com.pocketly.shared.domain.PhoneCheck
 import com.pocketly.shared.domain.PinCheck
-import com.pocketly.shared.domain.PriceTick
+import com.pocketly.shared.domain.PriceBatch
+import com.pocketly.shared.domain.PriceHistory
+import com.pocketly.shared.domain.PriceRange
+import com.pocketly.shared.domain.PriceSource
+import com.pocketly.shared.domain.PriceStats
 import com.pocketly.shared.domain.SpendingCalculator
 import com.pocketly.shared.domain.SpendingSummary
 import com.pocketly.shared.domain.StaleInfo
@@ -63,9 +68,20 @@ import com.pocketly.shared.security.PinPolicy
 import com.pocketly.shared.security.SecureStore
 import com.pocketly.shared.security.platformPinCrypto
 import com.pocketly.shared.sync.EventSync
+import com.pocketly.shared.sync.FeedConfig
+import com.pocketly.shared.sync.PriceEnv
+import com.pocketly.shared.sync.PriceFeedLimits
+import com.pocketly.shared.sync.PriceHub
+import com.pocketly.shared.sync.PriceTransport
 import com.pocketly.shared.sync.LedgerSync
-import com.pocketly.shared.sync.PriceFeed
 import com.pocketly.shared.sync.PaymentFlow
+import com.pocketly.shared.sync.liveFeed
+import com.pocketly.shared.sync.parseKlines
+import com.pocketly.shared.sync.parseStats
+import com.pocketly.shared.sync.platformPriceTransport
+import com.pocketly.shared.sync.simulatedFeed
+import com.pocketly.shared.sync.simulatedHistory
+import com.pocketly.shared.sync.simulatedStats
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -73,8 +89,9 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -204,6 +221,7 @@ class PocketlyCore internal constructor(
     @Throws(CoreException::class)
     fun setNetworkSimulation(simulation: NetworkSimulation) {
         controls.networkSimulation = simulation
+        prices.networkChanged()
     }
 
     fun getNetworkSimulation(): NetworkSimulation = controls.networkSimulation
@@ -409,21 +427,108 @@ class PocketlyCore internal constructor(
 
     fun parseMoney(input: String): MoneyParseResult = MoneyFormatter.parse(input)
 
-    // ── Streams (BM-05, NFR-ARCH-04) ──────────────────────────────────────
+    // ── Invest (F10, FR-INV-01..04, NFR-ARCH-04; ADR-0018, ADR-0019) ──────
 
-    fun priceTicks(symbols: List<String>, intervalMs: Long, seed: Int): Flow<List<PriceTick>> =
-        PriceFeed.ticks(symbols, intervalMs, seed)
+    /** Open price feeds; the developer menu reaches them through this. */
+    private val prices = PriceHub()
+    private val priceEnv = object : PriceEnv {
+        override fun networkMode(): NetworkMode = controls.networkSimulation.mode
+    }
 
-    /** Callback form of [priceTicks] for the native adapters (Swift can't collect a Flow directly). */
+    /** The exchange's socket and HTTP; tests replace it. */
+    internal var priceTransportOverride: PriceTransport? = null
+    private val priceTransport: PriceTransport get() = priceTransportOverride ?: platformPriceTransport()
+
+    /**
+     * Live prices (core-contract's subscribePrices). Validates now (CoreException(INVALID_ARGUMENT));
+     * ADR-0019 §6: every message is parsed and every window cut on [streamScope]
+     * (Dispatchers.Default), off the JS thread; [onBatch] is called once per batch.
+     */
+    @Throws(CoreException::class)
     fun subscribePrices(
         symbols: List<String>,
-        intervalMs: Long,
-        seed: Int,
-        onTicks: (List<PriceTick>) -> Unit,
+        source: PriceSource?,
+        ticksPerSymbolPerSecond: Int?,
+        batchIntervalMs: Int?,
+        durationMs: Int?,
+        seed: Int?,
+        onBatch: (PriceBatch) -> Unit,
     ): Cancellable {
-        val job = priceTicks(symbols, intervalMs, seed).onEach(onTicks).launchIn(streamScope)
-        return Cancellable { job.cancel() }
+        val config = FeedConfig.of(symbols, source, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed)
+        val feed = when (config.source) {
+            PriceSource.LIVE -> liveFeed(config, priceEnv, priceTransport, streamScope, onBatch = onBatch)
+            PriceSource.SIMULATED -> simulatedFeed(config, priceEnv, streamScope, onBatch = onBatch)
+        }
+        val remove = prices.add(feed)
+        return Cancellable { remove() }
     }
+
+    /** Flow form of [subscribePrices] for Kotlin callers; completes after a finite feed's final batch. */
+    @Throws(CoreException::class)
+    fun priceBatches(
+        symbols: List<String>,
+        source: PriceSource?,
+        ticksPerSymbolPerSecond: Int?,
+        batchIntervalMs: Int?,
+        durationMs: Int?,
+        seed: Int?,
+    ): Flow<PriceBatch> {
+        FeedConfig.of(symbols, source, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed) // INVALID_ARGUMENT now, not on collect
+        return callbackFlow {
+            val sub = subscribePrices(symbols, source, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed) {
+                trySend(it)
+                if (it.final) channel.close()
+            }
+            awaitClose { sub.cancel() }
+        }
+    }
+
+    /**
+     * FR-INV-02: close prices for one market over a range, oldest first. LIVE reads Binance's
+     * klines; SIMULATED (the default) generates them from the market and the backend clock. The
+     * developer menu's OFFLINE and ALWAYS_FAIL apply to both (ADR-0019 §5, §7).
+     */
+    @Throws(CoreException::class, CancellationException::class)
+    suspend fun getPriceHistory(symbol: String, range: PriceRange, source: PriceSource?): PriceHistory {
+        val market = PriceFeedLimits.market(symbol)
+        checkPriceNetwork()
+        if ((source ?: PriceSource.SIMULATED) == PriceSource.SIMULATED) {
+            return PriceHistory(symbol, range, simulatedHistory(market, range, backend.now()))
+        }
+        return withContext(Dispatchers.Default) {
+            val text = priceTransport.get(
+                "${PriceFeedLimits.BINANCE_REST_URL}/api/v3/klines?symbol=${market.symbol}&interval=${range.interval}&limit=${range.limit}",
+            )
+            PriceHistory(symbol, range, parseKlines(text))
+        }
+    }
+
+    /**
+     * The last 24 hours of each market, in the order asked (core-contract's getPriceStats). LIVE: one
+     * Binance /ticker/24hr call; SIMULATED (the default): the simulated DAY history, summed up.
+     */
+    @Throws(CoreException::class, CancellationException::class)
+    suspend fun getPriceStats(symbols: List<String>, source: PriceSource?): List<PriceStats> {
+        val markets = FeedConfig.of(symbols).markets
+        checkPriceNetwork()
+        if ((source ?: PriceSource.SIMULATED) == PriceSource.SIMULATED) return markets.map { simulatedStats(it, backend.now()) }
+        return withContext(Dispatchers.Default) {
+            val list = markets.joinToString("%2C", "%5B", "%5D") { "%22${it.symbol}%22" }
+            parseStats(priceTransport.get("${PriceFeedLimits.BINANCE_REST_URL}/api/v3/ticker/24hr?symbols=$list"), markets)
+        }
+    }
+
+    /** ADR-0019 §5: the developer menu's down modes apply to price requests from both sources. */
+    private fun checkPriceNetwork() {
+        when (controls.networkSimulation.mode) {
+            NetworkMode.OFFLINE -> throw CoreException(ErrorCode.NETWORK_UNAVAILABLE, "offline (developer menu)")
+            NetworkMode.ALWAYS_FAIL -> throw CoreException(ErrorCode.SERVER_ERROR, "always fail (developer menu)")
+            else -> Unit
+        }
+    }
+
+    /** Developer menu (F11): closes every price connection once, so it reconnects (FR-INV-03). */
+    fun dropPriceConnection() = prices.drop()
 
     // ── Internals ──────────────────────────────────────────────────────────
 

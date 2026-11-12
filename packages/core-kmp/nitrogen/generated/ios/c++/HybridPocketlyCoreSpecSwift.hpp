@@ -124,8 +124,8 @@ namespace margelo::nitro::pocketly { enum class QrKind; }
 namespace margelo::nitro::pocketly { struct QrPaymentDraft; }
 // Forward declaration of `QrPaymentReview` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct QrPaymentReview; }
-// Forward declaration of `HybridNotificationSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridNotificationSubscriptionSpec; }
+// Forward declaration of `HybridSubscriptionSpec` to properly resolve imports.
+namespace margelo::nitro::pocketly { class HybridSubscriptionSpec; }
 // Forward declaration of `AppNotification` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct AppNotification; }
 // Forward declaration of `NotificationKind` to properly resolve imports.
@@ -136,10 +136,22 @@ namespace margelo::nitro::pocketly { struct NotificationList; }
 namespace margelo::nitro::pocketly { struct MoneyParseResult; }
 // Forward declaration of `MoneyParseError` to properly resolve imports.
 namespace margelo::nitro::pocketly { enum class MoneyParseError; }
-// Forward declaration of `HybridPriceSubscriptionSpec` to properly resolve imports.
-namespace margelo::nitro::pocketly { class HybridPriceSubscriptionSpec; }
+// Forward declaration of `PriceSource` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceSource; }
+// Forward declaration of `PriceBatch` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceBatch; }
 // Forward declaration of `PriceTick` to properly resolve imports.
 namespace margelo::nitro::pocketly { struct PriceTick; }
+// Forward declaration of `PriceConnection` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceConnection; }
+// Forward declaration of `PriceHistory` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceHistory; }
+// Forward declaration of `PriceRange` to properly resolve imports.
+namespace margelo::nitro::pocketly { enum class PriceRange; }
+// Forward declaration of `PriceCandle` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceCandle; }
+// Forward declaration of `PriceStats` to properly resolve imports.
+namespace margelo::nitro::pocketly { struct PriceStats; }
 
 #include <NitroModules/Promise.hpp>
 #include "DatasetSeed.hpp"
@@ -202,15 +214,21 @@ namespace margelo::nitro::pocketly { struct PriceTick; }
 #include "QrPaymentDraft.hpp"
 #include "QrPaymentReview.hpp"
 #include <memory>
-#include "HybridNotificationSubscriptionSpec.hpp"
+#include "HybridSubscriptionSpec.hpp"
 #include "AppNotification.hpp"
 #include <functional>
 #include "NotificationKind.hpp"
 #include "NotificationList.hpp"
 #include "MoneyParseResult.hpp"
 #include "MoneyParseError.hpp"
-#include "HybridPriceSubscriptionSpec.hpp"
+#include "PriceSource.hpp"
+#include "PriceBatch.hpp"
 #include "PriceTick.hpp"
+#include "PriceConnection.hpp"
+#include "PriceHistory.hpp"
+#include "PriceRange.hpp"
+#include "PriceCandle.hpp"
+#include "PriceStats.hpp"
 
 #include "PocketlyCoreKmp-Swift-Cxx-Umbrella.hpp"
 
@@ -554,7 +572,7 @@ namespace margelo::nitro::pocketly {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<HybridNotificationSubscriptionSpec> subscribeNotifications(const std::function<void(const std::vector<AppNotification>& /* notifications */)>& onNew) override {
+    inline std::shared_ptr<HybridSubscriptionSpec> subscribeNotifications(const std::function<void(const std::vector<AppNotification>& /* notifications */)>& onNew) override {
       auto __result = _swiftPart.subscribeNotifications(onNew);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -594,13 +612,35 @@ namespace margelo::nitro::pocketly {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<HybridPriceSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, double intervalMs, double seed, const std::function<void(const std::vector<PriceTick>& /* ticks */)>& onTicks) override {
-      auto __result = _swiftPart.subscribePrices(symbols, std::forward<decltype(intervalMs)>(intervalMs), std::forward<decltype(seed)>(seed), onTicks);
+    inline std::shared_ptr<HybridSubscriptionSpec> subscribePrices(const std::vector<std::string>& symbols, PriceSource source, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed, const std::function<void(const PriceBatch& /* batch */)>& onBatch) override {
+      auto __result = _swiftPart.subscribePrices(symbols, static_cast<int>(source), std::forward<decltype(ticksPerSymbolPerSecond)>(ticksPerSymbolPerSecond), std::forward<decltype(batchIntervalMs)>(batchIntervalMs), durationMs, std::forward<decltype(seed)>(seed), onBatch);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
       auto __value = std::move(__result.value());
       return __value;
+    }
+    inline std::shared_ptr<Promise<PriceHistory>> getPriceHistory(const std::string& symbol, PriceRange range, PriceSource source) override {
+      auto __result = _swiftPart.getPriceHistory(symbol, static_cast<int>(range), static_cast<int>(source));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<std::vector<PriceStats>>> getPriceStats(const std::vector<std::string>& symbols, PriceSource source) override {
+      auto __result = _swiftPart.getPriceStats(symbols, static_cast<int>(source));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline void dropPriceConnection() override {
+      auto __result = _swiftPart.dropPriceConnection();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
     }
 
   private:

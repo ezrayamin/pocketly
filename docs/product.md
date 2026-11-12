@@ -97,13 +97,13 @@ User opens the app with no connection → unlocks with PIN → sees the cached b
 
 ### 7.1 Bottom tab bar
 
-The MVP ships with **4 tabs**. **Invest** is added as a 5th tab once F10 is built, so no empty tab appears in demos.
+The MVP shipped with **4 tabs**; **Invest** became the 5th tab with F10 (slice 8, ADR-0019), so no empty tab ever appeared in demos.
 
 ```
 ┌────────┬─────────┬─────────┬─────────┬─────────┐
-│  Home  │ History │  (Pay)  │ Invest* │ Profile │
+│  Home  │ History │  (Pay)  │ Invest  │ Profile │
 └────────┴─────────┴─────────┴─────────┴─────────┘
-                       ▲ raised center button        * P2, hidden until F10 ships
+                       ▲ raised center button
 ```
 
 | Tab | Contents | Rationale |

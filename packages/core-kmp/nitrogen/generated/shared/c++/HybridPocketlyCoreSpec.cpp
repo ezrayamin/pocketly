@@ -57,6 +57,9 @@ namespace margelo::nitro::pocketly {
       prototype.registerHybridMethod("formatMoney", &HybridPocketlyCoreSpec::formatMoney);
       prototype.registerHybridMethod("parseMoney", &HybridPocketlyCoreSpec::parseMoney);
       prototype.registerHybridMethod("subscribePrices", &HybridPocketlyCoreSpec::subscribePrices);
+      prototype.registerHybridMethod("getPriceHistory", &HybridPocketlyCoreSpec::getPriceHistory);
+      prototype.registerHybridMethod("getPriceStats", &HybridPocketlyCoreSpec::getPriceStats);
+      prototype.registerHybridMethod("dropPriceConnection", &HybridPocketlyCoreSpec::dropPriceConnection);
     });
   }
 

@@ -178,11 +178,11 @@ abstract class HybridPocketlyCoreSpec: HybridObject() {
   @Keep
   abstract fun getMyQr(): Promise<String>
   
-  abstract fun subscribeNotifications(onNew: (notifications: Array<AppNotification>) -> Unit): HybridNotificationSubscriptionSpec
+  abstract fun subscribeNotifications(onNew: (notifications: Array<AppNotification>) -> Unit): HybridSubscriptionSpec
   
   @DoNotStrip
   @Keep
-  private fun subscribeNotifications_cxx(onNew: Func_void_std__vector_AppNotification_): HybridNotificationSubscriptionSpec {
+  private fun subscribeNotifications_cxx(onNew: Func_void_std__vector_AppNotification_): HybridSubscriptionSpec {
     val __result = subscribeNotifications(onNew)
     return __result
   }
@@ -203,14 +203,26 @@ abstract class HybridPocketlyCoreSpec: HybridObject() {
   @Keep
   abstract fun parseMoney(input: String): MoneyParseResult
   
-  abstract fun subscribePrices(symbols: Array<String>, intervalMs: Double, seed: Double, onTicks: (ticks: Array<PriceTick>) -> Unit): HybridPriceSubscriptionSpec
+  abstract fun subscribePrices(symbols: Array<String>, source: PriceSource, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: (batch: PriceBatch) -> Unit): HybridSubscriptionSpec
   
   @DoNotStrip
   @Keep
-  private fun subscribePrices_cxx(symbols: Array<String>, intervalMs: Double, seed: Double, onTicks: Func_void_std__vector_PriceTick_): HybridPriceSubscriptionSpec {
-    val __result = subscribePrices(symbols, intervalMs, seed, onTicks)
+  private fun subscribePrices_cxx(symbols: Array<String>, source: PriceSource, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: Func_void_PriceBatch): HybridSubscriptionSpec {
+    val __result = subscribePrices(symbols, source, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed, onBatch)
     return __result
   }
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getPriceHistory(symbol: String, range: PriceRange, source: PriceSource): Promise<PriceHistory>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getPriceStats(symbols: Array<String>, source: PriceSource): Promise<Array<PriceStats>>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun dropPriceConnection(): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

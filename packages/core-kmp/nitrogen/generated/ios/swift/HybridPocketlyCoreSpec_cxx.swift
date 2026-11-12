@@ -791,7 +791,7 @@ open class HybridPocketlyCoreSpec_cxx {
   }
   
   @inline(__always)
-  public final func subscribeNotifications(onNew: bridge.Func_void_std__vector_AppNotification_) -> bridge.Result_std__shared_ptr_HybridNotificationSubscriptionSpec__ {
+  public final func subscribeNotifications(onNew: bridge.Func_void_std__vector_AppNotification_) -> bridge.Result_std__shared_ptr_HybridSubscriptionSpec__ {
     do {
       let __result = try self.__implementation.subscribeNotifications(onNew: { () -> ([AppNotification]) -> Void in
         let __wrappedFunction = bridge.wrap_Func_void_std__vector_AppNotification_(onNew)
@@ -805,14 +805,14 @@ open class HybridPocketlyCoreSpec_cxx {
           }())
         }
       }())
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridNotificationSubscriptionSpec_ in
+      let __resultCpp = { () -> bridge.std__shared_ptr_HybridSubscriptionSpec_ in
         let __cxxWrapped = __result.getCxxWrapper()
         return __cxxWrapped.getCxxPart()
       }()
-      return bridge.create_Result_std__shared_ptr_HybridNotificationSubscriptionSpec__(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_HybridSubscriptionSpec__(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridNotificationSubscriptionSpec__(__exceptionPtr)
+      return bridge.create_Result_std__shared_ptr_HybridSubscriptionSpec__(__exceptionPtr)
     }
   }
   
@@ -879,28 +879,84 @@ open class HybridPocketlyCoreSpec_cxx {
   }
   
   @inline(__always)
-  public final func subscribePrices(symbols: bridge.std__vector_std__string_, intervalMs: Double, seed: Double, onTicks: bridge.Func_void_std__vector_PriceTick_) -> bridge.Result_std__shared_ptr_HybridPriceSubscriptionSpec__ {
+  public final func subscribePrices(symbols: bridge.std__vector_std__string_, source: Int32, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: bridge.std__optional_double_, seed: Double, onBatch: bridge.Func_void_PriceBatch) -> bridge.Result_std__shared_ptr_HybridSubscriptionSpec__ {
     do {
-      let __result = try self.__implementation.subscribePrices(symbols: symbols.map({ __item in String(__item) }), intervalMs: intervalMs, seed: seed, onTicks: { () -> ([PriceTick]) -> Void in
-        let __wrappedFunction = bridge.wrap_Func_void_std__vector_PriceTick_(onTicks)
-        return { (__ticks: [PriceTick]) -> Void in
-          __wrappedFunction.call({ () -> bridge.std__vector_PriceTick_ in
-            var __vector = bridge.create_std__vector_PriceTick_(__ticks.count)
-            for __item in __ticks {
-              __vector.push_back(__item)
-            }
-            return __vector
-          }())
+      let __result = try self.__implementation.subscribePrices(symbols: symbols.map({ __item in String(__item) }), source: margelo.nitro.pocketly.PriceSource(rawValue: source)!, ticksPerSymbolPerSecond: ticksPerSymbolPerSecond, batchIntervalMs: batchIntervalMs, durationMs: { () -> Double? in
+        if bridge.has_value_std__optional_double_(durationMs) {
+          let __unwrapped = bridge.get_std__optional_double_(durationMs)
+          return __unwrapped
+        } else {
+          return nil
+        }
+      }(), seed: seed, onBatch: { () -> (PriceBatch) -> Void in
+        let __wrappedFunction = bridge.wrap_Func_void_PriceBatch(onBatch)
+        return { (__batch: PriceBatch) -> Void in
+          __wrappedFunction.call(__batch)
         }
       }())
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridPriceSubscriptionSpec_ in
+      let __resultCpp = { () -> bridge.std__shared_ptr_HybridSubscriptionSpec_ in
         let __cxxWrapped = __result.getCxxWrapper()
         return __cxxWrapped.getCxxPart()
       }()
-      return bridge.create_Result_std__shared_ptr_HybridPriceSubscriptionSpec__(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_HybridSubscriptionSpec__(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridPriceSubscriptionSpec__(__exceptionPtr)
+      return bridge.create_Result_std__shared_ptr_HybridSubscriptionSpec__(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func getPriceHistory(symbol: std.string, range: Int32, source: Int32) -> bridge.Result_std__shared_ptr_Promise_PriceHistory___ {
+    do {
+      let __result = try self.__implementation.getPriceHistory(symbol: String(symbol), range: margelo.nitro.pocketly.PriceRange(rawValue: range)!, source: margelo.nitro.pocketly.PriceSource(rawValue: source)!)
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_PriceHistory__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_PriceHistory__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_PriceHistory__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_PriceHistory___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_PriceHistory___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func getPriceStats(symbols: bridge.std__vector_std__string_, source: Int32) -> bridge.Result_std__shared_ptr_Promise_std__vector_PriceStats____ {
+    do {
+      let __result = try self.__implementation.getPriceStats(symbols: symbols.map({ __item in String(__item) }), source: margelo.nitro.pocketly.PriceSource(rawValue: source)!)
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__vector_PriceStats___ in
+        let __promise = bridge.create_std__shared_ptr_Promise_std__vector_PriceStats___()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__vector_PriceStats___(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve({ () -> bridge.std__vector_PriceStats_ in
+              var __vector = bridge.create_std__vector_PriceStats_(__result.count)
+              for __item in __result {
+                __vector.push_back(__item)
+              }
+              return __vector
+            }()) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_std__vector_PriceStats____(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_std__vector_PriceStats____(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func dropPriceConnection() -> bridge.Result_void_ {
+    do {
+      try self.__implementation.dropPriceConnection()
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
     }
   }
 }

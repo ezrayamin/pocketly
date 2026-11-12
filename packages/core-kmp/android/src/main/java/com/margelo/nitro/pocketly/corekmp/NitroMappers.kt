@@ -29,6 +29,11 @@ import com.pocketly.shared.domain.UnlockResult as KUnlockResult
 import com.pocketly.shared.domain.NetworkMode as KNetworkMode
 import com.pocketly.shared.domain.NetworkSimulation as KNetworkSimulation
 import com.pocketly.shared.domain.NotificationList as KNotificationList
+import com.pocketly.shared.domain.PriceBatch as KPriceBatch
+import com.pocketly.shared.domain.PriceHistory as KPriceHistory
+import com.pocketly.shared.domain.PriceRange as KPriceRange
+import com.pocketly.shared.domain.PriceSource as KPriceSource
+import com.pocketly.shared.domain.PriceStats as KPriceStats
 import com.pocketly.shared.domain.PriceTick as KPriceTick
 import com.pocketly.shared.domain.QrCode as KQrCode
 import com.pocketly.shared.domain.QrPaymentDraft as KQrPaymentDraft
@@ -190,7 +195,39 @@ internal fun KBiometricEnableResult.toNitro() =
 
 internal fun KBiometricUnlockResult.toNitro() = BiometricUnlockResult(BiometricUnlockOutcome.valueOf(outcome.name), pinLockedOut)
 
-internal fun KPriceTick.toNitro() = PriceTick(symbol, price.minor.toDouble(), changeBps.toDouble(), seq.toDouble())
+internal fun KPriceTick.toNitro() = PriceTick(symbol, price.minor.toDouble(), changeBps.toDouble(), tradeId.toDouble())
+
+internal fun KPriceBatch.toNitro() = PriceBatch(
+    window.toDouble(),
+    Array(ticks.size) { ticks[it].toNitro() },
+    messagesParsed.toDouble(),
+    messagesRejected.toDouble(),
+    PriceConnection.valueOf(connection.name),
+    final,
+)
+
+internal fun KPriceHistory.toNitro() = PriceHistory(
+    symbol,
+    PriceRange.valueOf(range.name),
+    Array(candles.size) {
+        val c = candles[it]
+        PriceCandle(c.t.toDouble(), c.open.minor.toDouble(), c.high.minor.toDouble(), c.low.minor.toDouble(), c.close.minor.toDouble(), c.quoteVolume.minor.toDouble())
+    },
+)
+
+internal fun KPriceStats.toNitro() = PriceStats(
+    symbol,
+    open.minor.toDouble(),
+    high.minor.toDouble(),
+    low.minor.toDouble(),
+    last.minor.toDouble(),
+    volume.toDouble(),
+    quoteVolume.minor.toDouble(),
+)
+
+internal fun PriceSource.toDomain() = KPriceSource.valueOf(name)
+
+internal fun PriceRange.toDomain() = KPriceRange.valueOf(name)
 
 // ── P2P transfer (F5, ADR-0014) ─────────────────────────────────────────────
 

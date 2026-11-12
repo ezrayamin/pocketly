@@ -13,6 +13,7 @@ import { BM10_MAX_ITERATIONS } from '../benchConstants';
 import {
   DEFAULT_DAILY_LIMIT_MINOR,
   PENDING_RESOLVE_MAX_MS,
+  PRICE_MARKETS,
   RECENT_CONTACTS_LIMIT,
   TRANSFER_MIN_MINOR,
   DEFAULT_AUTO_LOCK_MS,
@@ -51,7 +52,9 @@ import type {
   Contact,
   DatasetConfig,
   NetworkSimulation,
-  PriceTick,
+  PriceBatch,
+  PriceRange,
+  PriceStreamOptions,
   Transaction,
   TransferResult,
   Wallet,
@@ -64,6 +67,7 @@ import network from '../../fixtures/network.json';
 import phoneFixture from '../../fixtures/phone.json';
 import pin from '../../fixtures/pin.json';
 import qrFixture from '../../fixtures/qr.json';
+import stream from '../../fixtures/stream.json';
 import { TEST_PHONE, verifyTestPhone } from './onboarding';
 import timeZones from '../../fixtures/time-zones.json';
 import topUpFixture from '../../fixtures/topup.json';
@@ -108,26 +112,30 @@ export async function readAllTransactions(core: Core, limit = 20): Promise<Trans
   return all;
 }
 
+/** Every batch of a finite feed, through its final one (fails after `timeoutMs`). */
 export function collectPriceBatches(
   core: Core,
   symbols: string[],
-  batches: number,
-  seed: number,
-): Promise<PriceTick[][]> {
-  return new Promise((resolve) => {
-    const out: PriceTick[][] = [];
+  options: PriceStreamOptions,
+  timeoutMs = 15_000,
+): Promise<PriceBatch[]> {
+  return new Promise((resolve, reject) => {
+    const out: PriceBatch[] = [];
+    const timer = setTimeout(() => {
+      sub.unsubscribe();
+      reject(new Error(`no final batch after ${timeoutMs} ms (${out.length} batches)`));
+    }, timeoutMs);
     const sub = core.subscribePrices(
       symbols,
-      (ticks) => {
-        if (out.length < batches) {
-          out.push(ticks);
-        }
-        if (out.length === batches) {
+      (batch) => {
+        out.push(batch);
+        if (batch.final) {
+          clearTimeout(timer);
           sub.unsubscribe();
           resolve(out);
         }
       },
-      { intervalMs: 5, seed },
+      options,
     );
   });
 }
@@ -417,11 +425,112 @@ export function runContractSuite(name: string, createCore: CoreFactory): void {
       });
     });
 
-    describe('subscribePrices (BM-05, NFR-ARCH-04)', () => {
-      it('emits the golden deterministic tick sequence', async () => {
-        const { symbols, seed, batches } = golden.prices;
-        expect(await collectPriceBatches(core, symbols, batches.length, seed)).toEqual(batches);
+    describe('Invest prices (F10, FR-INV-01..04; ADR-0018, ADR-0019)', () => {
+      it.each(stream.feeds.map((f) => [f.name, f] as const))(
+        'feed "%s": the fixture\'s batches, then nothing after the final one',
+        async (_, feed) => {
+          const batches = await collectPriceBatches(core, feed.symbols, feed.options);
+          expect(batches).toEqual(feed.batches);
+          expect(batches.filter((b) => b.final)).toHaveLength(1);
+          expect(batches.slice(0, -1).every((b) => b.ticks.length > 0)).toBe(true);
+        },
+        20_000,
+      );
+
+      it.each([
+        ['no symbols', [], {}],
+        ['11 symbols', [...PRICE_MARKETS.map((m) => m.code), 'BTC'], {}],
+        ['a duplicate', ['BTC', 'BTC'], {}],
+        ['an unknown market', ['BTC', 'DOGE'], {}],
+        ['a Binance symbol instead of a code', ['BTCUSDT'], {}],
+        ['an unknown source', ['BTC'], { source: 'REPLAY' }],
+        ['0 ticks per second', ['BTC'], { ticksPerSymbolPerSecond: 0 }],
+        ['401 ticks per second', ['BTC'], { ticksPerSymbolPerSecond: 401 }],
+        ['a fractional rate', ['BTC'], { ticksPerSymbolPerSecond: 1.5 }],
+        ['a 49 ms window', ['BTC'], { batchIntervalMs: 49 }],
+        ['a 5,001 ms window', ['BTC'], { batchIntervalMs: 5001 }],
+        ['a 99 ms feed', ['BTC'], { durationMs: 99 }],
+        ['a 60,001 ms feed', ['BTC'], { durationMs: 60_001 }],
+        ['a seed beyond 32 bits', ['BTC'], { seed: 2 ** 31 }],
+      ] as [string, string[], PriceStreamOptions][])('%s is INVALID_ARGUMENT', (_, symbols, options) => {
+        expect(() => core.subscribePrices(symbols, () => {}, options)).toThrow(
+          expect.objectContaining({ code: 'INVALID_ARGUMENT' }),
+        );
       });
+
+      it('unsubscribe stops delivery', async () => {
+        const got: PriceBatch[] = [];
+        const sub = core.subscribePrices(['BTC', 'ETH'], (b) => got.push(b), { batchIntervalMs: 50, ticksPerSymbolPerSecond: 100 });
+        await new Promise((r) => setTimeout(r, 300));
+        sub.unsubscribe();
+        const seen = got.length;
+        expect(seen).toBeGreaterThan(0);
+        await new Promise((r) => setTimeout(r, 300));
+        expect(got).toHaveLength(seen);
+        expect(got.every((b) => !b.final && b.connection === 'LIVE')).toBe(true); // endless: no final batch
+      });
+
+      it('dropPriceConnection: RECONNECTING, then LIVE again after the backoff, with a price for every market (the snapshot)', async () => {
+        const got: PriceBatch[] = [];
+        // 1 trade/s per market: without the snapshot, the first LIVE batch would rarely have both.
+        const sub = core.subscribePrices(['BTC', 'PAXG'], (b) => got.push(b), { batchIntervalMs: 50, ticksPerSymbolPerSecond: 1 });
+        await new Promise((r) => setTimeout(r, 200));
+        core.dropPriceConnection();
+        await new Promise((r) => setTimeout(r, 1_600)); // first backoff for seed 1: 1,090 ms
+        sub.unsubscribe();
+        const down = got.findIndex((b) => b.connection === 'RECONNECTING');
+        expect(down).toBeGreaterThan(0);
+        expect(got[down].ticks).toEqual([]);
+        const back = got.findIndex((b, i) => i > down && b.connection === 'LIVE');
+        expect(back).toBeGreaterThan(down);
+        // The snapshot gives every market a price at once (a trade in the same window may replace it).
+        expect(got[back].ticks.map((t) => t.symbol)).toEqual(['BTC', 'PAXG']);
+      }, 10_000);
+
+      it.each(stream.history.map((h) => [`${h.symbol} ${h.range}`, h] as const))(
+        'getPriceHistory %s (simulated) is the fixture\'s',
+        async (_, h) => {
+          const history = await core.getPriceHistory(h.symbol, h.range as PriceRange);
+          expect(history).toEqual({ symbol: h.symbol, range: h.range, candles: h.candles });
+        },
+      );
+
+      it('getPriceStats (simulated): the fixture\'s, in the order asked', async () => {
+        const all = stream.simulatedStats.stats;
+        expect(await core.getPriceStats(['PAXG', 'BTC'])).toEqual([all.find((s) => s.symbol === 'PAXG'), all.find((s) => s.symbol === 'BTC')]);
+        await expect(core.getPriceStats(['BTC', 'BTC'])).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+        await expect(core.getPriceStats([])).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+      });
+
+      it('getPriceHistory: unknown market or range is INVALID_ARGUMENT', async () => {
+        await expect(core.getPriceHistory('DOGE', 'HOUR')).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+        await expect(core.getPriceHistory('BTC', 'YEAR' as PriceRange)).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+      });
+
+      it("getPriceHistory follows the developer menu's OFFLINE and ALWAYS_FAIL", async () => {
+        core.setNetworkSimulation({ mode: 'OFFLINE', failureRatePercent: 0 });
+        await expect(core.getPriceHistory('BTC', 'HOUR')).rejects.toMatchObject({ code: 'NETWORK_UNAVAILABLE' });
+        core.setNetworkSimulation({ mode: 'ALWAYS_FAIL', failureRatePercent: 0 });
+        await expect(core.getPriceHistory('BTC', 'HOUR')).rejects.toMatchObject({ code: 'SERVER_ERROR' });
+        await expect(core.getPriceStats(['BTC'])).rejects.toMatchObject({ code: 'SERVER_ERROR' });
+        core.setNetworkSimulation(NETWORK_NORMAL);
+        await expect(core.getPriceHistory('BTC', 'HOUR')).resolves.toMatchObject({ symbol: 'BTC' });
+      });
+
+      it('OFFLINE holds a simulated stream down until the mode changes', async () => {
+        const got: PriceBatch[] = [];
+        const sub = core.subscribePrices(['ETH'], (b) => got.push(b), { batchIntervalMs: 50, ticksPerSymbolPerSecond: 40 });
+        await new Promise((r) => setTimeout(r, 150));
+        core.setNetworkSimulation({ mode: 'OFFLINE', failureRatePercent: 0 });
+        await new Promise((r) => setTimeout(r, 1_500));
+        const offlineCount = got.length;
+        expect(got[got.length - 1].connection).toBe('RECONNECTING');
+        core.setNetworkSimulation(NETWORK_NORMAL);
+        await new Promise((r) => setTimeout(r, 2_500));
+        sub.unsubscribe();
+        expect(got.length).toBeGreaterThan(offlineCount);
+        expect(got[got.length - 1].connection).toBe('LIVE');
+      }, 10_000);
     });
 
     describe('phone and OTP (FR-AUTH-01/02, ADR-0013)', () => {

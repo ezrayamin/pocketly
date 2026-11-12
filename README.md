@@ -136,6 +136,13 @@ same seeded failure sequence, and every backend read times out after 10 s (NFR-R
 late responses are discarded (ADR-0007). An incoming transfer arrives as an in-app notification (ADR-0017).
 Scriptable: `pocketly://dev/network?normalLatencyMs=300`, `pocketly://dev/reset`, `pocketly://dev/incoming`.
 
+**Invest (F10) prices come from Binance's public market data** (`data-stream.binance.vision`,
+`data-api.binance.vision`; ADR-0019), in USDT. If Binance can't be reached from your network, or
+for an offline demo, turn on **Simulated prices** in the developer menu (or
+`pocketly://dev/prices?source=SIMULATED`): the core's seeded feed sends the same message format.
+**Drop price connection** (`pocketly://dev/prices?drop=1`) shows the reconnect with backoff, and
+the offline and always-fail modes hold the connection down.
+
 ## Verified so far
 
 - Both cores pass the shared contract fixtures, including persistence, offline fallback and

@@ -11,11 +11,8 @@ import { DEFAULT_DATASET } from '@pocketly/core-contract';
 import type { DatasetConfig } from '@pocketly/core-contract';
 import { readAllTransactions } from '@pocketly/core-contract/src/testing/contractSuite';
 import { testCore } from '../testing/testCore';
-import { PriceFeed } from '../src/sync/priceFeed';
 
 const LARGE_DATASET: DatasetConfig = { ...DEFAULT_DATASET, seed: 7, transactionCount: 10_000 };
-const PRICE_SYMBOLS = ['BTC', 'ETH', 'XAU', 'DOGE'];
-const PRICE_SEED = 7;
 
 async function main() {
   const core = testCore({ dataset: DEFAULT_DATASET });
@@ -44,9 +41,6 @@ async function main() {
     summary: await core.computeSpendingSummary('2026-09'),
   };
 
-  const feed = new PriceFeed(PRICE_SYMBOLS, PRICE_SEED);
-  const prices = { symbols: PRICE_SYMBOLS, seed: PRICE_SEED, batches: [feed.step(), feed.step(), feed.step()] };
-
   // Network failure sequence (FR-DEV-03): fixed seed, 30% failure rate, 24 calls.
   // A failed call is answered from the replica, marked stale with the failure's reason (ADR-0009).
   const networkCore = testCore({ dataset: DEFAULT_DATASET });
@@ -65,7 +59,6 @@ async function main() {
     defaultDataset,
     summaries,
     largeDataset,
-    prices,
     network,
   };
   const out = join(__dirname, '../../core-contract/fixtures/golden.json');

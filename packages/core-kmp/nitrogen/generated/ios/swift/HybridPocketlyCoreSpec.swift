@@ -50,12 +50,15 @@ public protocol HybridPocketlyCoreSpec_protocol: HybridObject {
   func startQrPayment(merchantId: String, requestId: String?) throws -> Promise<QrPaymentDraft>
   func reviewQrPayment(amount: Double) throws -> Promise<QrPaymentReview>
   func getMyQr() throws -> Promise<String>
-  func subscribeNotifications(onNew: @escaping (_ notifications: [AppNotification]) -> Void) throws -> (any HybridNotificationSubscriptionSpec)
+  func subscribeNotifications(onNew: @escaping (_ notifications: [AppNotification]) -> Void) throws -> (any HybridSubscriptionSpec)
   func getNotifications() throws -> Promise<NotificationList>
   func markNotificationsRead() throws -> Promise<Void>
   func formatMoney(minor: Double) throws -> String
   func parseMoney(input: String) throws -> MoneyParseResult
-  func subscribePrices(symbols: [String], intervalMs: Double, seed: Double, onTicks: @escaping (_ ticks: [PriceTick]) -> Void) throws -> (any HybridPriceSubscriptionSpec)
+  func subscribePrices(symbols: [String], source: PriceSource, ticksPerSymbolPerSecond: Double, batchIntervalMs: Double, durationMs: Double?, seed: Double, onBatch: @escaping (_ batch: PriceBatch) -> Void) throws -> (any HybridSubscriptionSpec)
+  func getPriceHistory(symbol: String, range: PriceRange, source: PriceSource) throws -> Promise<PriceHistory>
+  func getPriceStats(symbols: [String], source: PriceSource) throws -> Promise<[PriceStats]>
+  func dropPriceConnection() throws -> Void
 }
 
 public extension HybridPocketlyCoreSpec_protocol {

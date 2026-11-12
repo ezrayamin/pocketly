@@ -18,8 +18,8 @@ public extension PriceTick {
   /**
    * Create a new instance of `PriceTick`.
    */
-  init(symbol: String, price: Double, changeBps: Double, seq: Double) {
-    self.init(std.string(symbol), price, changeBps, seq)
+  init(symbol: String, price: Double, changeBps: Double, tradeId: Double) {
+    self.init(std.string(symbol), price, changeBps, tradeId)
   }
 
   @inline(__always)
@@ -38,7 +38,7 @@ public extension PriceTick {
   }
   
   @inline(__always)
-  var seq: Double {
-    return self.__seq
+  var tradeId: Double {
+    return self.__tradeId
   }
 }

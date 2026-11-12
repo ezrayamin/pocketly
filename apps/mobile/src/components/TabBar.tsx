@@ -2,19 +2,20 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius } from '../theme/tokens';
-import { History, House, ScanLine, User, type LucideIcon } from './icons';
+import { History, House, ScanLine, TrendingUp, User, type LucideIcon } from './icons';
 
 /**
- * Bottom tab bar (product.md §7.1): the MVP's 4 tabs, Pay as the raised center button.
- * Invest becomes a 5th tab once F10 ships. Pay opens the QR scanner (F7) instead of a tab.
+ * Bottom tab bar (product.md §7.1): Home, History, Pay (the raised center button), Invest (F10)
+ * and Profile. Pay opens the QR scanner (F7) instead of a tab.
  * Selecting the active tab is reported too (scroll to top, §7.3 rule 5).
  */
-export type TabKey = 'home' | 'history' | 'pay' | 'profile';
-const ENABLED: readonly TabKey[] = ['home', 'history', 'pay', 'profile'];
+export type TabKey = 'home' | 'history' | 'pay' | 'invest' | 'profile';
+const ENABLED: readonly TabKey[] = ['home', 'history', 'pay', 'invest', 'profile'];
 const TABS: { key: TabKey; label: string; Icon: LucideIcon }[] = [
   { key: 'home', label: 'Home', Icon: House },
   { key: 'history', label: 'History', Icon: History },
   { key: 'pay', label: 'Pay', Icon: ScanLine },
+  { key: 'invest', label: 'Invest', Icon: TrendingUp },
   { key: 'profile', label: 'Profile', Icon: User },
 ];
 

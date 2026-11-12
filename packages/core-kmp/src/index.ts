@@ -2,7 +2,8 @@ import { NitroModules } from 'react-native-nitro-modules';
 import {
   DEFAULT_DATASET,
   DEFAULT_PAGE_SIZE,
-  DEFAULT_PRICE_INTERVAL_MS,
+  DEFAULT_PRICE_BATCH_INTERVAL_MS,
+  DEFAULT_PRICE_TICKS_PER_SYMBOL_PER_SECOND,
   toCoreError,
 } from '@pocketly/core-contract';
 import type {
@@ -24,7 +25,11 @@ import type {
   PhoneCheck,
   PinCheck,
   PriceStreamOptions,
-  PriceTick,
+  PriceBatch,
+  PriceHistory,
+  PriceRange,
+  PriceSource,
+  PriceStats,
   QrCode,
   QrPaymentDraft,
   QrPaymentReview,
@@ -44,7 +49,7 @@ import type {
 } from '@pocketly/core-contract';
 import type { PocketlyCore } from './specs/PocketlyCore.nitro';
 
-export type { NotificationSubscription, PocketlyCore, PriceSubscription } from './specs/PocketlyCore.nitro';
+export type { PocketlyCore, Subscription as NativeSubscription } from './specs/PocketlyCore.nitro';
 
 /**
  * Adapts the Nitro hybrid object to the `Core` contract. Deliberately thin: argument
@@ -261,16 +266,36 @@ export class KmpCore implements Core {
 
   subscribePrices(
     symbols: string[],
-    onTicks: (ticks: PriceTick[]) => void,
+    onBatch: (batch: PriceBatch) => void,
     options?: PriceStreamOptions,
   ): Subscription {
-    const sub = this.native.subscribePrices(
-      symbols,
-      options?.intervalMs ?? DEFAULT_PRICE_INTERVAL_MS,
-      options?.seed ?? 1,
-      onTicks,
-    );
-    return { unsubscribe: () => sub.unsubscribe() };
+    // Defaults here, validation in Kotlin (PriceFeed.kt), as jsCore's feedConfig.
+    try {
+      const sub = this.native.subscribePrices(
+        symbols,
+        options?.source ?? 'SIMULATED',
+        options?.ticksPerSymbolPerSecond ?? DEFAULT_PRICE_TICKS_PER_SYMBOL_PER_SECOND,
+        options?.batchIntervalMs ?? DEFAULT_PRICE_BATCH_INTERVAL_MS,
+        options?.durationMs,
+        options?.seed ?? 1,
+        onBatch,
+      );
+      return { unsubscribe: () => sub.unsubscribe() };
+    } catch (e) {
+      throw toCoreError(e);
+    }
+  }
+
+  getPriceHistory(symbol: string, range: PriceRange, source: PriceSource = 'SIMULATED'): Promise<PriceHistory> {
+    return this.native.getPriceHistory(symbol, range, source).catch(rethrow);
+  }
+
+  getPriceStats(symbols: string[], source: PriceSource = 'SIMULATED'): Promise<PriceStats[]> {
+    return this.native.getPriceStats(symbols, source).catch(rethrow);
+  }
+
+  dropPriceConnection(): void {
+    this.native.dropPriceConnection();
   }
 
 }

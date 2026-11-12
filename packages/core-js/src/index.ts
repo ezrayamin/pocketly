@@ -13,7 +13,8 @@ export type { SecureStore } from './security/secureStore';
 export type { PinCrypto } from './security/pinCrypto';
 export type { BiometricSigner } from './security/biometricSigner';
 export { generateTransactions } from './data/seedData';
-export { PriceFeed } from './sync/priceFeed';
+export { FeedGenerator, PriceStream, TradeParser, feedConfig, feedSource, generateMessages, listSource, parseKlines, parseStats } from './sync/priceFeed';
+export type { FeedConfig, MessageSource } from './sync/priceFeed';
 export { nextTransferState, transition, InvalidTransitionError } from './domain/transferStateMachine';
 
 /** Entry point used by `apps/mobile/src/core.ts` when CORE_IMPL=js. Two files (ADR-0009). */

@@ -364,9 +364,9 @@ final class HybridPocketlyCore: HybridPocketlyCoreSpec {
 
   func subscribeNotifications(
     onNew: @escaping (_ notifications: [AppNotification]) -> Void
-  ) throws -> (any HybridNotificationSubscriptionSpec) {
+  ) throws -> (any HybridSubscriptionSpec) {
     let cancellable = core.subscribeNotifications(onNew: { added in onNew(added.map { $0.toNitro() }) })
-    return HybridNotificationSubscription(cancellable: cancellable)
+    return HybridSubscription(cancellable: cancellable)
   }
 
   func getNotifications() throws -> Promise<NotificationList> {
@@ -391,34 +391,64 @@ final class HybridPocketlyCore: HybridPocketlyCoreSpec {
 
   func subscribePrices(
     symbols: [String],
-    intervalMs: Double,
+    source: PriceSource,
+    ticksPerSymbolPerSecond: Double,
+    batchIntervalMs: Double,
+    durationMs: Double?,
     seed: Double,
-    onTicks: @escaping (_ ticks: [PriceTick]) -> Void
-  ) throws -> (any HybridPriceSubscriptionSpec) {
-    let cancellable = core.subscribePrices(
+    onBatch: @escaping (_ batch: PriceBatch) -> Void
+  ) throws -> (any HybridSubscriptionSpec) {
+    let cancellable = try core.subscribePrices(
       symbols: symbols,
-      intervalMs: try convert.toLongExact(value: intervalMs, field: "intervalMs"),
-      seed: try convert.toIntExact(value: seed, field: "seed"),
-      onTicks: { ticks in onTicks(ticks.map { $0.toNitro() }) }
+      source: PocketlyShared.PriceSource.entries.first { $0.name == source.stringValue }!,
+      ticksPerSymbolPerSecond: KotlinInt(int: convert.toIntExact(value: ticksPerSymbolPerSecond, field: "ticksPerSymbolPerSecond")),
+      batchIntervalMs: KotlinInt(int: convert.toIntExact(value: batchIntervalMs, field: "batchIntervalMs")),
+      durationMs: durationMs.map { KotlinInt(int: try convert.toIntExact(value: $0, field: "durationMs")) },
+      seed: KotlinInt(int: convert.toIntExact(value: seed, field: "seed")),
+      onBatch: { batch in onBatch(batch.toNitro()) }
     )
-    return HybridPriceSubscription(cancellable: cancellable)
+    return HybridSubscription(cancellable: cancellable)
+  }
+
+  func getPriceHistory(symbol: String, range: PriceRange, source: PriceSource) throws -> Promise<PriceHistory> {
+    let kRange = PocketlyShared.PriceRange.entries.first { $0.name == range.stringValue }!
+    let kSource = PocketlyShared.PriceSource.entries.first { $0.name == source.stringValue }!
+    return Promise.async { [core] in
+      let h = try await core.getPriceHistory(symbol: symbol, range: kRange, source: kSource)
+      return PriceHistory(
+        symbol: h.symbol,
+        range: PriceRange(fromString: h.range.name)!,
+        candles: h.candles.map {
+          PriceCandle(t: Double($0.t), open: Double($0.open), high: Double($0.high), low: Double($0.low), close: Double($0.close), quoteVolume: Double($0.quoteVolume))
+        }
+      )
+    }
+  }
+
+  func getPriceStats(symbols: [String], source: PriceSource) throws -> Promise<[PriceStats]> {
+    let kSource = PocketlyShared.PriceSource.entries.first { $0.name == source.stringValue }!
+    return Promise.async { [core] in
+      try await core.getPriceStats(symbols: symbols, source: kSource).map {
+        PriceStats(
+          symbol: $0.symbol,
+          open: Double($0.open),
+          high: Double($0.high),
+          low: Double($0.low),
+          last: Double($0.last),
+          volume: Double($0.volume),
+          quoteVolume: Double($0.quoteVolume)
+        )
+      }
+    }
+  }
+
+  func dropPriceConnection() throws {
+    core.dropPriceConnection()
   }
 
 }
 
-final class HybridPriceSubscription: HybridPriceSubscriptionSpec {
-  private let cancellable: PocketlyShared.Cancellable
-
-  init(cancellable: PocketlyShared.Cancellable) {
-    self.cancellable = cancellable
-  }
-
-  func unsubscribe() throws {
-    cancellable.cancel()
-  }
-}
-
-final class HybridNotificationSubscription: HybridNotificationSubscriptionSpec {
+final class HybridSubscription: HybridSubscriptionSpec {
   private let cancellable: PocketlyShared.Cancellable
 
   init(cancellable: PocketlyShared.Cancellable) {
@@ -538,6 +568,19 @@ private extension PocketlyShared.SpendingSummary {
 
 private extension PocketlyShared.PriceTick {
   func toNitro() -> PriceTick {
-    PriceTick(symbol: symbol, price: Double(price), changeBps: Double(changeBps), seq: Double(seq))
+    PriceTick(symbol: symbol, price: Double(price), changeBps: Double(changeBps), tradeId: Double(tradeId))
+  }
+}
+
+private extension PocketlyShared.PriceBatch {
+  func toNitro() -> PriceBatch {
+    PriceBatch(
+      window: Double(window),
+      ticks: ticks.map { $0.toNitro() },
+      messagesParsed: Double(messagesParsed),
+      messagesRejected: Double(messagesRejected),
+      connection: PriceConnection(fromString: connection.name)!,
+      final: final
+    )
   }
 }

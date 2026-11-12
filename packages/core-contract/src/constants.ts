@@ -1,4 +1,4 @@
-import type { DatasetConfig, MinorUnits, NetworkSimulation } from './types';
+import type { DatasetConfig, MinorUnits, NetworkSimulation, PriceMarket, PriceRange } from './types';
 
 /** Largest amount either core accepts: 99,999,999,999.99. Well inside Number.MAX_SAFE_INTEGER. */
 export const MAX_AMOUNT_MINOR = 9_999_999_999_999;
@@ -6,7 +6,51 @@ export const MAX_AMOUNT_MINOR = 9_999_999_999_999;
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
 export const MAX_INGEST_ERRORS = 20;
-export const DEFAULT_PRICE_INTERVAL_MS = 100;
+
+// ── Invest / price stream (F10, FR-INV-01..04; ADR-0018, ADR-0019). Kotlin: shared/.../sync/PriceFeed.kt ──
+/**
+ * FR-INV-01: the ten markets, in watchlist order. Prices are cents of USDT (ADR-0019 §1);
+ * `basePrice` only seeds the simulated feed (Binance's price on 2026-11-11). Gold is PAXG, a
+ * gold-backed token, not spot gold.
+ */
+export const PRICE_MARKETS: readonly PriceMarket[] = [
+  { code: 'BTC', name: 'Bitcoin', symbol: 'BTCUSDT', basePrice: 7_360_401 },
+  { code: 'ETH', name: 'Ethereum', symbol: 'ETHUSDT', basePrice: 205_478 },
+  { code: 'BNB', name: 'BNB', symbol: 'BNBUSDT', basePrice: 68_073 },
+  { code: 'SOL', name: 'Solana', symbol: 'SOLUSDT', basePrice: 8_418 },
+  { code: 'PAXG', name: 'Gold (PAXG)', symbol: 'PAXGUSDT', basePrice: 400_890 },
+  { code: 'BCH', name: 'Bitcoin Cash', symbol: 'BCHUSDT', basePrice: 23_040 },
+  { code: 'LTC', name: 'Litecoin', symbol: 'LTCUSDT', basePrice: 5_096 },
+  { code: 'AAVE', name: 'Aave', symbol: 'AAVEUSDT', basePrice: 12_307 },
+  { code: 'LINK', name: 'Chainlink', symbol: 'LINKUSDT', basePrice: 1_033 },
+  { code: 'AVAX', name: 'Avalanche', symbol: 'AVAXUSDT', basePrice: 852 },
+];
+export const PRICE_MAX_SYMBOLS = 10;
+/** Simulated feed, per market. BM-05: 10 × 20 = 200 msg/s, × 100 = 1,000, × 400 = 4,000 (stress). */
+export const DEFAULT_PRICE_TICKS_PER_SYMBOL_PER_SECOND = 10;
+export const PRICE_MAX_TICKS_PER_SYMBOL_PER_SECOND = 400;
+/** One batch per window: 250 ms is 4 updates/s (FR-INV-04). */
+export const DEFAULT_PRICE_BATCH_INTERVAL_MS = 250;
+export const PRICE_MIN_BATCH_INTERVAL_MS = 50;
+export const PRICE_MAX_BATCH_INTERVAL_MS = 5_000;
+export const PRICE_MIN_DURATION_MS = 100;
+export const PRICE_MAX_DURATION_MS = 60_000;
+/** How often the core takes the messages that are due (simulated source). */
+export const PRICE_FEED_TIMER_MS = 10;
+/** The simulated feed's clock origin for `T` and `E`: 2026-10-01T12:00:00Z (DEFAULT_NOW_MILLIS). */
+export const PRICE_SIM_EPOCH_MS = 1_790_856_000_000;
+/** Binance market-data hosts (ADR-0019): the only Binance endpoints reachable in development. */
+export const BINANCE_STREAM_URL = 'wss://data-stream.binance.vision/stream';
+export const BINANCE_REST_URL = 'https://data-api.binance.vision';
+/** FR-INV-03: reconnect delays, then capped at the last; each ±PRICE_RECONNECT_JITTER_PERCENT. */
+export const PRICE_RECONNECT_BACKOFF_MS: readonly number[] = [1_000, 2_000, 4_000, 8_000, 16_000, 30_000];
+export const PRICE_RECONNECT_JITTER_PERCENT = 20;
+/** FR-INV-02: klines per range (ADR-0019 §7). */
+export const PRICE_HISTORY_RANGES: Readonly<Record<PriceRange, { interval: string; limit: number; stepMs: number }>> = {
+  HOUR: { interval: '1m', limit: 60, stepMs: 60_000 },
+  DAY: { interval: '15m', limit: 96, stepMs: 900_000 },
+  WEEK: { interval: '2h', limit: 84, stepMs: 7_200_000 },
+};
 
 /** 2026-10-01T12:00:00Z */
 export const DEFAULT_NOW_MILLIS = 1_790_856_000_000;
