@@ -68,7 +68,34 @@ staged, kmpCore +4.0 / +5.7 / +6.8 points (meaningful). Work moved, not removed.
 
 None of the comparisons reaches a frame (16.7 ms), at any level or on either feed. In raw values, lag p95
 is jsCore 41.9 / 34.4 / 31.6 ms vs kmpCore 44.6 / 38.2 / 39.0 ms on replay: kmpCore is a little *higher*,
-not lower, though under a frame.
+not lower, though under a frame. It is higher in all six stream runs (by 3–8 ms).
+
+**kmpCore has the heavier tail of slow taps** (an observation that runs against H2, outside the
+pre-registered rule, which judges medians and effects and stays as written). The medians are close, but
+the slow end isn't:
+
+| input delay, p90 | replay 200 | 1,000 | 4,000 | staged 200 | 1,000 | 4,000 |
+|---|---:|---:|---:|---:|---:|---:|
+| tapOpen jsCore | 31.2 ms | 30.6 | 32.0 | 43.6 | 39.3 | 49.9 |
+| tapOpen kmpCore | 49.0 ms | 33.8 | 33.6 | 40.9 | 47.0 | 42.4 |
+| tapBack jsCore | 20.9 ms | 20.4 | 19.7 | 20.4 | 20.7 | 21.1 |
+| tapBack kmpCore | 34.3 ms | 51.3 | 48.9 | 24.2 | 26.0 | 47.3 |
+| **taps over two frames (33.4 ms), of 140: jsCore** | **4** | **5** | **7** | 17 | 12 | 16 |
+| **kmpCore** | **29** | **23** | **17** | 19 | 27 | 26 |
+
+Idle has none over two frames in either build. kmpCore's slow taps are spread over all ten of its
+iterations in every replay run (not one bad run, and not the Mac-stall iteration). In short, kmpCore's
+JS thread does less work but has a heavier tail of slow responses, and a user notices the occasional
+slow tap more than a median.
+
+The comparison of feeds narrows it: kmpCore's tail is about the same on replay (17–29) as on staged
+(19–27). What changes is jsCore's, which nearly vanishes on replay (4–7) and is there on staged (12–17).
+On replay jsCore's work comes as many small `onmessage` tasks a tap can slip between. In kmpCore, on
+either feed, each batch arrives as one large JS task, and so do staged jsCore's 10 ms groups. Candidate
+causes in kmpCore, untested: that per-batch task (converting the batch through the bridge, then
+rendering), or a garbage-collection pause stalling the JS thread's JNI call while Kotlin parses on the
+ART heap (staged-400, where Kotlin holds the most, +60 MB, has kmpCore's worst staged tapBack tail).
+One trace tells them apart (follow-ups).
 
 **Cadence and backlog:** batch gap p95 medians 290–299 ms in every stream run and build (target 250 ms; no
 difference); gap max medians at 4,000 are 312–325 ms. No backlog at any level: at 4,000/s jsCore took in
@@ -92,7 +119,8 @@ all 80,000 messages and its taps weren't late. UI FPS 54.5–
 ## H2, after one session (open)
 By the pre-registered rule (replay, 200 and 1,000): kmpCore's JS-thread CPU is lower at both, and no tap or
 lag effect differs, so session 1 reads **"confirmed for CPU only"**. It becomes the verdict only if session
-2 agrees.
+2 agrees. Reported next to it, whatever session 2 shows: kmpCore's heavier tail of slow taps on replay
+(above), which the report states plainly as running against H2.
 
 ## Open questions (not explained, not tested here)
 - **Taps are faster during a stream than at idle**, in both builds: tapOpen duration −15 to −32 ms,
@@ -103,6 +131,25 @@ lag effect differs, so session 1 reads **"confirmed for CPU only"**. It becomes 
   stays a limitation for both sessions rather than changing the protocol between them.
 - **jsCore's lag and socket CPU fall from 1,000 to 4,000** (lag p95 34.4 → 31.6 ms; socket 9.3 → 7.7%),
   as kmpCore's socket and timer threads do. Possibly fewer, fuller socket reads at the higher rate.
+- **Rendering is most of the JS thread's stream cost, in both builds.** kmpCore goes from 5.4% idle to
+  ~22% with a stream at any rate: ~16.6% of a core, about 40 ms of JS work per batch at four batches a
+  second. Lag p95 during streams is 31–46 ms (two to three frames) in both builds. The tab already
+  memoizes its rows, so it isn't the whole tab re-rendering. Every batch really changes all ten rows (at
+  20+ trades a second per market, every 250 ms window has a new price for each), and each changed row
+  re-renders in full (avatar and names included), rebuilds its sparkline's SVG path for the live point
+  and starts a new flash animation: 40 path updates and 40 animation starts a second. While a detail is
+  open, its candle chart also redraws once per batch. A product optimization (memoized static parts of a
+  row, the sparkline's live point updated less often, fewer animation starts) would likely help both
+  builds more than the core does. As in BM-07, the rendering outweighs the architecture.
+
+## Follow-ups, after session 2 (not before: session 2 must repeat this one)
+1. **Diagnostic run, not a measured session.** kmpCore and jsCore replay-100, plus an idle run, with one
+   atrace capture each (GC events, JS-thread states, bridge calls) and
+   `/sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq` sampled throughout. It answers the tail
+   (do kmpCore's slow taps line up with GC pauses, or with the per-batch task?) and the governor
+   question (are the clocks higher under a stream than at idle?).
+2. **Rendering, as its own before/after.** The row optimization above, measured with the same BM-05
+   runs in both builds before and after, reported separately from H2.
 
 ## Tag
 `bench/2026-11-12_mid-02`.
