@@ -5,10 +5,12 @@ import com.pocketly.shared.domain.NetworkMode
 import com.pocketly.shared.domain.PriceBatch
 import com.pocketly.shared.domain.PriceConnection
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.selects.onTimeout
+import kotlinx.coroutines.selects.select
 import kotlin.concurrent.Volatile
 import kotlin.time.TimeSource
 
@@ -171,6 +173,7 @@ private sealed interface SocketEvent {
  * goes RECONNECTING, waits the backoff, opens a new socket and fetches a ticker snapshot; the first
  * accepted message makes it LIVE again and resets the backoff.
  */
+@OptIn(ExperimentalCoroutinesApi::class) // select's onTimeout
 internal fun liveFeed(
     config: FeedConfig,
     env: PriceEnv,
@@ -220,10 +223,16 @@ internal fun liveFeed(
                     if (stream.hasOpenWindows()) stream.nextBoundary(now) else null,
                     reconnectAt,
                 )
-                val event = if (deadlines.isEmpty()) {
+                // select, not withTimeoutOrNull { receive() }: a timeout that fires just after receive took
+                // a message cancels it, and that message is lost (BM-05 found ~10 in 20,000 on the vivo).
+                // select's clauses are atomic: either the message or the deadline.
+                val event: SocketEvent? = if (deadlines.isEmpty()) {
                     events.receive()
                 } else {
-                    withTimeoutOrNull((deadlines.min() - now).coerceAtLeast(1)) { events.receive() }
+                    select {
+                        events.onReceive { it }
+                        onTimeout((deadlines.min() - now).coerceAtLeast(1)) { null }
+                    }
                 }
                 when (event) {
                     null -> Unit // a deadline
