@@ -144,12 +144,26 @@ lag effect differs, so session 1 reads **"confirmed for CPU only"**. It becomes 
 
 ## Follow-ups, after session 2 (not before: session 2 must repeat this one)
 1. **Diagnostic run, not a measured session.** kmpCore and jsCore replay-100, plus an idle run, with one
-   atrace capture each (GC events, JS-thread states, bridge calls) and
-   `/sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq` sampled throughout. It answers the tail
-   (do kmpCore's slow taps line up with GC pauses, or with the per-batch task?) and the governor
-   question (are the clocks higher under a stream than at idle?).
-2. **Rendering, as its own before/after.** The row optimization above, measured with the same BM-05
-   runs in both builds before and after, reported separately from H2.
+   trace each and `/sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq` sampled throughout.
+   - **Task boundaries on the JS thread**, not only GC: RN's `RuntimeScheduler` task slices, the Nitro
+     callback that delivers a batch (kmpCore) or the `onmessage` tasks (jsCore), and the React commit,
+     alongside GC events and the JS thread's states.
+   - **For each slow tap, which task it waited behind.** That separates the three candidates at once:
+     the bridge conversion, a render inside the callback's own task (a tap waits behind conversion plus
+     the whole ~40 ms render), or a GC pause. If React schedules the render as a task of its own, the
+     scheduler can run the tap between the two, as it likely does between jsCore's small tasks.
+     (Expected, to confirm rather than assume: an update from outside an event is scheduled as its own
+     task at default priority, but that render doesn't yield once started; only a transition does.)
+   - **Check first** that the perf build emits those trace sections. If it takes a tracing-enabled
+     build, that build is a different build, so the trace explains the sessions' numbers; it doesn't
+     replace them.
+   - It also answers the governor question: are the clocks higher under a stream than at idle?
+2. **Rendering, as its own before/after**, in both builds with the same BM-05 runs, reported separately
+   from H2:
+   - the price-update `setState` in `InvestProvider` wrapped in `startTransition` (price ticks aren't
+     urgent, so React renders them as interruptible, low-priority work a tap can cut into);
+   - the row changes above (memoized static parts, fewer sparkline path updates and animation starts).
+   Likely to shrink the tail in both builds, probably more than the choice of core does.
 
 ## Tag
 `bench/2026-11-12_mid-02`.
