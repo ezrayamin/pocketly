@@ -64,7 +64,7 @@ any, of 10):
 | s2 jsCore | 1 | 4 (3) | 4 (4) | 4 (3) | 12 (7) | 16 (7) | 17 (10) | 0 |
 | s2 kmpCore | 0 | 23 (10) | 24 (9) | 14 (8) | 32 (10) | 18 (6) | 30 (9) | 0 |
 
-On replay, kmpCore has 3–7× jsCore's slow taps in both sessions, spread over most iterations. On staged,
+On replay, kmpCore has 2–7× jsCore's slow taps in both sessions, spread over most iterations. On staged,
 both builds have a tail, kmpCore's somewhat heavier. The per-kind p90 moves more between sessions than
 these counts (kmpCore's replay-200 tapBack p90 was 34.3 ms in s1, 22.0 ms in s2), so the counts are the
 number to report. This sits outside the pre-registered rule and is reported next to the verdict as an
