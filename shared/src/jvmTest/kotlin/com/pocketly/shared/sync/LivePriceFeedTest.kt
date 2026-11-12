@@ -143,6 +143,60 @@ class LivePriceFeedTest {
         assertEquals(0, batches.size)
     }
 
+    /**
+     * Found by BM-05 (ADR-0020 §3: parsed + rejected must equal what the replay server sent): no
+     * message may be lost when one arrives just as a window deadline fires. A thread pushes 40,000
+     * messages at ~20 a millisecond across ~40 window boundaries (50 ms windows) through a fake
+     * socket, with every core busy, and every one must be counted.
+     */
+    @Test
+    fun noMessageIsLostAtAWindowBoundary() = runBlocking {
+        // Three rounds: one round lost a message about half the time before the fix.
+        repeat(3) { noMessageLost() }
+    }
+
+    private suspend fun noMessageLost() {
+        val total = 40_000
+        val counted = CopyOnWriteArrayList<PriceBatch>()
+        val connected = CopyOnWriteArrayList<PriceSocketListener>()
+        val fake = object : PriceTransport {
+            override fun connect(url: String, listener: PriceSocketListener): PriceSocket {
+                connected += listener
+                listener.onOpen()
+                return PriceSocket { }
+            }
+            override suspend fun get(url: String): String = "[]"
+        }
+        val config = FeedConfig.of(listOf("BTC", "ETH"), PriceSource.LIVE, batchIntervalMs = 50, seed = 1)
+        val feed = liveFeed(config, env, fake, scope, url = "ws://test/stream", snapshotUrl = "http://test/snapshot") { counted += it }
+        until("connected") { connected.size == 1 }
+        val listener = connected[0]
+        val sender = Thread {
+            val start = System.nanoTime()
+            for (i in 0 until total) {
+                // ~20 messages a millisecond: wait for this one's time.
+                while (System.nanoTime() - start < i * 50_000L) Thread.onSpinWait()
+                val symbol = if (i % 2 == 0) "BTCUSDT" else "ETHUSDT"
+                listener.onMessage(trade(symbol, (i / 2 + 1).toLong(), "100.00"))
+            }
+        }
+        // Busy cores, as on a phone under load: the coroutine that took a message runs later, which
+        // widens the gap a deadline can fall into.
+        val busy = java.util.concurrent.atomic.AtomicBoolean(true)
+        val load = List(Runtime.getRuntime().availableProcessors() * 2) {
+            Thread { while (busy.get()) Thread.onSpinWait() }.apply { isDaemon = true; start() }
+        }
+        sender.start()
+        sender.join()
+        busy.set(false)
+        load.forEach { it.join() }
+        delay(1_000) // every window has closed by then
+        val last = counted.last()
+        assertEquals(total, last.messagesParsed + last.messagesRejected, "messages counted")
+        assertEquals(0, last.messagesRejected)
+        feed.unsubscribe()
+    }
+
     /** OkHttpPriceTransport.kt is one file kept in androidMain and jvmMain; these tests run the jvmMain copy. */
     @Test
     fun okHttpTransportTwinsAreIdentical() {

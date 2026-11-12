@@ -147,8 +147,9 @@ function collectStartup(dir: string, scenario: string, rows: Row[], verdicts: st
 const RATE_MIN_POINTS = 1;
 /** §4.3: one frame at the 60 Hz the app renders at on the V2538 (BM-02 note). */
 const FRAME_MS = 1000 / 60;
-/** §4.3: BM-07 steps shorter than this (~3 frames) are frame-quantized. */
+/** §4.3: BM-07 steps, BM-05 taps and lag shorter than this (~3 frames) are frame-quantized. */
 const FRAME_QUANTIZED_MS = 50;
+const FRAME_QUANTIZED = /^(step|tap|lag)/;
 
 /** Stats per build, kmpCore − jsCore shift, and the §4.3 verdict (>5% and non-overlapping IQRs, or a special case). */
 function compare(scenario: string, metric: string, unit: string, byBuild: Record<Build, number[]>, rows: Row[], verdicts: string[]) {
@@ -166,7 +167,11 @@ function compare(scenario: string, metric: string, unit: string, byBuild: Record
   //   meaningful at ≥ one frame with non-overlapping IQRs.
   // - other timings: the CV rule applies only above a 2 ms median (timer precision).
   const rate = unit === '%' && BUILDS.every((b) => s[b].median < 5);
-  const frames = unit === 'ms' && metric.startsWith('step') && BUILDS.every((b) => s[b].median < FRAME_QUANTIZED_MS);
+  // BM-05 stream effects (…VsIdle: a run's value minus the build's idle median) are differences of
+  // timings, often near 0: always the frame rule, never the CV rule (benchmarking.md §6).
+  // endLateMs (how long after the stream's 20 s a run ended) is a lateness near 0: the same rule.
+  const effect = unit === 'ms' && (metric.endsWith(VS_IDLE) || metric === 'endLateMs');
+  const frames = effect || (unit === 'ms' && FRAME_QUANTIZED.test(metric) && BUILDS.every((b) => s[b].median < FRAME_QUANTIZED_MS));
   const noisy = BUILDS.filter((b) => s[b].cv > 0.1 && !rate && !frames && (unit !== 'ms' || s[b].median > 2));
   const delta = s.kmpCore.median - s.jsCore.median;
   const meaningful = rate
@@ -177,7 +182,9 @@ function compare(scenario: string, metric: string, unit: string, byBuild: Record
   const rule = rate
     ? `rate < 5%: ≥ ${RATE_MIN_POINTS} point and non-overlapping IQRs`
     : frames
-      ? `step < ${FRAME_QUANTIZED_MS} ms: ≥ one frame (${FRAME_MS.toFixed(1)} ms) and non-overlapping IQRs`
+      ? effect
+        ? `${metric === 'endLateMs' ? 'lateness' : 'stream effect vs idle'}: ≥ one frame (${FRAME_MS.toFixed(1)} ms) and non-overlapping IQRs`
+        : `${metric.match(FRAME_QUANTIZED)![1]} < ${FRAME_QUANTIZED_MS} ms: ≥ one frame (${FRAME_MS.toFixed(1)} ms) and non-overlapping IQRs`
       : '>5% and non-overlapping IQRs';
   const signed = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
   comparisons.push({ scenario, metric, unit, diffPct: diff * 100, shift: hl.shift, low: hl.low, high: hl.high, p, meaningful });
@@ -195,16 +202,33 @@ function compare(scenario: string, metric: string, unit: string, byBuild: Record
  * successful iteration. Each measure is a ~500 ms sample: fps (UI frames), cpu.perName (% per
  * thread, 100% = one core), ram (MB). mqt_v_js is React Native's JS thread.
  */
-const FLASHLIGHT_METRICS: { metric: string; unit: string; of: (m: FlashlightMeasure[], time: number) => number }[] = [
+const FLASHLIGHT_METRICS: {
+  metric: string;
+  unit: string;
+  of: (m: FlashlightMeasure[], time: number) => number;
+  /** Only these scenarios (default: all). */
+  only?: RegExp;
+}[] = [
   // BM-07 only: the measured command's duration, from the Send tap to the result.
-  { metric: 'flowMs', unit: 'ms', of: (_m, time) => time },
+  { metric: 'flowMs', unit: 'ms', of: (_m, time) => time, only: /^BM-07$/ },
   { metric: 'fps', unit: 'fps', of: (m) => mean(m.map((x) => x.fps)) },
   { metric: 'cpuTotal', unit: '%', of: (m) => mean(m.map((x) => sum(Object.values(x.cpu.perName)))) },
   { metric: 'cpuJsThread', unit: '%', of: (m) => mean(m.map((x) => x.cpu.perName.mqt_v_js ?? 0)) },
   { metric: 'cpuUiThread', unit: '%', of: (m) => mean(m.map((x) => x.cpu.perName['UI Thread'] ?? 0)) },
   { metric: 'cpuRenderThread', unit: '%', of: (m) => mean(m.map((x) => x.cpu.perName.RenderThread ?? 0)) },
   { metric: 'ramMax', unit: 'MB', of: (m) => Math.max(...m.map((x) => x.ram)) },
+  // BM-05 only (ADR-0020): where the stream's work went besides the JS thread (work moved, not
+  // removed). Flashlight keeps 15 characters of a thread name. kmpCore parses on Dispatchers.Default
+  // ("DefaultDispatch…") and its window deadlines (select's onTimeout) run on kotlinx's
+  // "DefaultExecutor". Both builds' sockets are OkHttp (RN's WebSocket in jsCore, the core's in
+  // kmpCore), whose reader thread is named "OkHttp <url>" and kept as the URL's tail
+  // ("alhost:8765/..."), so it is matched by the port, not by "OkHttp" (2026-11-12_mid-02 NOTES).
+  { metric: 'cpuDefaultDispatcher', unit: '%', of: (m) => mean(m.map((x) => threads(x, /^DefaultDispatch/))), only: /^BM-05/ },
+  { metric: 'cpuDefaultExecutor', unit: '%', of: (m) => mean(m.map((x) => threads(x, /^DefaultExecutor/))), only: /^BM-05/ },
+  { metric: 'cpuSocket', unit: '%', of: (m) => mean(m.map((x) => threads(x, /^OkHttp|:\d{2,5}\//))), only: /^BM-05/ },
 ];
+const threads = (x: FlashlightMeasure, name: RegExp) =>
+  sum(Object.entries(x.cpu.perName).filter(([n]) => name.test(n)).map(([, v]) => v));
 type FlashlightMeasure = { fps: number; ram: number; cpu: { perName: Record<string, number> } };
 const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
 const mean = (v: number[]) => sum(v) / v.length;
@@ -222,8 +246,8 @@ function collectFlashlight(dir: string, scenario: string, rows: Row[], verdicts:
         failed++;
         continue;
       }
-      for (const { metric, of } of FLASHLIGHT_METRICS) {
-        if (metric === 'flowMs' && scenario !== 'BM-07') continue;
+      for (const { metric, of, only } of FLASHLIGHT_METRICS) {
+        if (only && !only.test(scenario)) continue;
         values[metric] ??= { jsCore: [], kmpCore: [] };
         values[metric][build].push(of(it.measures, it.time));
       }
@@ -236,6 +260,139 @@ function collectFlashlight(dir: string, scenario: string, rows: Row[], verdicts:
   collectGfxinfo(raw, scenario, rows, verdicts);
   collectTemperatures(raw, scenario, verdicts);
   if (scenario === 'BM-07') collectFlowMarks(raw, scenario, rows, verdicts);
+  if (scenario.startsWith('BM-05')) collectStreamProbe(raw, scenario, rows, verdicts);
+}
+
+/** BM-05 runs (ADR-0020 §6), in session order: the idle control, replay (the H2 rows), staged, idle again (drift). */
+const BM05_SCENARIOS = [
+  'BM-05-idle',
+  ...['replay', 'staged'].flatMap((feed) => [20, 100, 400].map((rate) => `BM-05-${feed}-${rate}`)),
+  'BM-05-idle-end',
+];
+const BM05_DURATION_MS = 20_000;
+const VS_IDLE = 'VsIdle';
+/** The per-build values of BM-05-idle, kept for the other runs' stream effects. */
+let bm05Idle: Record<string, Record<Build, number[]>> | undefined;
+
+/**
+ * BM-05 probe (bm-05-stream.sh verify → <scenario>/probe/<block>-<build>/<n>.txt: one line
+ * `key=value;…` from the Invest tab's bench panel, apps/mobile/src/bench/streamBench.tsx; replay
+ * runs also save the server's `<n>.server.json`). Per iteration: batch cadence and JS-thread lag
+ * (p95, max) and when the run ended after the stream's 20 s. Taps are pooled over the
+ * iterations, 7 of each kind per run (~70 per build): `tapOpen` (row → detail) and `tapBack`
+ * (Back → tab), each as input delay (processingStart − startTime) and duration (native touch →
+ * mount of the commit with the handler's update), from Event Timing. The app marks each tap in its
+ * handler and pairs it with its entry; a mark without one is counted as missing, not dropped.
+ *
+ * Stream effect (benchmarking.md §6): for each run but idle, every tap value and every lagP95 minus
+ * that build's idle median in the same session (`…VsIdle`), compared between builds by the frame
+ * rule. An iteration that dropped its connection or timed out is excluded and counted.
+ */
+const STREAM_PER_RUN = ['gapP95', 'gapMax', 'lagP95', 'lagMax'];
+const STREAM_TAP_METRICS = ['tapOpenInputDelay', 'tapOpenDuration', 'tapBackInputDelay', 'tapBackDuration'];
+const STREAM_EFFECT_METRICS = [...STREAM_TAP_METRICS, 'lagP95'];
+
+function collectStreamProbe(raw: string, scenario: string, rows: Row[], verdicts: string[]) {
+  const dir = join(raw, 'probe');
+  if (!existsSync(dir)) return;
+  const values: Record<string, Record<Build, number[]>> = {};
+  const push = (metric: string, build: Build, v: number) => {
+    values[metric] ??= { jsCore: [], kmpCore: [] };
+    values[metric][build].push(v);
+  };
+  const totals = new Set<string>();
+  const excluded: string[] = [];
+  const missing: Record<Build, { open: number; back: number; marks: number }> = {
+    jsCore: { open: 0, back: 0, marks: 0 },
+    kmpCore: { open: 0, back: 0, marks: 0 },
+  };
+  let serverLateMax = 0;
+  for (const run of readdirSync(dir).filter((d) => /^\d+-(jsCore|kmpCore)$/.test(d)).sort()) {
+    const build = run.split('-')[1] as Build;
+    for (const file of readdirSync(join(dir, run)).filter((f) => /^\d+\.txt$/.test(f)).sort()) {
+      const fields = new Map(
+        readFileSync(join(dir, run, file), 'utf8')
+          .trim()
+          .split(';')
+          .map((kv) => [kv.slice(0, kv.indexOf('=')), kv.slice(kv.indexOf('=') + 1)] as const),
+      );
+      const num = (k: string) => Number(fields.get(k));
+      const why = num('drops') > 0 ? 'dropped its connection' : num('timeout') > 0 ? 'timed out' : '';
+      if (why) {
+        excluded.push(`${run}/${file} ${why}`);
+        continue;
+      }
+      totals.add(`expected=${fields.get('expected')} parsed=${fields.get('parsed')} rejected=${fields.get('rejected')}`);
+      for (const key of STREAM_PER_RUN) push(key, build, num(key));
+      if (!scenario.startsWith('BM-05-idle')) push('endLateMs', build, num('endAt') - BM05_DURATION_MS); // idle ends on a timer
+      for (const tap of (fields.get('taps') ?? '').split(',').filter(Boolean)) {
+        const [kind, inputDelay, duration] = tap.split(':') as ['open' | 'back', string, string];
+        missing[build].marks++;
+        if (inputDelay === '-') {
+          missing[build][kind]++;
+          continue;
+        }
+        const name = kind === 'open' ? 'tapOpen' : 'tapBack';
+        push(`${name}InputDelay`, build, Number(inputDelay));
+        push(`${name}Duration`, build, Number(duration));
+      }
+      const server = join(dir, run, file.replace('.txt', '.server.json'));
+      if (existsSync(server)) {
+        for (const c of JSON.parse(readFileSync(server, 'utf8')).connections as { lateMax: number }[]) {
+          serverLateMax = Math.max(serverLateMax, c.lateMax);
+        }
+      }
+    }
+  }
+  for (const metric of [...STREAM_PER_RUN, 'endLateMs', ...STREAM_TAP_METRICS]) {
+    if (values[metric]) compare(scenario, metric, 'ms', values[metric], rows, verdicts);
+  }
+  if (scenario === 'BM-05-idle') {
+    bm05Idle = values;
+  } else if (scenario === 'BM-05-idle-end' && bm05Idle) {
+    // Thermal drift (benchmarking.md §6): the effects subtract the first, coolest idle. Stable if
+    // every metric's end median is within one frame of its start median, per build.
+    const drifts: string[] = [];
+    for (const metric of STREAM_EFFECT_METRICS) {
+      for (const b of BUILDS) {
+        const start = bm05Idle[metric]?.[b] ?? [];
+        const end = values[metric]?.[b] ?? [];
+        if (start.length === 0 || end.length === 0) continue;
+        const d = stats(end).median - stats(start).median;
+        if (Math.abs(d) >= FRAME_MS) drifts.push(`${b} ${metric} ${d >= 0 ? '+' : ''}${d.toFixed(1)} ms`);
+      }
+    }
+    verdicts.push(
+      drifts.length === 0
+        ? `BM-05 idle baseline stable: every tap and lag median at the session's end within one frame (${FRAME_MS.toFixed(1)} ms) of its start, both builds`
+        : `BM-05 ⚠ idle baseline drifted (end − start, ≥ one frame): ${drifts.join('; ')}. Report it next to the idle → 4,000 line; the effects still use the first idle`,
+    );
+  } else if (bm05Idle) {
+    for (const metric of STREAM_EFFECT_METRICS) {
+      const idle = bm05Idle[metric];
+      if (!values[metric] || !idle || BUILDS.some((b) => idle[b].length === 0)) continue;
+      const vsIdle = Object.fromEntries(
+        BUILDS.map((b) => [b, values[metric][b].map((v) => v - stats(idle[b]).median)]),
+      ) as Record<Build, number[]>;
+      compare(scenario, metric + VS_IDLE, 'ms', vsIdle, rows, verdicts);
+    }
+  } else {
+    verdicts.push(`${scenario}: ⚠ no BM-05-idle in this session, so no stream effect`);
+  }
+  verdicts.push(
+    totals.size === 1
+      ? `${scenario}: every kept iteration of both builds took in the whole feed (${[...totals][0]})`
+      : `${scenario}: ⚠ iterations disagree on what they took in: ${[...totals].join(' | ')}`,
+  );
+  for (const b of BUILDS) {
+    const m = missing[b];
+    if (m.open + m.back > 0) {
+      verdicts.push(`${scenario}: ${b} ${m.open + m.back} of ${m.marks} taps had no Event Timing entry (open ${m.open}, back ${m.back}): counted, not in the tap numbers`);
+    }
+  }
+  if (scenario.includes('replay')) verdicts.push(`${scenario}: replay server sent at most ${serverLateMax.toFixed(1)} ms late`);
+  if (scenario.endsWith('-400')) verdicts.push(`${scenario}: stress test (4,000 messages/s), not part of the H2 verdict`);
+  if (excluded.length) verdicts.push(`${scenario}: ${excluded.length} iteration(s) excluded: ${excluded.join('; ')}`);
 }
 
 /**
@@ -624,6 +781,7 @@ function main() {
   collectStartup(dir, 'BM-01-lock', rows, verdicts);
   collectFlashlight(dir, 'BM-02', rows, verdicts);
   collectFlashlight(dir, 'BM-07', rows, verdicts);
+  for (const scenario of BM05_SCENARIOS) collectFlashlight(dir, scenario, rows, verdicts);
   for (const scenario of ['BM-03', 'BM-04', 'BM-04b', 'BM-06', 'BM-10', 'BM-11']) {
     collectHarness(dir, scenario, rows, verdicts);
     collectMemory(join(dir, scenario.toLowerCase()), scenario, rows, verdicts);

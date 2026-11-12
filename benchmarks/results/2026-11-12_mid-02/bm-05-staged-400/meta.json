@@ -1,0 +1,10 @@
+{ "scenario": "BM-05-staged-400", "warmup": 1, "blocks": 5, "iterationsPerBlock": 2,
+  "order": "alternating blocks js,kmp", "coolDownToC": 40,
+  "tool": "Flashlight test (--skipRestart, prepare/verify outside the measured command) + adb input at fixed times (bm-05-stream.sh); taps, cadence and lag from the Invest tab's bench probe",
+  "measured": "Start → 7 × (row → detail at +1.5 s + 2.5 s·k, Back 1.25 s later) → until +22 s; the 20 s stream ends inside it",
+  "feed": { "kind": "staged", "source": "SIMULATED", "transport": "BenchCore.prepareStream, the core's 10 ms timer",
+            "markets": 10, "ticksPerSymbolPerSecond": 400, "messagesPerSecond": 4000,
+            "batchIntervalMs": 250, "durationMs": 20000, "seed": 1, "stressTest": true },
+  "statsAndHistory": "SIMULATED; each market's DAY history generated before Start (ADR-0020 §5)",
+  "build": "perf", "adbTransport": "default",
+  "at": "2026-11-12T18:22:16Z" }

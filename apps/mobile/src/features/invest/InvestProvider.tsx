@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import { StreamBenchCommit, useStreamBench } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceBatch, PriceConnection, PriceSource, PriceStats } from '@pocketly/core-contract';
 import { core } from '../../core';
@@ -13,6 +14,10 @@ import { getPriceSource, onPriceSourceChange } from './priceSettings';
  * - it stops when the app goes to the background and starts again (a new connection, a snapshot,
  *   fresh 24h stats) when it comes back;
  * - one React update per batch (FR-INV-04: the core sends at most 4 a second).
+ *
+ * BM-05 (perf builds, ADR-0020 §1): with the `stream` launch argument, `useStreamBench` holds the
+ * subscription until the bench Start, sets the run's options and simulated stats/history, and sees
+ * every batch. Elsewhere it is null and nothing changes.
  */
 
 export const MARKET_CODES = PRICE_MARKETS.map((m) => m.code);
@@ -38,6 +43,8 @@ interface InvestContextValue {
   /** The Invest tab was opened: start streaming (idempotent). */
   start(): void;
   reloadInfo(): void;
+  /** Where stats and history come from: the price source, or SIMULATED during a BM-05 run (ADR-0020 §5). */
+  infoSource: PriceSource;
 }
 
 const initialConnection = (source: PriceSource): PriceConnection => (source === 'LIVE' ? 'RECONNECTING' : 'LIVE');
@@ -66,21 +73,32 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const live = started && foreground;
+  const streamBench = useStreamBench();
+  const subscribed = live && (streamBench === null || streamBench.streaming);
+  const benchOptions = streamBench?.options;
+  const benchOnBatch = streamBench?.onBatch;
+  const infoSource = streamBench?.infoSource ?? source;
 
   // The stream (ADR-0019 §8): only while started and in the foreground; a source change restarts it.
   useEffect(() => {
-    if (!live) return;
-    setState((s) => ({ ...s, source, connection: initialConnection(source) }));
-    const onBatch = (batch: PriceBatch) =>
+    if (!subscribed) return;
+    const runSource = benchOptions?.source ?? source;
+    setState((s) => ({ ...s, source: runSource, connection: initialConnection(runSource) }));
+    if (streamBench?.subscribe === false) return; // BM-05 idle: the control run streams nothing
+    const onBatch = (batch: PriceBatch) => {
+      benchOnBatch?.(batch);
       setState((s) => {
         if (batch.ticks.length === 0) return s.connection === batch.connection ? s : { ...s, connection: batch.connection };
         const prices = { ...s.prices };
         for (const t of batch.ticks) prices[t.symbol] = t.price;
         return { ...s, prices, connection: batch.connection, updatedAt: Date.now() };
       });
-    const sub = core.subscribePrices(MARKET_CODES, onBatch, { source });
+    };
+    const sub = core.subscribePrices(MARKET_CODES, onBatch, benchOptions ?? { source });
     return () => sub.unsubscribe();
-  }, [live, source]);
+    // benchOptions is a new object each render; its content is fixed for the process (one launch argument).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subscribed, source]);
 
   // 24h stats and the last hour's closes: on start, on every return to the foreground, on Retry.
   const generation = useRef(0);
@@ -89,8 +107,8 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
     const g = ++generation.current;
     setState((s) => ({ ...s, loadingInfo: true }));
     Promise.all([
-      core.getPriceStats(MARKET_CODES, source),
-      Promise.all(MARKET_CODES.map((code) => core.getPriceHistory(code, 'HOUR', source))),
+      core.getPriceStats(MARKET_CODES, infoSource),
+      Promise.all(MARKET_CODES.map((code) => core.getPriceHistory(code, 'HOUR', infoSource))),
     ]).then(
       ([stats, histories]) => {
         if (g !== generation.current) return;
@@ -107,7 +125,7 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
         setState((s) => ({ ...s, infoError: toUserError(e), loadingInfo: false }));
       },
     );
-  }, [live, source, infoToken]);
+  }, [live, infoSource, infoToken]);
 
   const start = useCallback(() => setStarted(true), []);
   const reloadInfo = useCallback(() => setInfoToken((n) => n + 1), []);
@@ -120,8 +138,13 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
     previousConnection.current = state.connection;
     if (was !== 'LIVE' && state.connection === 'LIVE' && state.infoError) reloadInfo();
   }, [state.connection, state.infoError, reloadInfo]);
-  const value = useMemo(() => ({ state, start, reloadInfo }), [state, start, reloadInfo]);
-  return <InvestContext.Provider value={value}>{children}</InvestContext.Provider>;
+  const value = useMemo(() => ({ state, start, reloadInfo, infoSource }), [state, start, reloadInfo, infoSource]);
+  return (
+    <InvestContext.Provider value={value}>
+      {children}
+      {StreamBenchCommit && <StreamBenchCommit token={state} />}
+    </InvestContext.Provider>
+  );
 }
 
 export function useInvest(): InvestContextValue {

@@ -25,6 +25,7 @@ namespace margelo::nitro::pocketly::bench { enum class IngestRejectReason; }
 #include "IngestRejectReason.hpp"
 #include "JIngestRejectReason.hpp"
 #include <NitroModules/JUnit.hpp>
+#include <optional>
 
 namespace margelo::nitro::pocketly::bench {
 
@@ -155,6 +156,34 @@ namespace margelo::nitro::pocketly::bench {
       });
       return __promise;
     }();
+  }
+  std::shared_ptr<Promise<void>> JHybridPocketlyBenchSpec::prepareStream(const std::vector<std::string>& symbols, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JArrayClass<jni::JString>> /* symbols */, double /* ticksPerSymbolPerSecond */, double /* batchIntervalMs */, jni::alias_ref<jni::JDouble> /* durationMs */, double /* seed */)>("prepareStream");
+    auto __result = method(_javaPart, [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = jni::make_jstring(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(symbols), ticksPerSymbolPerSecond, batchIntervalMs, durationMs.has_value() ? jni::JDouble::valueOf(durationMs.value()) : nullptr, seed);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  void JHybridPocketlyBenchSpec::usePriceServer(const std::string& streamUrl, const std::string& restUrl) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* streamUrl */, jni::alias_ref<jni::JString> /* restUrl */)>("usePriceServer");
+    method(_javaPart, jni::make_jstring(streamUrl), jni::make_jstring(restUrl));
   }
 
 } // namespace margelo::nitro::pocketly::bench

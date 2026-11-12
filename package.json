@@ -24,7 +24,9 @@
     "node": ">= 22.13.0"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^7.4.7",
     "typescript": "^6.0.3",
-    "@types/node": "^22.0.0"
+    "ws": "^7.5.10"
   }
 }

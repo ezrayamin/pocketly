@@ -1,0 +1,9 @@
+start 540 152
+row-BTC 292 664
+row-LTC 292 1885
+row-ETH 292 867
+row-BCH 292 1681
+row-BNB 292 1071
+row-PAXG 292 1478
+row-SOL 292 1274
+back 88 163

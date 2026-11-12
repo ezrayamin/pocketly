@@ -62,6 +62,8 @@ namespace margelo::nitro::pocketly::bench {
     double lastComputeMs() override;
     double lastStorageMs() override;
     std::shared_ptr<Promise<std::string>> pbkdf2WhatIf(const std::string& password, const std::string& saltHex, double iterations) override;
+    std::shared_ptr<Promise<void>> prepareStream(const std::vector<std::string>& symbols, double ticksPerSymbolPerSecond, double batchIntervalMs, std::optional<double> durationMs, double seed) override;
+    void usePriceServer(const std::string& streamUrl, const std::string& restUrl) override;
 
   private:
     jni::global_ref<JHybridPocketlyBenchSpec::JavaPart> _javaPart;

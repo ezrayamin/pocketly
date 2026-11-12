@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react';
 import type { BenchScenario } from './harness';
+import type { PriceCandle, PriceRange } from '@pocketly/core-contract';
+import type { StreamBench, TapKind } from './streamBench';
 
 /**
  * `@pocketly/bench-app` outside perf bundles (release, debug, the Metro dev server): no
@@ -15,3 +17,11 @@ export const BenchScreen: ComponentType<{
 /** BM-07 step marks: nothing outside perf bundles. */
 export const flowMark: (name: string) => void = () => {};
 export const FlowMarksProbe: ComponentType | null = null;
+/** BM-05 (ADR-0020): no stream runs, so InvestProvider runs as shipped. */
+export const STREAM_RUNS: readonly string[] = [];
+export const configureStreamBench: (value: string) => void = () => {};
+export const useStreamBench: () => StreamBench | null = () => null;
+export const StreamBenchCommit: ComponentType<{ token: unknown }> | null = null;
+export const StreamBenchPanel: ComponentType | null = null;
+export const benchHistory: (symbol: string, range: PriceRange) => PriceCandle[] | undefined = () => undefined;
+export const streamTap: (kind: TapKind) => void = () => {};

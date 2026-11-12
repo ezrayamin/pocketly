@@ -20,4 +20,14 @@ export interface PocketlyBench extends HybridObject<{ android: 'kotlin' }> {
   lastComputeMs(): number;
   lastStorageMs(): number;
   pbkdf2WhatIf(password: string, saltHex: string, iterations: number): Promise<string>;
+  /** BM-05 staged feed (ADR-0020 §2); SIMULATED, defaults filled in by the adapter, validated in Kotlin. */
+  prepareStream(
+    symbols: string[],
+    ticksPerSymbolPerSecond: number,
+    batchIntervalMs: number,
+    durationMs: number | undefined,
+    seed: number,
+  ): Promise<void>;
+  /** BM-05 replay (ADR-0020 §4). */
+  usePriceServer(streamUrl: string, restUrl: string): void;
 }

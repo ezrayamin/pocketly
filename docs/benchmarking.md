@@ -1,6 +1,6 @@
 # Pocketly — Benchmarking Plan
 
-**Status:** Draft v0.2 · **Related:** `product.md`, `requirements.md`, ADR-0009 · **Last updated:** 2026-10-04
+**Status:** In use (sessions since 2026-10-04; changes are dated where they are made) · **Related:** `product.md`, `requirements.md`, `performance-report.md`, ADR-0009, ADR-0020 · **Last updated:** 2026-11-13
 **Primary platform:** Android (most target users). iOS results are optional and reported separately.
 
 ---
@@ -29,6 +29,17 @@ Written before any measurement, then confirmed or rejected in the report.
 | H5 | `kmpCore` has a slightly larger app size (Kotlin stdlib, Ktor, SQLDelight) | `jsCore` |
 | H6 | Cold start differs by less than 10% | Tie / slight `jsCore` |
 | H7 | A Baseline Profile improves `kmpCore` startup more than it improves `jsCore` | `kmpCore` + profile |
+
+> **Note (2026-11-12, before any BM-05 session): how H2 is measured.** H2's text above is kept as
+> written. Flashlight has no JS FPS on Android, so "JS FPS stays higher" can't be measured as
+> such. BM-05 measures H2 through **JS-thread CPU** (Flashlight, `mqt_v_js`), the **JS-thread lag
+> probe** (how late a 16 ms timer fires) and **tap input delay** (Event Timing), each also as its
+> effect against the idle control (§6, BM-05 note).
+>
+> **Note (2026-11-12): H5's libraries.** The table says Ktor; kmpCore uses OkHttp (React Native's
+> copy, `compileOnly`, ADR-0019 §6) for the price stream and no HTTP client for the fake backend,
+> next to the Kotlin stdlib, kotlinx.coroutines and kotlinx.serialization, SQLDelight and Koin.
+> H5 is unchanged: kmpCore is expected to be larger.
 
 ## 3. Repository Setup
 
@@ -121,11 +132,16 @@ export const core: Core =
 
 | Tier | Spec guideline | Why |
 |---|---|---|
-| **Low-end (required)** | ≤ 4 GB RAM, entry-level chipset | Most target users are on Android, and differences are largest here |
+| **Low-end (required → dropped 2026-10-17)** | ≤ 4 GB RAM, entry-level chipset | Most target users are on Android, and differences are largest here |
 | **Mid-range (required)** | 6–8 GB RAM | Typical modern device |
 | High-end (optional) | Flagship | Shows the ceiling |
 
 Record each device's **model, chipset, RAM, Android version and build number** in the results folder.
+
+> **Known limitation (decided 2026-10-17): one mid-range device.** Every session runs on the vivo
+> V2538 (Snapdragon SM7750, 8 GB, Android 16). The low-end phone was dropped from the plan; the
+> report says so wherever a result could depend on the tier (performance-report.md,
+> Limitations), and differences on a low-end phone are expected to be larger, not smaller.
 
 ### 4.2 Pre-run checklist
 
@@ -229,18 +245,23 @@ Record each device's **model, chipset, RAM, Android version and build number** i
 
 ### 5.1 Example Flashlight run
 
+Maestro's driver dies on the vivo V2538 (BM-02, BM-07), so the Flashlight scenarios drive the
+app with adb input from shell scripts, one step per Flashlight hook. One BM-05 block, as
+`bm-05-run.sh` runs it:
+
 ```bash
-# Verify flag names against the current Flashlight docs before running.
 flashlight test \
   --bundleId com.pocketly.kmp \
-  --testCommand "maestro test benchmarks/maestro/bm-05-stream.yaml" \
-  --duration 15000 \
-  --iterationCount 10 \
-  --resultsFilePath benchmarks/results/<session>/bm-05-kmp.json \
-  --resultsTitle "BM-05 kmpCore"
+  --skipRestart \
+  --beforeEachCommand "benchmarks/scripts/bm-05-stream.sh com.pocketly.kmp replay-100 prepare" \
+  --testCommand "benchmarks/scripts/bm-05-stream.sh com.pocketly.kmp replay-100 run" \
+  --afterEachCommand "benchmarks/scripts/bm-05-stream.sh com.pocketly.kmp replay-100 verify" \
+  --iterationCount 2 \
+  --resultsFilePath benchmarks/results/<session>/bm-05-replay-100/01-kmpCore.json \
+  --resultsTitle "BM-05 replay-100 kmpCore (block 1)"
 
-# Then the same for com.pocketly.js, and compare:
-flashlight report benchmarks/results/<session>/bm-05-js.json benchmarks/results/<session>/bm-05-kmp.json
+# collect.ts turns every block of both builds into summary.md / summary.csv:
+npx tsx benchmarks/scripts/collect.ts benchmarks/results/<session>
 ```
 
 ### 5.2 In-app benchmark harness
@@ -368,11 +389,11 @@ iOS has no equivalent yet.
 | **BM-03** | **Spending summary from 10,000 ledger entries** (group by category and day, totals, balance check) | End-to-end ms, compute ms | In-app harness | H1 |
 | **BM-04** | **Ingest 5,000 transactions** from JSON → validate → write to SQLite cache | End-to-end ms, peak memory | In-app harness + `dumpsys meminfo` | H1 |
 | **BM-04b** | BM-04 with the payload **already in the core** (staged before the timed call), as if the core had fetched it | End-to-end ms | In-app harness | H1 |
-| **BM-05** | **Live price stream**: 20 assets × 10 ticks/s for 15 s, with throttled UI updates | JS-thread CPU, JS FPS, UI FPS, RAM | Flashlight + Maestro | H2 |
+| **BM-05** | **Live price stream on the Invest tab** (ADR-0020): 10 markets at **20 / 100 / 400** trades/s each (200 / 1,000 / 4,000 messages/s; the last a stress test) for 20 s, every trade a JSON message the core parses, one batch to the UI per 250 ms. Two feeds: **replay** (the core's real socket to a local replay server; primary) and **staged** (`prepareStream`, the core's timer; secondary), plus an **idle** control (no stream, same taps). 7 × (row → detail, Back) during the stream | CPU per thread (JS thread first), UI FPS, RAM; tap response (`tapOpen`, `tapBack`: Event Timing input delay and duration, and their effect vs idle); JS-thread lag (16 ms timer); batch cadence; messages parsed | Flashlight + adb input (notes below) | H2 |
 | **BM-06** | **Bridge stress**: 10,000 sequential tiny calls (e.g. `formatMoney`) and 1 batched call with 10,000 items | Total ms, ms per call | In-app harness | H3 |
 | **BM-07** | **Full transfer flow** (Home → Send → amount → review → PIN → result), fake latency fixed at 300 ms | Flow duration, FPS during transitions, CPU | Flashlight + Maestro | H4 |
 | **BM-08** | **App size** | APK size per ABI, download size, JS bundle size | APK Analyzer, bundletool | H5 |
-| **BM-09** | **Startup with Baseline Profile** (BM-01 rerun with `CompilationMode.Partial(BaselineProfileMode.Require)`) | Same as BM-01 | Macrobenchmark | H7 |
+| **BM-09** | **Startup with Baseline Profile** (BM-01 rerun, compiled `speed-profile` from the APK's baseline profile, the equivalent of `CompilationMode.Partial(BaselineProfileMode.Require)`) | Same as BM-01 | Platform startup logs (`bm-01-startup.sh … baselineProfile`; §5, change of 2026-10-03) | H7 |
 | **BM-10** | **What-if: PBKDF2 without crypto libraries** (added 2026-10-16, ADR-0010 §8): `pbkdf2WhatIf` on the pin.json **60,000**-iteration vector, scaled ×10 to the PIN's 600,000 (notes below); pure JS (@noble/hashes, JS thread) vs pure Kotlin (KotlinCrypto HMAC, `Dispatchers.Default`). Never the PIN | Hash ms; longest JS-thread stall (4 ms timer probe); every run's hash checked | In-app harness | H1 (labelled what-if: the shipped PIN uses BM-11's libraries) |
 | **BM-11** | **PIN unlock** (added 2026-10-12): `verifyPin` with the right PIN, PBKDF2-HMAC-SHA256 × 600,000 (ADR-0010) | Unlock ms; longest JS-thread stall while hashing (4 ms timer probe) | In-app harness | — (platform crypto in both builds: a cost check, not a hypothesis test) |
 
@@ -429,6 +450,97 @@ iOS has no equivalent yet.
   logging (`persist.log.ratelimit=1`) and dropped the marks. Biometrics stay off (the prompt
   needs a finger). Same rounds as BM-02: 5 alternating blocks × 2 iterations per build, one
   calibration flow and one warm-up per build first, the 40 °C gate between blocks.
+- **BM-05 measures the Invest tab's own stream** (decided 2026-11-12, before any BM-05 session
+  on F10; ADR-0020; the idle control, preloaded history and tap pairing added after review the
+  same day, still before any session). The October design (a perf-only screen fed by a staged
+  timer) is replaced.
+  - **What runs:** the perf build opens on the Invest tab (`pocketly.tab=invest`,
+    `pocketly.skipLock=true`, `pocketly.stream=idle` or `<feed>-<rate>`, e.g. `replay-100`). The
+    tab loads its stats and sparklines and generates each market's DAY candles (the range a
+    detail opens on), all simulated (ADR-0020 §5), and holds the subscription until the runner
+    taps the bench Start button; then the 20 s feed runs (~80 windows of 250 ms). A detail
+    opened during the run reads the preloaded candles, so `tapOpen` is navigation and rendering
+    under stream load, not candle generation (which runs on the JS thread in jsCore and in
+    Kotlin in kmpCore, a difference that has nothing to do with the stream). **replay** (primary):
+    `source: LIVE` to `ws://localhost:8765` (`replay-server.ts`, `adb reverse`), so jsCore pays
+    one `onmessage` per message on the JS thread and kmpCore's OkHttp thread parses. **staged**
+    (secondary): `source: SIMULATED` with the feed staged by `BenchCore.prepareStream` before
+    Start, delivered by the core's 10 ms timer. Same messages in both (core-js generator, seed 1).
+    **idle** (the control): Start begins the run with no subscription; the rows show the
+    simulated 24h last prices, the same taps follow, and the run ends after 20 s.
+  - **Gestures:** 7 rounds, each a tap on a row (a different market each round) and, 1.25 s
+    later, a tap on the detail's on-screen Back; rounds 2.5 s apart from +1.5 s, so the last Back
+    is at +17.75 s, inside the 20 s stream. adb input at fixed times, reading nothing from the
+    phone (as BM-07).
+  - **Measured:** Flashlight's CPU per thread (JS thread first; kmpCore's OkHttp and
+    `Dispatchers.Default` threads reported: work moved, not removed; *2026-11-13, after session 1,
+    collector only:* the OkHttp socket thread, in both builds, is matched by its URL tail because
+    Flashlight keeps 15 characters of a name, and kotlinx's `DefaultExecutor`, which runs kmpCore's
+    window deadlines, is reported too; 2026-11-12_mid-02 NOTES), UI FPS, RAM. From the
+    probe: **tapOpen** (row → detail) and **tapBack** (Back → tab), each as two Event Timing
+    numbers for the tap's `touchend`, not a marker of our own: **input delay**
+    (`processingStart − startTime`: how long the JS thread kept the touch waiting) and
+    **duration** (`startTime`, the native touch, to the mount of the first commit that holds the
+    handler's update, i.e. the detail's or the tab's views mounted, before the frame that draws
+    them; RN 0.87, `EventPerformanceLogger`). The row and Back handlers mark each tap, and the
+    probe pairs each mark with the entry whose processing covers it; RN 0.87's default duration
+    threshold is 0 (not the web's 16 ms), so every tap should have one, and a mark without one
+    is counted per build and kind and reported, not dropped. Also **JS-thread lag** (p95, max),
+    **batch cadence** (gap between batch commits; target 250 ms; p95, max), and
+    `parsed + rejected` against the messages sent (backlog). Taps under 50 ms and lag follow the
+    frame-quantized rule (§4.3).
+  - **Stream effect (vs idle):** for every run but idle, each tap value (input delay and
+    duration, open and back) and each iteration's lag p95, minus **that build's idle median in
+    the same session**: `tapOpen(level) − tapOpen(idle)` per build. This removes what the builds
+    differ in with no stream (navigation, rendering, bridge), so what is left is the stream's
+    cost. The two builds' effects are compared with the frame rule at every size (a shift of at
+    least one frame, 16.7 ms, with non-overlapping IQRs; no CV rule: the values sit near 0).
+    Reported per level as the line idle → 200 → 1,000 → 4,000.
+  - **Rounds:** per run, one calibration and one warm-up per build, then 5 alternating blocks ×
+    2 iterations per build (n = 10), the 40 °C gate between blocks. Order: idle, replay 200,
+    1,000, 4,000, staged 200, 1,000, 4,000, then **idle again** (`idle-end`). About two hours
+    per session; the 4,000 level heats the phone most, so expect the gate to wait there. A
+    session may be split into sittings on the same builds and setup.
+  - **Thermal drift:** the levels run later, so warmer, than the first idle that their effects
+    subtract. Both builds share that, so comparing their effects holds, but the line idle → 200
+    → 1,000 → 4,000 would mix heat into load. `idle-end` checks it: the baseline is **stable** if
+    every tap and lag median at the end is within one frame (16.7 ms) of the start, per build;
+    otherwise the drift is reported next to the line. The effects always use the first idle
+    (decided before the sessions, not chosen after).
+  - **Session setup** (on top of §4.2): the Mac runs the replay server, so it is kept awake
+    (`bm-05-run.sh` runs `caffeinate -dimsu`); `adb reverse tcp:8765 tcp:8765` is re-created and
+    checked at the start of every iteration, because an `adb reconnect` drops it; free disk
+    space is checked before any rebuild. Each session ends with `collect.ts`, a `NOTES.md` and a
+    tag `bench/<date>_mid-NN`. Two sessions (§4.3: a finding needs
+    both), BM-08 rerun before the first.
+  - **Expected, idle:** taps may differ between builds (navigation and the bridge, not H2); lag
+    and CPU the same. Whatever idle shows is the baseline, not a result.
+  - **Expected, 200 messages/s:** UI FPS the same; JS-thread CPU lower in kmpCore by at least 1
+    point; the tap and lag effects vs idle **not meaningfully different** between builds (the JS
+    thread is far from busy); total CPU similar or higher in kmpCore.
+  - **Expected, 1,000 messages/s:** jsCore's JS-thread CPU clearly higher; its tap input-delay
+    and lag effects vs idle, and its cadence, meaningfully worse than kmpCore's, which stay near
+    their 200-level values; kmpCore's own threads use more CPU.
+  - **Expected, 4,000 messages/s (stress test):** jsCore falls behind: cadence max well over
+    250 ms, a backlog at the end of the stream, taps visibly late; kmpCore's JS-thread numbers
+    still near their 200-level values. Reported, labelled a stress test, and **not part of the
+    verdict** (no real watchlist sees it).
+  - **Expected, replay vs staged:** jsCore is **worse on replay than on staged** at every level
+    (one native → JS event per message instead of groups every 10 ms), most at 4,000; kmpCore
+    is **about the same** on both (its JS thread sees only batches either way). If jsCore's
+    replay and staged rows don't differ, the hop costs less than expected; that is reported,
+    not explained away.
+  - **H2 verdict (replay rows, 200 and 1,000 only):** **confirmed** if kmpCore's JS-thread CPU is
+    lower at both levels *and* its tap or JS-thread-lag **effect vs idle** is meaningfully
+    smaller at 1,000; **confirmed for CPU only** if the CPU is lower but nothing a user feels differs;
+    **rejected** if JS-thread CPU doesn't differ. "No difference at 200, kmpCore ahead at 1,000"
+    is a valid result.
+  - **Limitations known in advance:** the Mac and USB are in the path (shared by both builds,
+    alternating; the server logs its own send lateness). On the phone, `adbd` relays every replay
+    message and uses some CPU that Flashlight doesn't count (it measures the app only); both
+    builds pay it, in alternating blocks, so the comparison holds, but the phone is busier than
+    the app's numbers say. Stats and history are simulated during runs, and the detail's
+    candles are generated before Start. Android only.
 - **BM-09** is reported as extra rows ("jsCore + profile", "kmpCore + profile"), not mixed into BM-01.
 
 ## 7. Results Storage
@@ -481,7 +593,7 @@ Concrete guidance: which kinds of apps/features justify KMP, and which don't.
 
 - [ ] BM-PAR-01 contract tests pass for both cores
 - [ ] BM-02 control shows no meaningful difference
-- [ ] All scenarios run on the low-end and mid-range devices
+- [ ] All scenarios run on the mid-range device (the low-end device was dropped on 2026-10-17: a known limitation, §4.1)
 - [ ] Every result has CV ≤ 10%, or is rerun with the noise explained
 - [ ] `summary.csv` and charts are generated by script from the raw results
 - [ ] `performance-report.md` is written, with every hypothesis marked confirmed or rejected

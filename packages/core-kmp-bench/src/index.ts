@@ -1,6 +1,6 @@
 import { NitroModules } from 'react-native-nitro-modules';
-import { toCoreError } from '@pocketly/core-contract';
-import type { BenchCore, Core, IngestResult } from '@pocketly/core-contract';
+import { CoreError, DEFAULT_PRICE_BATCH_INTERVAL_MS, DEFAULT_PRICE_TICKS_PER_SYMBOL_PER_SECOND, toCoreError } from '@pocketly/core-contract';
+import type { BenchCore, Core, IngestResult, PriceStreamOptions } from '@pocketly/core-contract';
 import type { PocketlyBench } from './specs/PocketlyBench.nitro';
 
 export type { PocketlyBench } from './specs/PocketlyBench.nitro';
@@ -32,5 +32,25 @@ export function createBench(_core: Core): BenchCore {
     lastStorageMs: () => native.lastStorageMs(),
     pbkdf2WhatIf: (password: string, saltHex: string, iterations: number) =>
       native.pbkdf2WhatIf(password, saltHex, iterations).catch(rethrow),
+    async prepareStream(symbols: string[], options: PriceStreamOptions): Promise<void> {
+      // Defaults here, validation in Kotlin, as Core.subscribePrices (core-kmp/src/index.ts).
+      if ((options.source ?? 'SIMULATED') !== 'SIMULATED') throw new CoreError('INVALID_ARGUMENT', 'prepareStream stages a SIMULATED feed');
+      return native
+        .prepareStream(
+          symbols,
+          options.ticksPerSymbolPerSecond ?? DEFAULT_PRICE_TICKS_PER_SYMBOL_PER_SECOND,
+          options.batchIntervalMs ?? DEFAULT_PRICE_BATCH_INTERVAL_MS,
+          options.durationMs,
+          options.seed ?? 1,
+        )
+        .catch(rethrow);
+    },
+    usePriceServer(streamUrl: string, restUrl: string): void {
+      try {
+        native.usePriceServer(streamUrl, restUrl);
+      } catch (e) {
+        throw toCoreError(e);
+      }
+    },
   };
 }

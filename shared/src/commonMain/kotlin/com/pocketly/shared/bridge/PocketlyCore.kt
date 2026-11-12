@@ -69,12 +69,14 @@ import com.pocketly.shared.security.SecureStore
 import com.pocketly.shared.security.platformPinCrypto
 import com.pocketly.shared.sync.EventSync
 import com.pocketly.shared.sync.FeedConfig
+import com.pocketly.shared.sync.PriceEndpoints
 import com.pocketly.shared.sync.PriceEnv
 import com.pocketly.shared.sync.PriceFeedLimits
 import com.pocketly.shared.sync.PriceHub
 import com.pocketly.shared.sync.PriceTransport
 import com.pocketly.shared.sync.LedgerSync
 import com.pocketly.shared.sync.PaymentFlow
+import com.pocketly.shared.sync.generateMessages
 import com.pocketly.shared.sync.liveFeed
 import com.pocketly.shared.sync.parseKlines
 import com.pocketly.shared.sync.parseStats
@@ -82,6 +84,8 @@ import com.pocketly.shared.sync.platformPriceTransport
 import com.pocketly.shared.sync.simulatedFeed
 import com.pocketly.shared.sync.simulatedHistory
 import com.pocketly.shared.sync.simulatedStats
+import com.pocketly.shared.sync.snapshotUrl
+import com.pocketly.shared.sync.streamUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -440,6 +444,17 @@ class PocketlyCore internal constructor(
     private val priceTransport: PriceTransport get() = priceTransportOverride ?: platformPriceTransport()
 
     /**
+     * BM-05 (ADR-0020), set only through [CoreProbe] in perf builds: a feed generated ahead for the
+     * next subscription with the same config (prepareStream), and where LIVE connects
+     * (usePriceServer). Release never changes them: no staged feed, Binance's hosts.
+     */
+    @Volatile
+    private var stagedPriceFeed: Pair<FeedConfig, List<String>>? = null
+
+    @Volatile
+    private var priceEndpoints: PriceEndpoints = PriceEndpoints.BINANCE
+
+    /**
      * Live prices (core-contract's subscribePrices). Validates now (CoreException(INVALID_ARGUMENT));
      * ADR-0019 §6: every message is parsed and every window cut on [streamScope]
      * (Dispatchers.Default), off the JS thread; [onBatch] is called once per batch.
@@ -455,9 +470,15 @@ class PocketlyCore internal constructor(
         onBatch: (PriceBatch) -> Unit,
     ): Cancellable {
         val config = FeedConfig.of(symbols, source, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed)
+        val prepared = stagedPriceFeed?.takeIf { it.first == config }?.second
+        if (prepared != null) stagedPriceFeed = null
+        val endpoints = priceEndpoints
         val feed = when (config.source) {
-            PriceSource.LIVE -> liveFeed(config, priceEnv, priceTransport, streamScope, onBatch = onBatch)
-            PriceSource.SIMULATED -> simulatedFeed(config, priceEnv, streamScope, onBatch = onBatch)
+            PriceSource.LIVE -> liveFeed(
+                config, priceEnv, priceTransport, streamScope,
+                url = streamUrl(config, endpoints), snapshotUrl = snapshotUrl(config, endpoints), onBatch = onBatch,
+            )
+            PriceSource.SIMULATED -> simulatedFeed(config, priceEnv, streamScope, prepared = prepared, onBatch = onBatch)
         }
         val remove = prices.add(feed)
         return Cancellable { remove() }
@@ -497,7 +518,7 @@ class PocketlyCore internal constructor(
         }
         return withContext(Dispatchers.Default) {
             val text = priceTransport.get(
-                "${PriceFeedLimits.BINANCE_REST_URL}/api/v3/klines?symbol=${market.symbol}&interval=${range.interval}&limit=${range.limit}",
+                "${priceEndpoints.rest}/api/v3/klines?symbol=${market.symbol}&interval=${range.interval}&limit=${range.limit}",
             )
             PriceHistory(symbol, range, parseKlines(text))
         }
@@ -514,7 +535,7 @@ class PocketlyCore internal constructor(
         if ((source ?: PriceSource.SIMULATED) == PriceSource.SIMULATED) return markets.map { simulatedStats(it, backend.now()) }
         return withContext(Dispatchers.Default) {
             val list = markets.joinToString("%2C", "%5B", "%5D") { "%22${it.symbol}%22" }
-            parseStats(priceTransport.get("${PriceFeedLimits.BINANCE_REST_URL}/api/v3/ticker/24hr?symbols=$list"), markets)
+            parseStats(priceTransport.get("${priceEndpoints.rest}/api/v3/ticker/24hr?symbols=$list"), markets)
         }
     }
 
@@ -529,6 +550,19 @@ class PocketlyCore internal constructor(
 
     /** Developer menu (F11): closes every price connection once, so it reconnects (FR-INV-03). */
     fun dropPriceConnection() = prices.drop()
+
+    /** BenchCore.prepareStream through [CoreProbe] (ADR-0018 §5, ADR-0020 §2): SIMULATED with durationMs. */
+    @Throws(CoreException::class)
+    internal fun stagePriceFeed(symbols: List<String>, ticksPerSymbolPerSecond: Int?, batchIntervalMs: Int?, durationMs: Int?, seed: Int?) {
+        val config = FeedConfig.of(symbols, PriceSource.SIMULATED, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed)
+        stagedPriceFeed = config to generateMessages(config)
+    }
+
+    /** BenchCore.usePriceServer through [CoreProbe] (ADR-0020 §4): localhost ws:// and http:// only. */
+    @Throws(CoreException::class)
+    internal fun usePriceServer(streamUrl: String, restUrl: String) {
+        priceEndpoints = PriceEndpoints.benchServer(streamUrl, restUrl)
+    }
 
     // ── Internals ──────────────────────────────────────────────────────────
 

@@ -43,6 +43,15 @@ class PocketlyBench(core: PocketlyCore) {
     suspend fun ingestStaged(): IngestResult =
         ingestTransactions(stagedPayload ?: throw CoreException(ErrorCode.INVALID_ARGUMENT, "no ingest payload staged"))
 
+    /** BM-05 staged feed (ADR-0020 §2): generated and staged in the core, off the caller's thread; not timed. */
+    @Throws(CoreException::class, CancellationException::class)
+    suspend fun prepareStream(symbols: List<String>, ticksPerSymbolPerSecond: Int?, batchIntervalMs: Int?, durationMs: Int?, seed: Int?) =
+        withContext(Dispatchers.Default) { probe.prepareStream(symbols, ticksPerSymbolPerSecond, batchIntervalMs, durationMs, seed) }
+
+    /** BM-05 replay (ADR-0020 §4): the core's LIVE feed connects to this localhost server. */
+    @Throws(CoreException::class)
+    fun usePriceServer(streamUrl: String, restUrl: String) = probe.usePriceServer(streamUrl, restUrl)
+
     fun lastComputeMs(): Double = probe.lastComputeMs()
 
     fun lastStorageMs(): Double = probe.lastStorageMs()

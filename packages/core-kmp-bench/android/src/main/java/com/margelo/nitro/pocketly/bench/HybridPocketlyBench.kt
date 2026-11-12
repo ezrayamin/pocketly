@@ -40,6 +40,23 @@ class HybridPocketlyBench : HybridPocketlyBenchSpec() {
 
     override fun pbkdf2WhatIf(password: String, saltHex: String, iterations: Double): Promise<String> =
         Promise.async { bench.pbkdf2WhatIf(password, saltHex, BridgeConversions.toIntExact(iterations, "iterations")) }
+
+    override fun prepareStream(
+        symbols: Array<String>,
+        ticksPerSymbolPerSecond: Double,
+        batchIntervalMs: Double,
+        durationMs: Double?,
+        seed: Double,
+    ): Promise<Unit> {
+        // Converted before the promise, so a fractional number rejects as INVALID_ARGUMENT like the rest.
+        val rate = BridgeConversions.toIntExact(ticksPerSymbolPerSecond, "ticksPerSymbolPerSecond")
+        val interval = BridgeConversions.toIntExact(batchIntervalMs, "batchIntervalMs")
+        val duration = durationMs?.let { BridgeConversions.toIntExact(it, "durationMs") }
+        val s = BridgeConversions.toIntExact(seed, "seed")
+        return Promise.async { bench.prepareStream(symbols.toList(), rate, interval, duration, s) }
+    }
+
+    override fun usePriceServer(streamUrl: String, restUrl: String) = bench.usePriceServer(streamUrl, restUrl)
 }
 
 private fun KIngestResult.toNitro() = IngestResult(

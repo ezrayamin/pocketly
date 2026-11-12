@@ -132,6 +132,61 @@ class PocketlyCoreTest {
         assertEquals(ErrorCode.INVALID_ARGUMENT, assertFailsWith<CoreException> { core.getPriceHistory("DOGE", PriceRange.HOUR, null) }.code)
     }
 
+    // BM-05 bench entry points (ADR-0020): the staged feed and the replay server.
+
+    @Test
+    fun stagedFeedGivesTheSameBatchesOnce() = runBlocking {
+        val fresh = withTimeout(10_000) { core.priceBatches(listOf("PAXG"), null, 20, 100, 300, 9).toList() }
+        CoreProbe(core).prepareStream(listOf("PAXG"), 20, 100, 300, 9)
+        val staged = withTimeout(10_000) { core.priceBatches(listOf("PAXG"), null, 20, 100, 300, 9).toList() }
+        assertEquals(fresh, staged)
+        assertEquals(6, staged.last().messagesParsed + staged.last().messagesRejected) // 1 market × 20/s × 0.3 s
+    }
+
+    @Test
+    fun benchPriceArgumentsAreChecked() {
+        val probe = CoreProbe(core)
+        val bad = listOf<() -> Unit>(
+            { probe.prepareStream(listOf("BTC"), null, null, null, null) }, // no durationMs
+            { probe.prepareStream(listOf("DOGE"), null, null, 1_000, null) },
+            { probe.usePriceServer("wss://data-stream.binance.vision/stream", "https://data-api.binance.vision") },
+            { probe.usePriceServer("ws://example.com:8765/stream", "http://localhost:8765") },
+            { probe.usePriceServer("ws://localhost:8765/stream", "http://localhost:8765/api") },
+            { probe.usePriceServer("ws://localhost:8765/stream?streams=x", "http://localhost:8765") },
+        )
+        for (call in bad) assertEquals(ErrorCode.INVALID_ARGUMENT, assertFailsWith<CoreException> { call() }.code)
+        probe.usePriceServer("ws://127.0.0.1:8765/stream", "http://127.0.0.1:8765")
+    }
+
+    @Test
+    fun usePriceServerSendsLiveToTheReplayServer() = runBlocking {
+        val urls = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val gotSnapshot = CompletableDeferred<Unit>()
+        core.priceTransportOverride = object : com.pocketly.shared.sync.PriceTransport {
+            override fun connect(url: String, listener: com.pocketly.shared.sync.PriceSocketListener): com.pocketly.shared.sync.PriceSocket {
+                urls += url
+                listener.onOpen()
+                return com.pocketly.shared.sync.PriceSocket { }
+            }
+            override suspend fun get(url: String): String {
+                urls += url
+                gotSnapshot.complete(Unit)
+                return "[]"
+            }
+        }
+        CoreProbe(core).usePriceServer("ws://localhost:8765/stream", "http://localhost:8765")
+        val sub = core.subscribePrices(listOf("BTC", "ETH"), com.pocketly.shared.domain.PriceSource.LIVE, null, null, null, null) { }
+        withTimeout(5_000) { gotSnapshot.await() }
+        sub.cancel()
+        assertEquals(
+            listOf(
+                "ws://localhost:8765/stream?streams=btcusdt@trade/ethusdt@trade",
+                "http://localhost:8765/api/v3/ticker/price?symbols=%5B%22BTCUSDT%22%2C%22ETHUSDT%22%5D",
+            ),
+            urls.toList(),
+        )
+    }
+
     @Test
     fun badPriceArgumentsAreInvalid() {
         val bad = listOf<() -> Unit>(

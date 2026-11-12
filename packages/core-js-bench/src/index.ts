@@ -1,8 +1,11 @@
 import { CoreError } from '@pocketly/core-contract';
-import type { BenchCore, Core, IngestResult, MinorUnits } from '@pocketly/core-contract';
+import type { BenchCore, Core, IngestResult, MinorUnits, PriceStreamOptions } from '@pocketly/core-contract';
+import { BM05_REST_URL_RE, BM05_STREAM_URL_RE } from '@pocketly/core-contract/src/benchConstants';
 import type { JsCore } from '@pocketly/core-js';
 import { parseAndValidate } from '@pocketly/core-js/src/data/transactionIngestor';
 import { formatMoney } from '@pocketly/core-js/src/domain/money';
+import { feedConfig, generateMessages } from '@pocketly/core-js/src/sync/priceFeed';
+import { stagedFeedKey } from '@pocketly/core-js/src/sync/priceSources';
 import { purePbkdf2Sha256 } from './purePbkdf2';
 
 const now: () => number =
@@ -63,5 +66,16 @@ export function createBench(target: Core): BenchCore {
     lastComputeMs: () => core.computeMs,
     lastStorageMs: () => core.storageMs,
     pbkdf2WhatIf: purePbkdf2Sha256,
+    async prepareStream(symbols: string[], options: PriceStreamOptions): Promise<void> {
+      const config = feedConfig(symbols, options);
+      if (config.source !== 'SIMULATED') throw new CoreError('INVALID_ARGUMENT', 'prepareStream stages a SIMULATED feed');
+      core.stagedPriceFeed = { key: stagedFeedKey(config), messages: generateMessages(config) };
+    },
+    usePriceServer(streamUrl: string, restUrl: string): void {
+      if (!BM05_STREAM_URL_RE.test(streamUrl) || !BM05_REST_URL_RE.test(restUrl)) {
+        throw new CoreError('INVALID_ARGUMENT', `price server must be ws:// and http:// on localhost, got ${streamUrl} ${restUrl}`);
+      }
+      core.priceEndpoints = { stream: streamUrl, rest: restUrl };
+    },
   };
 }
