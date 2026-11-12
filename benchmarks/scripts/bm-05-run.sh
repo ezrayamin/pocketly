@@ -19,6 +19,8 @@
 # - Per run, in the order given: one calibration and one unrecorded warm-up per build, then
 #   blocks alternating js, kmp, js, kmp… (§4.2), each after the battery is at most COOL_C °C
 #   (default 40).
+# - device.json is written with EXPECTED_HZ (default 120), so it stops here unless the refresh
+#   rate setting is exactly that (§7 checklist).
 # - Raw: <results-dir>/bm-05-<run>/<block>-<build>.json (Flashlight),
 #   bm-05-<run>/probe/<block>-<build>/<n>.txt (+ <n>.server.json), temperatures.csv, meta.json.
 #   Never edited by hand.
@@ -36,7 +38,7 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 STREAM="$HERE/bm-05-stream.sh"
 
 adb get-state >/dev/null
-[ -f "$OUT_DIR/device.json" ] || "$HERE/device-info.sh" "$OUT_DIR"
+[ -f "$OUT_DIR/device.json" ] || EXPECTED_HZ="${EXPECTED_HZ:-120}" "$HERE/device-info.sh" "$OUT_DIR"
 # The replay server runs on this Mac: keep it awake (display, idle, disk, system, user) while this runs.
 caffeinate -dimsu -w $$ &
 

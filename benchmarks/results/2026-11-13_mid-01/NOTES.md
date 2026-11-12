@@ -67,8 +67,10 @@ any, of 10):
 On replay, kmpCore has 2–7× jsCore's slow taps in both sessions, spread over most iterations. On staged,
 both builds have a tail, kmpCore's somewhat heavier. The per-kind p90 moves more between sessions than
 these counts (kmpCore's replay-200 tapBack p90 was 34.3 ms in s1, 22.0 ms in s2), so the counts are the
-number to report. This sits outside the pre-registered rule and is reported next to the verdict as an
-observation against H2 (session 1 NOTES has the candidate causes and the planned trace).
+number to report. It is a replicated observation, not part of the pre-registered test, reported next to
+the verdict as running against H2. Replay 4,000's lag max (+14.0 / +21.4 ms, meaningful in both sessions)
+fits the same picture of an occasional long stall (session 1 NOTES has the candidate causes and the
+planned trace).
 
 ## H2 (both sessions)
 Pre-registered rule, replay 200 and 1,000: kmpCore's JS-thread CPU is lower at both levels in both

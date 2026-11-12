@@ -6,8 +6,9 @@
 > `benchmarks/scripts/collect.ts`; none are typed by hand except where a table quotes them.
 > Template: [benchmarking.md](benchmarking.md) §8.
 >
-> **Current code:** BM-01 and BM-08 were rerun on the slice-4 code (`2026-10-05_mid-02`: SQLite
-> storage, local replica, History). BM-02, BM-03, BM-04 and BM-06 come from `2026-10-11_mid-01`,
+> **Current code:** BM-01 was rerun on the slice-4 code (`2026-10-05_mid-02`: SQLite
+> storage, local replica, History). BM-08's breakdown is from the same session; its history table
+> runs to F10 (`2026-11-12_mid-01`), which the TL;DR and H5 quote. BM-02, BM-03, BM-04 and BM-06 come from `2026-10-11_mid-01`,
 > which also measured BM-04's memory for the first time and fixed jsCore's bulk writes (see
 > BM-04); BM-04b and the memory follow-up come from `2026-10-11_mid-02`. Earlier sessions stay
 > below as history.
@@ -29,20 +30,25 @@
 - **Both processes start the same size; kmpCore keeps more after heavy work.** At launch they are
   within ~5 MB (PSS ~116 MB at Home). After repeatedly parsing 1.3 MB payloads, kmpCore holds
   ~60 MB more during the benchmark and ~110 MB more a minute later (clean pages in the ART heap;
-  live objects are the same 5 MB). jsCore returns to its launch size.
+  live objects are the same 5 MB). jsCore returns to its launch size. Probably reclaimable, not
+  tested for BM-04: the PIN unlock's leftover heap, the same kind of pages, was returned in full
+  on a memory trim (BM-07).
 - **A bridge call costs ~0.3 µs; data costs more.** A call that does nothing takes ~0.42 µs
   through Nitro vs ~0.12 µs in plain JS, so trivial calls really are ~3.5× slower in kmpCore.
   Formatting money costs ~1.1 µs in JS and ~0.22 µs in Kotlin, so moving it still wins (10,000
   calls: 10.6 vs 13.3 ms). Rule: moving a function to Kotlin pays off when it saves more than
   ~0.3 µs per call. Moving data is the real cost: 9.8 ms for a 1.3 MB string, 0.6 ms for a
   summary.
-- **kmpCore is now 423 KB (4.7%) smaller to download on arm64, but only because jsCore bundles
-  SQLite.** Storage differs by design (ADR-0009): op-sqlite ships its own SQLite build in
-  jsCore (1,564 KB in the APK), while kmpCore uses the phone's. **The KMP architecture itself
-  still costs about +250 KB of download (+918 KB APK)**, mostly the Nitro-generated bridge
-  library. KMP doesn't make apps smaller; choosing the platform's SQLite does.
-- **The architecture's cost is roughly fixed:** +822 KB → +835 KB → +918 KB APK across three
-  sessions while the app grew by 7 MB.
+- **kmpCore is 3.9 MB (30%) smaller to download on arm64, and none of that is KMP.** Three
+  library choices make it: jsCore ships its own SQLite (op-sqlite, 1,564 KB of APK; ADR-0009),
+  OpenSSL for the PIN crypto (quick-crypto, 9,132 KB; ADR-0010 §8) and its secure-storage
+  library (723 KB), where kmpCore uses the phone's. **The KMP architecture itself costs +861 KB
+  of APK** after F10 (`2026-11-12_mid-01`), mostly the Nitro-generated bridge library. KMP
+  doesn't make apps smaller; the library choices do.
+- **The architecture's cost tracks the bridged surface:** roughly flat (+822 → +918 KB APK) while
+  the app grew by 7 MB up to slice 4, then up with every bridged method and type, to +1,509 KB.
+  Building the bridge with hidden symbols cut it to +789 KB; a bridged method or type now costs
+  ~13 KB of APK (~3 KB of download). F10's 3 methods and 7 types brought it to +861 KB.
 - **Startup is the same in both builds** (within the 5% rule). With slice 4's storage, kmpCore
   now reaches "fully drawn" 17 ms *sooner* (95% CI −26 to −8 ms, −3.1%): Home's first load
   syncs and reads SQLite, which kmpCore does in Kotlin off the JS thread. Small, but the first
@@ -73,7 +79,8 @@
   1,000 (two sessions), and stays flat as the rate rises while jsCore's climbs. The work moved to
   Kotlin's threads; total CPU is the same. No tap or lag number differs by a frame between the
   builds, so **H2 is confirmed for CPU only**. And kmpCore has 2–7× more taps that wait over two
-  frames (14–29 vs 4–7 of 140 per run). Rendering the updates is most of the JS thread's stream
+  frames (14–29 vs 4–7 of 140 per run), a replicated observation (both sessions), not part of the
+  pre-registered test. Rendering the updates is most of the JS thread's stream
   cost in *both* builds (~40 ms per batch), so the app's own rendering matters more here than
   where the parsing runs.
 - **Benchmarking found a kmpCore bug:** its live feed dropped about 1 trade in 2,000 at window
@@ -101,10 +108,10 @@
 | ID | Hypothesis | Result | Confirmed? |
 |---|---|---|---|
 | H1 | CPU-heavy work is faster in Kotlin | The calculation is: BM-03 4.7 → 0.4 ms (−92%); BM-04 parse + validate ~20 ms vs ~27 ms until kmpCore slows down after ~10 imports in a process. End to end, it depends on where the data lives: BM-03 −20% (data already native, a summary crosses); BM-04 +10% / +25% (1.3 MB crosses into Kotlin first); BM-04b (data already in the core) +10%, not meaningful | **Confirmed for the calculation; end to end only when the data is already on the native side (interim)** |
-| H2 | JS-thread CPU is lower during streams in `kmpCore` | BM-05, replay (the real socket), two sessions: JS-thread CPU −5.1 / −4.7 points at 200 messages/s and −9.0 / −8.7 at 1,000 (−13 at 4,000, the stress test), meaningful in both. Tap response and JS-thread lag: no effect vs idle differs by a frame at any level. Against H2: kmpCore has the heavier tail of slow taps (14–29 vs 4–7 of 140 per run over two frames) | **Confirmed for CPU only** (pre-registered rule) |
+| H2 | JS-thread CPU is lower during streams in `kmpCore` | BM-05, replay (the real socket), two sessions: JS-thread CPU −5.1 / −4.7 points at 200 messages/s and −9.0 / −8.7 at 1,000 (−13 at 4,000, the stress test), meaningful in both. Tap response and JS-thread lag: no effect vs idle differs by a frame at any level. Replicated observation, not part of the pre-registered test, against H2: kmpCore has the heavier tail of slow taps (14–29 vs 4–7 of 140 per run over two frames) and a longer worst stall at 4,000 (lag max +14 / +21 ms) | **Confirmed for CPU only** (pre-registered rule) |
 | H3 | Many tiny calls are slower in `kmpCore` | A call that does nothing costs ~0.42 µs through Nitro vs ~0.12 µs in JS (10,000 × `echo`: 4.2 vs 1.2 ms), ~3.5× slower. With real work behind it, Kotlin's speed wins: formatting costs ~0.22 µs in Kotlin vs ~1.1 µs in JS, so 10,000 `formatMoney` calls take 10.6 vs 13.3 ms (−20%). Moving a function pays off when it saves more than ~0.3 µs per call | **Confirmed for trivial calls, rejected for realistic ones (interim)** |
 | H4 | Scrolling and animation are the same (control) | BM-02 scrolling in two sessions six days apart, before and after an OS update: frame rate +0.1% / −0.2%, janky frames +0.1 pp, no metric meaningful in either. BM-07 transfer flow (screen transitions): 58.4 fps in both, UI and Render thread CPU the same | **Confirmed (interim)** |
-| H5 | `kmpCore` is slightly larger | Architecture alone: about +250 KB download, +918 KB APK (arm64). With storage included, kmpCore is 423 KB *smaller* to download, because jsCore bundles SQLite (ADR-0009) | **Confirmed for the architecture (interim)** |
+| H5 | `kmpCore` is slightly larger | Architecture alone: +861 KB APK (arm64) after F10 (`2026-11-12_mid-01`), growing with the bridged surface (~13 KB of APK, ~3 KB of download, per bridged method or type). With the libraries each build uses, kmpCore is 3.9 MB *smaller* to download: jsCore ships its own SQLite, PIN crypto (OpenSSL) and secure-storage library (ADR-0009, ADR-0010 §8) | **Confirmed for the architecture (interim)** |
 | H6 | Cold start differs by < 10% | Slice 4: TTID +4 ms (CI −3 to +11), TTFD −17 ms (CI −26 to −8 ms, −3.1%, kmpCore faster). Home slice: TTFD +3 ms | **Confirmed (interim)** |
 | H7 | A Baseline Profile helps `kmpCore` more | not measured yet (BM-09) | — |
 
@@ -306,6 +313,7 @@ iterations kept; battery 30.7–36.9 °C; both builds parsed identical totals.
 | JS-thread lag p95 at 1,000 (16 ms timer; idle ~18.5 ms) | 34.4 / 34.0 ms | 38.2 / 38.0 ms | under a frame |
 | Tap input delay, row → detail, at 1,000 | 18.4 / 19.1 ms | 23.1 / 20.8 ms | under a frame |
 | Taps waiting over two frames, of 140, at 200 / 1,000 / 4,000 | 4 / 5 / 7 · 4 / 4 / 4 | 29 / 23 / 17 · 23 / 24 / 14 | kmpCore 2–7× more |
+| JS-thread lag max (worst stall per run) at 4,000 | 94.3 / 94.6 ms | 106.8 / 115.0 ms | **+14.0 / +21.4 ms** |
 | UI frame rate, batch cadence, backlog | 54.7–55.9 fps · 289–297 ms p95 · none | the same | none |
 
 **What it means.** H2's mechanism is real: parsing in Kotlin takes the per-message work off the JS
@@ -318,8 +326,11 @@ staged (one native → JS event per message), kmpCore's the same on both.
 
 Against H2, kmpCore has the heavier tail: on replay, 2–7× as many taps wait over two frames before
 their handler runs, spread across almost every iteration, in both sessions, while the medians
-stay close. A user notices the occasional slow tap more than a median. This sits outside the
-pre-registered rule and is reported as an observation. Candidate causes, not yet tested: each
+stay close. A user notices the occasional slow tap more than a median. It is a **replicated
+observation, not part of the pre-registered test**: it held in both sessions, but the rule
+didn't ask about it. A second metric fits the same picture of an occasional long stall: at 4,000
+messages a second, kmpCore's worst JS-thread stall per run is longer (lag max +14.0 / +21.4 ms,
+meaningful in both sessions). Candidate causes, not yet tested: each
 kmpCore batch reaches JS as one large task (the bridge conversion and the re-render a tap waits
 behind), or garbage-collection pauses from Kotlin's parsing stalling the JS thread's calls into
 it. On replay jsCore's work comes as many small tasks a tap can slip between; on staged, where it
@@ -455,6 +466,8 @@ times understate what a user sees by roughly a frame or three (~20–50 ms at 60
 
 ### BM-08: app size (arm64-v8a)
 Session `2026-10-05_mid-02` (slice 4: SQLite storage, History). Release builds, split per ABI.
+The history table below brings it to F10 (`2026-11-12_mid-01`): download −3,906 KB, architecture
++861 KB of APK.
 
 | | jsCore | kmpCore | Δ |
 |---|---:|---:|---:|
@@ -479,7 +492,7 @@ APK. The estimates add up to −467 KB against −423 KB measured, so read them 
 
 **What this means.** The comparison is realistic: most React Native apps that need SQLite ship a
 bundled one, as op-sqlite does. But the size win comes from that storage choice, not from KMP.
-An app that already bundles SQLite would see roughly the architecture's cost, about +250 KB of
+At slice 4, an app that already bundled SQLite would have seen roughly the architecture's cost, about +250 KB of
 download; one that could use the platform's SQLite from JavaScript too would lose the win.
 
 **Is the architecture's cost fixed or growing?** Tracked every session (APK, arm64):
@@ -495,6 +508,7 @@ download; one that could use the platform's SQLite from JavaScript too would los
 | slice 7, QR Pay and My QR (`2026-10-30_mid-02`) | 35,414 KB | +1,354 KB | −10,064 KB | −3,872 KB |
 | slice 7, notifications (`2026-11-01_mid-01`) | 35,444 KB | +1,509 KB | −9,909 KB | −3,838 KB |
 | slice 7, hidden bridge symbols + one ML Kit rule (`2026-11-01_mid-02`) | 35,317 KB | **+789 KB** | −10,629 KB | −3,938 KB |
+| slice 8a, F10 Invest (`2026-11-12_mid-01`) | 35,374 KB | +861 KB | −10,557 KB | −3,906 KB |
 
 Roughly fixed while the app grew by 7 MB (navigation, FlashList, op-sqlite) up to slice 4. The
 bridge library grew by 101 KB with slice 4's new bridged types and methods (StaleInfo,
@@ -518,6 +532,10 @@ was built with hidden symbols** (`2026-11-01_mid-02`): it had exported every gen
 were ~30% of it. 2,123 → 1,395 KB, so the architecture's cost fell from +1,509 to +789 KB; re-measured at each
 spec version, a bridged method or type costs ~13 KB of APK (~3 KB of download), not ~18–23. The same session
 replaced the broad ML Kit keep rules with one (~130 KB less dex and download in both builds).
+**F10** (`2026-11-12_mid-01`) added 3 methods and 7 types, and merged the two subscription objects into
+one: +86 KB of bridge (~9 KB per item) and +25 KB of dex. Its download cost is +64 KB in kmpCore against
++32 KB in jsCore, whose socket is React Native's own. The split today (APK): storage −1,564 KB, PIN crypto
+−9,132 KB, secure-storage library −723 KB, **architecture +861 KB**.
 
 ## Bridge overhead
 Overhead = end-to-end (timed in JS) − compute − storage (timed inside the core). For jsCore it is
@@ -605,14 +623,17 @@ which is a UX improvement, not a KMP finding. Deferred.
 
 ## When I'd choose each
 _Interim._ Neither startup, scrolling, a full user flow (BM-07) nor download size is
-a reason to avoid KMP: they're the same, or differ by a fixed ~250 KB; in the transfer flow the
+a reason to avoid KMP: they're the same, or differ by the architecture's +861 KB of APK (growing
+~13 KB per bridged method or type), small next to the 3.9 MB the library choices make; in the transfer flow the
 differences came from the crypto and secure-storage libraries each build uses, which are choices
 in either architecture. **KMP pays off when the work happens
 where the data already is, and only results cross the bridge**: a summary over 10,000 records
 ran 20% faster end-to-end. It doesn't when megabytes must cross the bridge to reach Kotlin
 (importing 5,000 records from JS: 10–25% slower). Owning the network in Kotlin removes that cost
 but, today, doesn't make imports faster: Kotlin's parsing slows down after repeated large
-payloads and the memory they leave behind stays (~110 MB a minute later). Fetch and parse large
+payloads, and the memory they leave behind is still mapped a minute later (~110 MB; probably
+reclaimable, as the PIN unlock's leftover heap was returned in full on a memory trim, but not tested
+for BM-04). Fetch and parse large
 payloads where they will be used, keep bridge traffic to results, and move a function to Kotlin
 only if it saves more than ~0.3 µs per call. If an app's core is thin (format, validate, forward
 to a server), the gain is a few milliseconds and doesn't justify a second language.
