@@ -473,7 +473,10 @@ iOS has no equivalent yet.
     is at +17.75 s, inside the 20 s stream. adb input at fixed times, reading nothing from the
     phone (as BM-07).
   - **Measured:** Flashlight's CPU per thread (JS thread first; kmpCore's OkHttp and
-    `Dispatchers.Default` threads reported: work moved, not removed), UI FPS, RAM. From the
+    `Dispatchers.Default` threads reported: work moved, not removed; *2026-11-13, after session 1,
+    collector only:* the OkHttp socket thread, in both builds, is matched by its URL tail because
+    Flashlight keeps 15 characters of a name, and kotlinx's `DefaultExecutor`, which runs kmpCore's
+    window deadlines, is reported too; 2026-11-12_mid-02 NOTES), UI FPS, RAM. From the
     probe: **tapOpen** (row → detail) and **tapBack** (Back → tab), each as two Event Timing
     numbers for the tap's `touchend`, not a marker of our own: **input delay**
     (`processingStart − startTime`: how long the JS thread kept the touch waiting) and

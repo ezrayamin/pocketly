@@ -218,14 +218,17 @@ const FLASHLIGHT_METRICS: {
   { metric: 'cpuRenderThread', unit: '%', of: (m) => mean(m.map((x) => x.cpu.perName.RenderThread ?? 0)) },
   { metric: 'ramMax', unit: 'MB', of: (m) => Math.max(...m.map((x) => x.ram)) },
   // BM-05 only (ADR-0020): where the stream's work went besides the JS thread (work moved, not
-  // removed). Flashlight cuts thread names at 15 characters. kmpCore parses on Dispatchers.Default
-  // ("DefaultDispatch…"); both builds' sockets are OkHttp (RN's WebSocket in jsCore, the core's in
-  // kmpCore), whose reader threads are named "OkHttp …".
-  { metric: 'cpuDefaultDispatcher', unit: '%', of: (m) => mean(m.map((x) => threads(x, 'DefaultDispatch'))), only: /^BM-05/ },
-  { metric: 'cpuOkHttp', unit: '%', of: (m) => mean(m.map((x) => threads(x, 'OkHttp'))), only: /^BM-05/ },
+  // removed). Flashlight keeps 15 characters of a thread name. kmpCore parses on Dispatchers.Default
+  // ("DefaultDispatch…") and its window deadlines (select's onTimeout) run on kotlinx's
+  // "DefaultExecutor". Both builds' sockets are OkHttp (RN's WebSocket in jsCore, the core's in
+  // kmpCore), whose reader thread is named "OkHttp <url>" and kept as the URL's tail
+  // ("alhost:8765/..."), so it is matched by the port, not by "OkHttp" (2026-11-12_mid-02 NOTES).
+  { metric: 'cpuDefaultDispatcher', unit: '%', of: (m) => mean(m.map((x) => threads(x, /^DefaultDispatch/))), only: /^BM-05/ },
+  { metric: 'cpuDefaultExecutor', unit: '%', of: (m) => mean(m.map((x) => threads(x, /^DefaultExecutor/))), only: /^BM-05/ },
+  { metric: 'cpuSocket', unit: '%', of: (m) => mean(m.map((x) => threads(x, /^OkHttp|:\d{2,5}\//))), only: /^BM-05/ },
 ];
-const threads = (x: FlashlightMeasure, prefix: string) =>
-  sum(Object.entries(x.cpu.perName).filter(([n]) => n.startsWith(prefix)).map(([, v]) => v));
+const threads = (x: FlashlightMeasure, name: RegExp) =>
+  sum(Object.entries(x.cpu.perName).filter(([n]) => name.test(n)).map(([, v]) => v));
 type FlashlightMeasure = { fps: number; ram: number; cpu: { perName: Record<string, number> } };
 const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
 const mean = (v: number[]) => sum(v) / v.length;
