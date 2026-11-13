@@ -680,23 +680,40 @@ iOS has no equivalent yet.
     both builds? The trace put every slow tap behind a React render, the same in both builds, and
     the jittered check put most of them on the asset detail's Back button, the screen with the
     longest renders (its p90 about 192 ms in the trace).
+  - **Amended 2026-11-13, after the profiling diagnostic (`2026-11-13_diag-03`) and before any
+    session:** the first version of the change saved only ~7 ms of a ~72 ms batch, because the
+    batch's cost is React re-rendering every screen that reads the stream. While the detail is
+    open, that includes the hidden Invest tab (~38 ms of ~70). The change is now items 1–5 below;
+    the question, design, metrics and rule are unchanged.
   - **The change, `renderOpt=on`** (perf-only launch argument, `pocketly.renderOpt`; default off):
-    1. **The batch's state update in `startTransition`** (InvestProvider). React then renders it
-       at transition priority, in slices that a tap's handler can run between.
-    2. **The detail's chart redraws only the live candle** (`LiveCandleChart`). The 95 past
-       candles of the 1D chart are memoized, and only the newest is drawn again per batch,
-       instead of all 96 candles (288 SVG elements). They're redrawn only when the live price
-       leaves the history's range and moves a scale. The drawing is the same: a test checks that
-       both charts produce identical elements for the same history and price. Not chosen:
-       updating the chart once a second, which would change what FR-INV-02 shows.
-    3. **The parts a batch doesn't change are kept out of its re-render.** On each Invest row,
-       that's the avatar, code, live dot and name. On the detail, it's the identity, the 24h
-       strip, the 24h grid and the trade bar. These are memoized, so a batch re-renders only the
-       price, the change, the sparkline and the chart.
+    1. **Prices go to a per-market store, not the provider's state** (`priceStore`). InvestProvider's
+       state then changes only with the connection, so a batch no longer re-renders the Invest
+       screen, its header, chips and quick-trade card, or the detail around its price. Each row,
+       each ticker chip and the detail subscribe to their own market (`useMarketPrice`).
+    2. **Nothing under the detail renders.** The Invest rows and chips pause their subscription
+       while their screen isn't focused (the detail on top) and catch up with the latest price in
+       one update on Back.
+    3. **The batch's update in `startTransition`.** React renders the subscribers at transition
+       priority, in slices that a tap's handler can run between (diag-03: most of the render then
+       runs in the concurrent work loop).
+    4. **The detail's chart redraws only the live candle** (`LiveCandleChart`): the 95 past candles
+       are memoized and only the newest is drawn again, unless the live price moves a scale. The
+       drawing is the same: a test checks that both charts produce identical elements.
+    5. **The parts a batch doesn't change are memoized:** each row's avatar, code, dot and name;
+       the detail's identity, 24h strip, 24h grid and trade bar.
 
     `renderOpt=off` is the code as shipped. The same blocks are called inline as plain functions,
     which produces the same native views as before. The probe records the condition
-    (`renderOpt=on|off`), and verify fails if it isn't the one launched.
+    (`renderOpt=on|off`), and verify fails if it isn't the one launched. The batch-cadence probe
+    counts one commit per batch in both conditions: the provider's state when off, the store's
+    batch count when on.
+  - **The benchmark's history, both conditions (amended with the change):** in replay runs, the
+    detail's simulated 1D history is fitted, before Start, to the feed's own price range (the
+    replay server's `/bench/range`). Its lowest low becomes the feed's lowest price, and its
+    highest high the feed's highest. This keeps the live price inside the chart's scale, as with
+    real prices. Before this, BM-05's history didn't cover 10–80% of each market's replayed prices
+    (diag-03), so the chart rescaled on almost every batch. Idle runs have no feed and are
+    unchanged. This differs from the two BM-05 sessions, which used the unfitted history.
   - **Design:** the same perf APKs for both conditions, so before and after run in one session,
     and device drift can't pass for a gain. Separate before and after APKs would share package
     names and need separate sittings. `RENDER_AB=1 TAP_JITTER_MS=250 bm-05-run.sh <dir> 5 2
@@ -729,11 +746,16 @@ iOS has no equivalent yet.
       session, that's a cost.
     - **Also reported:** JS-thread lag p95 and max, JS-thread CPU (Flashlight), and the row taps'
       p90.
-  - **Expected:** redrawing 3 chart elements instead of 288 on the detail, plus fewer row
-    elements per batch, should shorten the render a Back tap waits behind. With transitions, a tap
-    shouldn't have to wait for the end of a render at all. So: fewer slow taps and a lower Back
-    p90 in both builds, by about as much in each (their renders are the same), and lower JS-thread
-    CPU. The rule makes no prediction about cadence.
+  - **Expected:** with the detail open, a batch should render only the detail's price, change and
+    live candle, instead of both screens (~70 ms in diag-01's traces). On the Invest tab, it should
+    render only the rows and chips, not the screen. So a Back tap waits behind a much shorter
+    render, and with transitions often behind none. Expected: fewer slow taps and a lower Back p90
+    in both builds, by about as much in each (their React work is the same), and lower JS-thread
+    CPU. Fabric's commit and layout (~14 ms per batch in diag-03) shrink less, since every
+    changed price still has to be laid out. The rule makes no prediction about cadence.
+  - **Before the sessions:** a profiling run (`bm-05-profile.sh`, as in diag-03) checks that the
+    change cuts the per-batch React work. It's a check of the mechanism; nothing from it goes into
+    the rule.
   - **What follows:**
     - **Helps, in both builds:** `renderOpt=on` becomes the shipped rendering, in a separate
       change, and the report says so.

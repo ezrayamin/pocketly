@@ -16,6 +16,7 @@ import { CandleChart, ComingSoonButton, LiveCandleChart, MarketAvatar } from './
 import { changeBps, formatBps, formatCompact, formatSignedUsdt, formatUnits, formatUsdt } from './format';
 import { formatClock } from './InvestScreen';
 import { useInvest } from './InvestProvider';
+import { priceStore, useMarketPrice } from './priceStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AssetDetail'>;
 
@@ -70,12 +71,15 @@ export function AssetDetailScreen({ route, navigation }: Props) {
     };
   }, [symbol, range, infoSource, attempt]);
 
-  const price = state.prices[symbol];
-  const stats = state.stats[symbol];
-  const shown = price ?? stats?.last;
-  // BM-05 rendering before/after (perf builds): renderOpt=on redraws only the live candle per batch
+  // BM-05 rendering before/after (perf builds): renderOpt=on reads the price from priceStore, so a
+  // batch re-renders this screen alone; it also redraws only the live candle per batch
   // (LiveCandleChart) and keeps the parts a batch doesn't change out of its re-render.
   const opt = renderOptOn();
+  const livePrice = useMarketPrice(symbol, { enabled: opt });
+  const price = opt ? livePrice : state.prices[symbol];
+  const updatedAt = opt ? priceStore.updatedAt() : state.updatedAt;
+  const stats = state.stats[symbol];
+  const shown = price ?? stats?.last;
   const live = useMemo(() => (candles && !opt ? withLive(candles, price) : null), [candles, price, opt]);
   const change = stats && shown !== undefined ? changeBps(stats.open, shown) : undefined;
   const positive = (change ?? 0) >= 0;
@@ -124,7 +128,7 @@ export function AssetDetailScreen({ route, navigation }: Props) {
             <View style={styles.staleRow} testID="asset-reconnecting">
               <WifiOff color={colors.tertiary} size={14} />
               <Text style={styles.staleText}>
-                Reconnecting…{state.updatedAt !== undefined ? ` Last updated ${formatClock(state.updatedAt)}` : ''}
+                Reconnecting…{updatedAt !== undefined ? ` Last updated ${formatClock(updatedAt)}` : ''}
               </Text>
             </View>
           )}
