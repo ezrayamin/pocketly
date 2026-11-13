@@ -36,6 +36,6 @@ cat >"$RAW/meta.json" <<JSON
             "markets": 10, "ticksPerSymbolPerSecond": $rate, "messagesPerSecond": $((rate * 10)),
             "batchIntervalMs": 250, "durationMs": 20000, "seed": 1, "stressTest": $stress },
   "statsAndHistory": "SIMULATED; each market's DAY history generated before Start (ADR-0020 §5)",
-  "build": "perf", "adbTransport": "${ANDROID_SERIAL:-default}",
+  "build": "perf", "adbTransport": "${ANDROID_SERIAL:-default}", "tapJitterMs": ${TAP_JITTER_MS:-0},
   "at": "$AT" }
 JSON

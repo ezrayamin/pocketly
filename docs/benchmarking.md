@@ -607,6 +607,41 @@ iOS has no equivalent yet.
     ran on, weighted by running time; ART GC pauses per second; Hermes GCs per second. If the
     governor explains the faster taps, the JS thread runs at higher clocks (or on bigger cores)
     on replay-100 than at idle.
+- **BM-05 jittered-tap check** (decided 2026-11-13, after the diagnostic trace 2026-11-13_diag-01
+  and before any jittered run). **A check, not a measured session:** nothing from it enters the
+  comparison tables; it decides how the report words the slow-tap tail. Results in
+  `benchmarks/results/<date>_diag-NN` with their own NOTES.
+  - **Question:** is kmpCore's heavier tail of slow taps on replay (23–29 against 4–5 of 140 at
+    200 and 1,000 messages/s, both sessions) set by where the taps land between batches, not by
+    work kmpCore does? In the trace, every classified slow tap in both builds waited behind a
+    render task, the renders were the same in both builds, and slow taps were mostly the ones
+    landing 0–50 ms after a batch started. The runner taps at fixed times 250 ms apart and the
+    batches come every 250 ms, so all of an iteration's taps land at about the same point between
+    batches, set by when the stream happens to start.
+  - **The one change:** `TAP_JITTER_MS=250` (bm-05-stream.sh): each of the 14 taps is moved later
+    by its own uniform random offset in 0–250 ms (one batch interval), so each tap's point between
+    batches is uniform whatever the batches' timing. The offsets are saved per iteration
+    (`<n>.jitter` next to the probe). Back now follows its row by 1.0–1.5 s; the last Back is at
+    most +18.0 s, inside the 20 s stream. Everything else as in the sessions: `bm-05-run.sh` under
+    Flashlight, the perf builds (with the trace markers, off: no `trace=true`), the checklist, the
+    40 °C gate, the replay server, 5 alternating blocks × 2 iterations per build (n = 10, 140 taps
+    per build and run). No trace.
+  - **Runs:** replay-20 and replay-100 (200 and 1,000 messages/s: the H2 levels, where the
+    sessions' gap is largest). No idle: it has no batches to land between, and both sessions had
+    0–1 slow taps there.
+  - **Slow tap:** input delay over two frames (33.4 ms), from the probe, as in the sessions; a tap
+    with no Event Timing entry is counted apart, as in the sessions.
+  - **Rule, per level:** kmpCore's and jsCore's slow taps of 140, compared with Fisher's exact test
+    (two-sided). **Timing explains the tail** if at both levels p ≥ 0.05 and kmpCore's count is at
+    most 1.5× jsCore's. **The tail is kmpCore's own** if at both levels kmpCore has more and
+    p < 0.05. Anything else is **mixed**: reported as it is, with no verdict.
+  - **Expected if timing explains it:** both builds at roughly the same count, near the share of
+    the time a render is running, which puts jsCore well above its sessions' 4–5. If kmpCore stays
+    near 23–29 and jsCore near 4–5, timing doesn't explain it.
+  - **What follows:** timing → the report's tail line says the tap schedule made it, with both
+    sessions' counts and this check; kmpCore's own → the line stays as a replicated observation,
+    and the rendering before/after is where it's looked at next; mixed → the line stays, with
+    this check next to it.
 - **BM-09** is reported as extra rows ("jsCore + profile", "kmpCore + profile"), not mixed into BM-01.
 
 ## 7. Results Storage

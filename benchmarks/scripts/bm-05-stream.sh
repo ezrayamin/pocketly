@@ -29,7 +29,9 @@
 # Env: COORDS (default $TMPDIR/bm-05-<package>.coords), PROBE_DIR (verify saves each iteration's
 # probe there as <n>.txt, and the server's stats as <n>.server.json), ROWS (the 7 markets tapped,
 # in order; default below), PORT (default 8765), TRACE (set: launch with `trace=true`, the
-# diagnostic trace markers; bm-05-trace.sh only, never in a measured session).
+# diagnostic trace markers; bm-05-trace.sh only, never in a measured session), TAP_JITTER_MS (the
+# jittered-tap check only, §6: each tap moved later by a uniform random 0–TAP_JITTER_MS; offsets
+# saved as <n>.jitter in PROBE_DIR).
 set -euo pipefail
 
 PKG="${1:?usage: bm-05-stream.sh <package> <run> [prepare|run|verify|calibrate|all]}"
@@ -197,16 +199,26 @@ calibrate() {
 }
 
 run() {
-  local t0 k
+  local t0 k n offsets=()
+  # TAP_JITTER_MS (the jittered-tap check only): each tap moved later by its own uniform offset in
+  # [0, TAP_JITTER_MS), drawn before Start and saved as <n>.jitter in PROBE_DIR (seconds, in tap order).
+  if [ "${TAP_JITTER_MS:-0}" != 0 ]; then
+    read -r -a offsets <<<"$(python3 -c 'import random, sys; print(" ".join("%.3f" % random.uniform(0, float(sys.argv[1]) / 1000) for _ in range(int(sys.argv[2]))))' "$TAP_JITTER_MS" $((2 * ${#ROWS[@]})))"
+    if [ -n "${PROBE_DIR:-}" ]; then
+      mkdir -p "$PROBE_DIR"
+      n=$(printf '%02d' $(($(find "$PROBE_DIR" -maxdepth 1 -name '[0-9]*.txt' | wc -l | tr -d ' ') + 1)))
+      echo "${offsets[*]}" >"$PROBE_DIR/$n.jitter"
+    fi
+  fi
   t0=$(python3 -c 'import time; print(time.time())')
   at() { # <seconds after Start>: sleep until then
     python3 -c 'import sys, time; d = float(sys.argv[1]) + float(sys.argv[2]) - time.time(); time.sleep(max(0, d))' "$t0" "$1"
   }
   tap start
   for k in $(seq 0 $((${#ROWS[@]} - 1))); do
-    at "$(python3 -c "print($OPEN0 + $k * $ROUND)")"
+    at "$(python3 -c "print($OPEN0 + $k * $ROUND + ${offsets[$((2 * k))]:-0})")"
     tap "row-${ROWS[$k]}"
-    at "$(python3 -c "print($OPEN0 + $k * $ROUND + $BACK_AFTER)")"
+    at "$(python3 -c "print($OPEN0 + $k * $ROUND + $BACK_AFTER + ${offsets[$((2 * k + 1))]:-0})")"
     tap back
   done
   at "$END_S"
