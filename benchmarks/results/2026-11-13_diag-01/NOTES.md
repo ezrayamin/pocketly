@@ -85,6 +85,8 @@ the adb timing. A tap that lands while a render is running waits for it.
   uniformly over 0–250 ms. If timing explains the tail, both builds' slow-tap rates come out about the same, near
   the share of time the JS thread spends rendering. Until that check runs, the report's line on the tail should
   stand as it is, with a note pointing here.
+- *Ran 2026-11-13* (`2026-11-13_diag-02`): with random tap times the builds' slow-tap counts don't differ
+  (26 vs 18, 19 vs 15 of 140), so by its pre-registered rule timing explains the tail; the report says so.
 
 ## Why taps were faster under a stream: core placement, not clocks
 
