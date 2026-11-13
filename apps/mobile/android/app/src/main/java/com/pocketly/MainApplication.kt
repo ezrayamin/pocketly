@@ -26,12 +26,13 @@ class MainApplication : Application(), ReactApplication {
   }
 
   /**
-   * kmpCorePerf only: the benchmark Nitro object (BuildConfig.BENCH_PACKAGE, app/build.gradle).
-   * Every other variant has none, and no benchmark code to load.
+   * Perf builds only (app/build.gradle): the benchmark Nitro object (BuildConfig.BENCH_PACKAGE,
+   * kmpCorePerf) and BM-05's trace markers (BuildConfig.TRACE_PACKAGE, both perf builds). Release
+   * has neither, and no benchmark code to load.
    */
   private fun benchPackages(): List<ReactPackage> =
-    BuildConfig.BENCH_PACKAGE?.let { listOf(Class.forName(it).getDeclaredConstructor().newInstance() as ReactPackage) }
-      .orEmpty()
+    listOfNotNull(BuildConfig.BENCH_PACKAGE, BuildConfig.TRACE_PACKAGE)
+      .map { Class.forName(it).getDeclaredConstructor().newInstance() as ReactPackage }
 
   override fun onCreate() {
     super.onCreate()

@@ -25,3 +25,7 @@ export const StreamBenchCommit: ComponentType<{ token: unknown }> | null = null;
 export const StreamBenchPanel: ComponentType | null = null;
 export const benchHistory: (symbol: string, range: PriceRange) => PriceCandle[] | undefined = () => undefined;
 export const streamTap: (kind: TapKind) => void = () => {};
+/** BM-05's diagnostic trace markers (benchTrace.ts): nothing outside perf bundles. */
+export const traceBegin: (name: string) => void = () => {};
+export const traceEnd: () => void = () => {};
+export const useTraceRender: (name: string) => void = () => {};

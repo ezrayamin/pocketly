@@ -3,7 +3,7 @@ import { Animated, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { StreamBenchPanel, streamTap } from '@pocketly/bench-app';
+import { StreamBenchPanel, streamTap, useTraceRender } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceStats } from '@pocketly/core-contract';
 import { AppHeader } from '../../components/AppHeader';
@@ -119,6 +119,7 @@ function TickerChip({ code, price, stats }: { code: string; price?: number; stat
 }
 
 export function InvestScreen() {
+  useTraceRender('investRender'); // BM-05 diagnostic trace (perf builds with trace=true; a no-op otherwise)
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { state, start, reloadInfo } = useInvest();
   useEffect(start, [start]);

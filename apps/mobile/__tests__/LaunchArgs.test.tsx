@@ -39,6 +39,13 @@ describe('parseLaunchArgs (benchmarking.md §5.3)', () => {
     expect(() => parseLaunchArgs({ skipLock: 'yes' })).toThrow(/skipLock="yes"/);
   });
 
+  it('reads trace only with a stream run (BM-05 diagnostic trace)', () => {
+    expect(parseLaunchArgs({ stream: 'replay-100', trace: 'true' })).toEqual({ stream: 'replay-100', trace: true });
+    expect(parseLaunchArgs({ stream: 'idle', trace: 'false' })).toEqual({ stream: 'idle', trace: false });
+    expect(() => parseLaunchArgs({ trace: 'true' })).toThrow(/trace=true needs stream/);
+    expect(() => parseLaunchArgs({ stream: 'idle', trace: 'yes' })).toThrow(/trace="yes"/);
+  });
+
   it('reads skipLock (benchmarks reach Home without the PIN gate)', () => {
     expect(parseLaunchArgs({ skipLock: 'true' })).toEqual({ skipLock: true });
     expect(parseLaunchArgs({ skipLock: 'false' })).toEqual({ skipLock: false });

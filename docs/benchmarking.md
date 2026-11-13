@@ -541,6 +541,62 @@ iOS has no equivalent yet.
     builds pay it, in alternating blocks, so the comparison holds, but the phone is busier than
     the app's numbers say. Stats and history are simulated during runs, and the detail's
     candles are generated before Start. Android only.
+- **BM-05 diagnostic trace** (decided 2026-11-13, after both BM-05 sessions and before any trace is
+  taken). **A diagnostic, not a measured session:** it explains what the benchmarked builds did,
+  and nothing from it enters the comparison tables. Results in `benchmarks/results/<date>_diag-NN`
+  with their own NOTES.
+  - **Questions:** what kmpCore's slow taps wait behind (its 2–7× heavier tail of taps with input
+    delay over two frames, 2026-11-13_mid-01 NOTES), and why taps were faster under a stream than
+    at idle in both builds (the CPU governor is the guess).
+  - **Builds:** the perf APKs plus a perf-only marker module (`PocketlyBenchTrace`, Android
+    `Trace`), called at the same points in both builds and only when the launch argument
+    `trace=true` is set, so BM-05 runs without it are unchanged:
+    `priceBatch`, a section from the first to the last line of InvestProvider's `onBatch` callback
+    (covering its `setState`); `investRender` and `detailRender`, from the top of the Invest
+    screen's and the asset detail's render function to their `useLayoutEffect` (the commit; React's
+    `Profiler` is stripped in production); `tap:open` and `tap:back`, instant markers in the row and
+    Back handlers; and Hermes's own GC count and time (`HermesInternal.getInstrumentedStats()`),
+    sampled at each `priceBatch`, each tap and each 16 ms lag tick and written as trace counters
+    when they change. If release Hermes lacks the stats, category 3 below isn't split, and NOTES
+    say so. About six marker calls per batch (4 batches a second).
+  - **Capture:** `atrace` on the phone (`sched freq idle dalvik view input`, plus the app's own
+    sections), started after `prepare` and stopped after the run, one trace per iteration. A smoke
+    capture (one iteration per build) first checks that every marker and ART's GC sections are
+    there; its taps are not classified or counted. The names of ART's pause sections are taken
+    from it and listed in NOTES.
+  - **Runs:** idle and replay-100, both builds alternating, same checklist, gate and replay server
+    as the sessions, until each build has **about 20 slow taps on replay-100** (cap 10 iterations
+    per build and run; idle as the reference).
+  - **Slow tap:** as in the sessions, Event Timing input delay over two frames (33.4 ms), from the
+    probe; probe taps and trace tap markers are paired in order (14 each per iteration, or the
+    iteration is not used).
+  - **The wait:** from the native touch (the UI thread's last `deliverInputEvent` before the tap's
+    marker, i.e. the touch-up) to the handler's marker on the JS thread, both in the trace's clock.
+    The JS thread's time in that window is split into: (a) running inside `priceBatch`, with or
+    without render markers nested in it; (b) running inside `investRender` or `detailRender`
+    outside any `priceBatch`; (c) running in no marked section; (d) asleep during an ART GC
+    pause in the app's process and woken by the thread that ran the pause (ART's suspend-all
+    stops a thread only when it is in or enters Java, e.g. a JNI call into the Kotlin core, so
+    a sleep that merely overlaps a pause isn't counted); (e) runnable, waiting for a CPU
+    (preempted, or woken and not yet running); (f) asleep otherwise (the touch still on its way
+    from the UI thread).
+  - **Classification (each tap, by the largest share of its wait; ties go to the earlier letter):**
+    **1** = (a), inside `priceBatch`; **2** = (b), a separate render task; **3** = (c), running
+    with no marker, split into **3H** if the Hermes GC count rose between the last sample before
+    the touch and the handler's own sample, else **3U** (in kmpCore, most likely the bridge
+    conversion of a batch, which runs before `onBatch`'s first line); **4G** = (d), suspended for
+    an ART GC pause; **4R** = (e), waiting for a CPU; **5** = (f), the JS thread idle. Every tap
+    is classified; slow taps are the result, the others the contrast. Counted per build and run,
+    with each slow tap's shares listed in NOTES.
+  - **What each candidate cause predicts:** one large per-batch task (bridge conversion plus a
+    render that doesn't yield) → kmpCore's slow taps mostly in 1, 2 or 3U, and in 1 with nested
+    render markers if React renders inside the callback; ART GC pauses stalling the JS thread →
+    mostly 4G, and more ART pauses per second in kmpCore. No prediction between them is made.
+  - **Also from the same traces:** per build and run, the JS thread's running time per CPU
+    cluster (clusters from each core's `cpuinfo_max_freq`) and the mean frequency of the core it
+    ran on, weighted by running time; ART GC pauses per second; Hermes GCs per second. If the
+    governor explains the faster taps, the JS thread runs at higher clocks (or on bigger cores)
+    on replay-100 than at idle.
 - **BM-09** is reported as extra rows ("jsCore + profile", "kmpCore + profile"), not mixed into BM-01.
 
 ## 7. Results Storage

@@ -24,6 +24,8 @@ import { applyNetworkParams } from './features/devmenu/devLinks';
  *   stream                 replay-20 | replay-100 | replay-400 | staged-20 | staged-100 | staged-400
  *                                                            BM-05 on the Invest tab (ADR-0020): the
  *                                                            tab waits for its bench Start button
+ *   trace                  true | false (default false)       with stream: BM-05's diagnostic trace
+ *                                                            markers (bench/benchTrace.ts)
  *   skipLock               true | false (default false)       open the app without the PIN gate
  *                                                            (FR-LOCK-01), so BM-01/BM-02 reach
  *                                                            Home; recorded in the session NOTES
@@ -38,6 +40,8 @@ export interface LaunchArgs {
   bench?: { scenario: BenchScenario; runs: number; warmup: number; memory: boolean };
   /** BM-05 (bench/streamBench.tsx): `<feed>-<rate>`. */
   stream?: string;
+  /** BM-05's diagnostic trace markers (bench/benchTrace.ts); only with `stream`. */
+  trace?: boolean;
   dataset?: DatasetConfig;
   network?: Record<string, string>;
 }
@@ -82,6 +86,11 @@ export function parseLaunchArgs(raw: Readonly<Record<string, string>> | undefine
         throw new CoreError('INVALID_ARGUMENT', `launch argument stream="${value}" must be one of ${STREAM_RUNS.join(', ')}`);
       }
       args.stream = value;
+    } else if (key === 'trace') {
+      if (value !== 'true' && value !== 'false') {
+        throw new CoreError('INVALID_ARGUMENT', `launch argument trace="${value}" must be true or false`);
+      }
+      args.trace = value === 'true';
     } else if (key === 'skipLock') {
       if (value !== 'true' && value !== 'false') {
         throw new CoreError('INVALID_ARGUMENT', `launch argument skipLock="${value}" must be true or false`);
@@ -99,6 +108,9 @@ export function parseLaunchArgs(raw: Readonly<Record<string, string>> | undefine
     } else {
       throw new CoreError('INVALID_ARGUMENT', `unknown launch argument "${key}"`);
     }
+  }
+  if (args.trace && !args.stream) {
+    throw new CoreError('INVALID_ARGUMENT', 'launch argument trace=true needs stream');
   }
   if (args.bench) {
     if (benchRuns < 1 || benchWarmup < 0) {

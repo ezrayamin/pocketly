@@ -28,7 +28,8 @@
 #
 # Env: COORDS (default $TMPDIR/bm-05-<package>.coords), PROBE_DIR (verify saves each iteration's
 # probe there as <n>.txt, and the server's stats as <n>.server.json), ROWS (the 7 markets tapped,
-# in order; default below), PORT (default 8765).
+# in order; default below), PORT (default 8765), TRACE (set: launch with `trace=true`, the
+# diagnostic trace markers; bm-05-trace.sh only, never in a measured session).
 set -euo pipefail
 
 PKG="${1:?usage: bm-05-stream.sh <package> <run> [prepare|run|verify|calibrate|all]}"
@@ -55,7 +56,8 @@ launch() {
   adb shell am force-stop "$PKG"
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell am start -W -n "$PKG/$ACTIVITY" \
-    -e pocketly.stream "$APP_RUN" -e pocketly.tab invest -e pocketly.skipLock true >/dev/null
+    -e pocketly.stream "$APP_RUN" -e pocketly.tab invest -e pocketly.skipLock true \
+    ${TRACE:+-e pocketly.trace true} >/dev/null
 }
 
 dump() { # → the screen's XML on stdout, or nothing: uiautomator gives up while the screen keeps

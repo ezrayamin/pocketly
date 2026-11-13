@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { StreamBenchCommit, useStreamBench } from '@pocketly/bench-app';
+import { StreamBenchCommit, traceBegin, traceEnd, useStreamBench } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceBatch, PriceConnection, PriceSource, PriceStats } from '@pocketly/core-contract';
 import { core } from '../../core';
@@ -86,6 +86,7 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
     setState((s) => ({ ...s, source: runSource, connection: initialConnection(runSource) }));
     if (streamBench?.subscribe === false) return; // BM-05 idle: the control run streams nothing
     const onBatch = (batch: PriceBatch) => {
+      traceBegin('priceBatch'); // BM-05 diagnostic trace (perf builds with trace=true; a no-op otherwise)
       benchOnBatch?.(batch);
       setState((s) => {
         if (batch.ticks.length === 0) return s.connection === batch.connection ? s : { ...s, connection: batch.connection };
@@ -93,6 +94,7 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
         for (const t of batch.ticks) prices[t.symbol] = t.price;
         return { ...s, prices, connection: batch.connection, updatedAt: Date.now() };
       });
+      traceEnd();
     };
     const sub = core.subscribePrices(MARKET_CODES, onBatch, benchOptions ?? { source });
     return () => sub.unsubscribe();
