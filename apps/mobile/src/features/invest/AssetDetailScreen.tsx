@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { benchHistory, streamTap, useTraceRender } from '@pocketly/bench-app';
+import { benchHistory, renderOptOn, streamTap, useTraceRender } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
-import type { PriceCandle, PriceRange } from '@pocketly/core-contract';
+import type { PriceCandle, PriceRange, PriceStats } from '@pocketly/core-contract';
 import { NoticeBanner } from '../../components/NoticeBanner';
 import { Skeleton } from '../../components/Skeleton';
 import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, WifiOff } from '../../components/icons';
@@ -12,7 +12,7 @@ import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
 import { colors, radius, spacing, type } from '../../theme/tokens';
 import { toUserError, type UserError } from '../errors';
-import { CandleChart, ComingSoonButton, MarketAvatar } from './components';
+import { CandleChart, ComingSoonButton, LiveCandleChart, MarketAvatar } from './components';
 import { changeBps, formatBps, formatCompact, formatSignedUsdt, formatUnits, formatUsdt } from './format';
 import { formatClock } from './InvestScreen';
 import { useInvest } from './InvestProvider';
@@ -73,7 +73,10 @@ export function AssetDetailScreen({ route, navigation }: Props) {
   const price = state.prices[symbol];
   const stats = state.stats[symbol];
   const shown = price ?? stats?.last;
-  const live = useMemo(() => (candles ? withLive(candles, price) : null), [candles, price]);
+  // BM-05 rendering before/after (perf builds): renderOpt=on redraws only the live candle per batch
+  // (LiveCandleChart) and keeps the parts a batch doesn't change out of its re-render.
+  const opt = renderOptOn();
+  const live = useMemo(() => (candles && !opt ? withLive(candles, price) : null), [candles, price, opt]);
   const change = stats && shown !== undefined ? changeBps(stats.open, shown) : undefined;
   const positive = (change ?? 0) >= 0;
   const stale = state.connection !== 'LIVE';
@@ -102,13 +105,8 @@ export function AssetDetailScreen({ route, navigation }: Props) {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} testID="asset-detail">
-        <View style={styles.identity}>
-          <MarketAvatar code={symbol} index={Math.max(0, index)} size={40} />
-          <View>
-            <Text style={styles.name}>{market?.name}</Text>
-            <Text style={styles.pair}>{symbol} / USDT · Spot</Text>
-          </View>
-        </View>
+        {/* renderOpt off calls these blocks as functions: the same elements, inline, as shipped. */}
+        {opt ? <MemoIdentity symbol={symbol} index={index} name={market?.name} /> : Identity({ symbol, index, name: market?.name })}
 
         <View style={styles.priceBlock}>
           <View style={styles.priceRow}>
@@ -132,13 +130,7 @@ export function AssetDetailScreen({ route, navigation }: Props) {
           )}
         </View>
 
-        {stats && (
-          <View style={styles.strip}>
-            <Stat label="24h High" value={formatUsdt(stats.high)} />
-            <Stat label="24h Low" value={formatUsdt(stats.low)} />
-            <Stat label="24h Vol (USDT)" value={formatCompact(stats.quoteVolume)} />
-          </View>
-        )}
+        {stats && (opt ? <MemoStrip stats={stats} /> : Strip({ stats }))}
 
         <View style={styles.ranges} accessibilityRole="tablist">
           {RANGES.map(({ range: r, label }) => (
@@ -158,6 +150,8 @@ export function AssetDetailScreen({ route, navigation }: Props) {
         <View style={styles.chartCard} onLayout={(e) => setWidth(e.nativeEvent.layout.width - spacing.md * 2)}>
           {error ? (
             <NoticeBanner notice={error} retrying={false} onRetry={() => setAttempt((n) => n + 1)} testIdPrefix="asset-chart" />
+          ) : opt && candles ? (
+            <LiveCandleChart candles={candles} price={price} width={width} />
           ) : live ? (
             <CandleChart candles={live} width={width} />
           ) : (
@@ -165,19 +159,7 @@ export function AssetDetailScreen({ route, navigation }: Props) {
           )}
         </View>
 
-        {stats && (
-          <View style={styles.grid} testID="asset-stats">
-            <Text style={styles.gridTitle}>24h statistics</Text>
-            <View style={styles.gridRow}>
-              <Cell label="24h High" value={`${formatUsdt(stats.high)} USDT`} />
-              <Cell label="24h Low" value={`${formatUsdt(stats.low)} USDT`} />
-            </View>
-            <View style={styles.gridRow}>
-              <Cell label="24h Volume" value={`${formatUnits(stats.volume)} ${symbol}`} />
-              <Cell label="24h Turnover" value={`${formatCompact(stats.quoteVolume)} USDT`} />
-            </View>
-          </View>
-        )}
+        {stats && (opt ? <MemoGrid stats={stats} symbol={symbol} /> : Grid({ stats, symbol }))}
 
         <Text style={styles.footer}>
           {state.source === 'LIVE' ? 'Prices from Binance, in USDT.' : 'Simulated prices (developer menu), in USDT.'}
@@ -185,15 +167,67 @@ export function AssetDetailScreen({ route, navigation }: Props) {
         </Text>
       </ScrollView>
 
+      {opt ? <MemoTradeBar symbol={symbol} /> : TradeBar({ symbol })}
+    </SafeAreaView>
+  );
+}
+
+/** The detail's blocks that a price batch doesn't change (only the market or the 24h stats do). */
+function Identity({ symbol, index, name }: { symbol: string; index: number; name?: string }) {
+  return (
+    <View style={styles.identity}>
+      <MarketAvatar code={symbol} index={Math.max(0, index)} size={40} />
+      <View>
+        <Text style={styles.name}>{name}</Text>
+        <Text style={styles.pair}>{symbol} / USDT · Spot</Text>
+      </View>
+    </View>
+  );
+}
+
+function Strip({ stats }: { stats: PriceStats }) {
+  return (
+    <View style={styles.strip}>
+      <Stat label="24h High" value={formatUsdt(stats.high)} />
+      <Stat label="24h Low" value={formatUsdt(stats.low)} />
+      <Stat label="24h Vol (USDT)" value={formatCompact(stats.quoteVolume)} />
+    </View>
+  );
+}
+
+function Grid({ stats, symbol }: { stats: PriceStats; symbol: string }) {
+  return (
+    <View style={styles.grid} testID="asset-stats">
+      <Text style={styles.gridTitle}>24h statistics</Text>
+      <View style={styles.gridRow}>
+        <Cell label="24h High" value={`${formatUsdt(stats.high)} USDT`} />
+        <Cell label="24h Low" value={`${formatUsdt(stats.low)} USDT`} />
+      </View>
+      <View style={styles.gridRow}>
+        <Cell label="24h Volume" value={`${formatUnits(stats.volume)} ${symbol}`} />
+        <Cell label="24h Turnover" value={`${formatCompact(stats.quoteVolume)} USDT`} />
+      </View>
+    </View>
+  );
+}
+
+function TradeBar({ symbol }: { symbol: string }) {
+  return (
+    <>
       <View style={styles.bar} testID="asset-trade-bar">
         <ComingSoonButton label="Alert" Icon={Bell} testID="asset-alert" />
         <ComingSoonButton label={`Buy ${symbol}`} Icon={ArrowUpRight} tone="buy" testID="asset-buy" />
         <ComingSoonButton label={`Sell ${symbol}`} Icon={ArrowDownLeft} tone="sell" testID="asset-sell" />
       </View>
       <Text style={styles.soon}>Trading is coming soon.</Text>
-    </SafeAreaView>
+    </>
   );
 }
+
+const MemoIdentity = memo(Identity);
+const MemoStrip = memo(Strip);
+const MemoGrid = memo(Grid);
+const MemoTradeBar = memo(TradeBar);
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (

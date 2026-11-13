@@ -672,6 +672,75 @@ iOS has no equivalent yet.
     sessions' counts and this check; kmpCore's own → the line stays as a replicated observation,
     and the rendering before/after is where it's looked at next; mixed → the line stays, with
     this check next to it.
+- **BM-05 rendering before/after** (decided 2026-11-13, after the jittered-tap check and before
+  any run). **Measured sessions, but not a build comparison:** each build is compared with itself,
+  rendering as shipped against lighter rendering. Results go in their own session folders with
+  NOTES, and in the report as their own BM-05 subsection, not in the jsCore-vs-kmpCore tables.
+  - **Question:** does rendering less per price batch make taps answer sooner during a stream, in
+    both builds? The trace put every slow tap behind a React render, the same in both builds, and
+    the jittered check put most of them on the asset detail's Back button, the screen with the
+    longest renders (its p90 about 192 ms in the trace).
+  - **The change, `renderOpt=on`** (perf-only launch argument, `pocketly.renderOpt`; default off):
+    1. **The batch's state update in `startTransition`** (InvestProvider). React then renders it
+       at transition priority, in slices that a tap's handler can run between.
+    2. **The detail's chart redraws only the live candle** (`LiveCandleChart`). The 95 past
+       candles of the 1D chart are memoized, and only the newest is drawn again per batch,
+       instead of all 96 candles (288 SVG elements). They're redrawn only when the live price
+       leaves the history's range and moves a scale. The drawing is the same: a test checks that
+       both charts produce identical elements for the same history and price. Not chosen:
+       updating the chart once a second, which would change what FR-INV-02 shows.
+    3. **The parts a batch doesn't change are kept out of its re-render.** On each Invest row,
+       that's the avatar, code, live dot and name. On the detail, it's the identity, the 24h
+       strip, the 24h grid and the trade bar. These are memoized, so a batch re-renders only the
+       price, the change, the sparkline and the chart.
+
+    `renderOpt=off` is the code as shipped. The same blocks are called inline as plain functions,
+    which produces the same native views as before. The probe records the condition
+    (`renderOpt=on|off`), and verify fails if it isn't the one launched.
+  - **Design:** the same perf APKs for both conditions, so before and after run in one session,
+    and device drift can't pass for a gain. Separate before and after APKs would share package
+    names and need separate sittings. `RENDER_AB=1 TAP_JITTER_MS=250 bm-05-run.sh <dir> 5 2
+    "idle replay-20 replay-100"`. Per run, one calibration per build and one warm-up per
+    condition. Then 5 blocks: in each block both builds run, js then kmp, and each build runs both
+    conditions, off then on in odd blocks and on then off in even ones. That gives n = 10 per
+    condition (140 taps, 70 Back taps), under Flashlight, with the 40 °C gate before every
+    condition's iterations. Taps are jittered from the start (§4.4). About 75 minutes per session.
+    **Two sessions** on the same APKs (§4.3).
+  - **Metrics, per build, run and condition:** **slow taps** (input delay over 33.4 ms) of 140, and
+    the **Back taps' input-delay p90** (70 taps).
+  - **Rule, per build and level (replay 200 and 1,000), on vs off, in each session:**
+    - Slow taps: **better** if on has fewer and Fisher's exact test (two-sided) gives p < 0.05;
+      **worse** if on has more and p < 0.05.
+    - Back p90: **better** if off − on is at least one frame (16.7 ms) and its 95% bootstrap
+      interval (resampling iterations, 10,000 draws, seed 1) lies above 0; **worse** if on − off
+      is at least a frame and the interval lies below 0.
+    - A metric and level is a **finding** when the same result holds in both sessions (§4.3).
+  - **Verdict, per build:**
+    - **renderOpt helps:** all four findings (two metrics × two levels) are better.
+    - **Helps partly:** at least one finding is better and none is worse.
+    - **No effect:** no finding either way.
+    - **Worse:** at least one finding is worse and none is better.
+    - **Trade-off:** findings in both directions.
+
+    `bm05_render.py` applies the rule and computes every number below.
+  - **Guards and costs (reported next to the verdict, no rule):**
+    - **Idle:** should not differ. A slow-tap or Back p90 result at idle is a confound.
+    - **Batch cadence p95:** a transition can commit later. If on is a frame or more slower in a
+      session, that's a cost.
+    - **Also reported:** JS-thread lag p95 and max, JS-thread CPU (Flashlight), and the row taps'
+      p90.
+  - **Expected:** redrawing 3 chart elements instead of 288 on the detail, plus fewer row
+    elements per batch, should shorten the render a Back tap waits behind. With transitions, a tap
+    shouldn't have to wait for the end of a render at all. So: fewer slow taps and a lower Back
+    p90 in both builds, by about as much in each (their renders are the same), and lower JS-thread
+    CPU. The rule makes no prediction about cadence.
+  - **What follows:**
+    - **Helps, in both builds:** `renderOpt=on` becomes the shipped rendering, in a separate
+      change, and the report says so.
+    - **Helps partly:** the report says which part helped.
+    - **No effect or worse:** the change stays off and is reported as tried.
+
+    In every case the H2 verdict is untouched: this compares rendering, not cores.
 - **BM-09** is reported as extra rows ("jsCore + profile", "kmpCore + profile"), not mixed into BM-01.
 
 ## 7. Results Storage

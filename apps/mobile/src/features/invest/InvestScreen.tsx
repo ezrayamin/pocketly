@@ -3,7 +3,7 @@ import { Animated, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { StreamBenchPanel, streamTap, useTraceRender } from '@pocketly/bench-app';
+import { StreamBenchPanel, renderOptOn, streamTap, useTraceRender } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceStats } from '@pocketly/core-contract';
 import { AppHeader } from '../../components/AppHeader';
@@ -28,6 +28,26 @@ export function formatClock(ms: number): string {
   const d = new Date(ms);
   return [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':');
 }
+
+/** A row's avatar, code, live dot and name: the part of a row that a price batch doesn't change. */
+function RowIdentity({ code, name, index, stale }: { code: string; name: string; index: number; stale: boolean }) {
+  return (
+    <>
+      <MarketAvatar code={code} index={index} />
+      <View style={styles.names}>
+        <View style={styles.codeRow}>
+          <Text style={styles.code}>{code}</Text>
+          <View style={[styles.dot, { backgroundColor: stale ? colors.textMuted : colors.primary }]} />
+        </View>
+        <Text style={styles.name} numberOfLines={1}>
+          {name}
+        </Text>
+      </View>
+    </>
+  );
+}
+/** BM-05 rendering before/after (renderOpt=on): the identity skips the batch's re-render. */
+const MemoRowIdentity = memo(RowIdentity);
 
 const MarketRow = memo(function MarketRow({
   code,
@@ -77,16 +97,8 @@ const MarketRow = memo(function MarketRow({
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, styles.flash, { backgroundColor: up.current ? colors.primaryDim : colors.dangerDim, opacity: flash }]}
       />
-      <MarketAvatar code={code} index={index} />
-      <View style={styles.names}>
-        <View style={styles.codeRow}>
-          <Text style={styles.code}>{code}</Text>
-          <View style={[styles.dot, { backgroundColor: stale ? colors.textMuted : colors.primary }]} />
-        </View>
-        <Text style={styles.name} numberOfLines={1}>
-          {name}
-        </Text>
-      </View>
+      {/* renderOpt off calls RowIdentity as a function: the same elements, inline, as shipped. */}
+      {renderOptOn() ? <MemoRowIdentity code={code} name={name} index={index} stale={stale} /> : RowIdentity({ code, name, index, stale })}
       <Sparkline closes={spark ?? []} live={price} up={positive} />
       <View style={styles.prices}>
         <Text style={[styles.price, stale && styles.stale]} testID={`invest-price-${code}`}>

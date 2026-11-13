@@ -8,6 +8,7 @@ import { core } from '../core';
 import { colors, spacing } from '../theme/tokens';
 import { bench } from './benchCore';
 import { enableBenchTrace, sampleHermesGc, traceInstant } from './benchTrace';
+import { renderOptOn } from './renderOpt';
 
 /**
  * BM-05 on the Invest tab (docs/benchmarking.md §6, ADR-0020 §1). Perf bundles only: release
@@ -235,6 +236,7 @@ export function probeText(run: StreamRun, rec: Recording): string {
     `tapMarks=${rec.marks.length}`,
     `tapsMissing=${taps.filter((t) => t.endsWith(':-:-')).length}`,
     `taps=${taps.join(',')}`,
+    `renderOpt=${renderOptOn() ? 'on' : 'off'}`,
   ].join(';');
 }
 

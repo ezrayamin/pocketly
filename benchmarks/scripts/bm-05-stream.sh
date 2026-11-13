@@ -31,7 +31,8 @@
 # in order; default below), PORT (default 8765), TRACE (set: launch with `trace=true`, the
 # diagnostic trace markers; bm-05-trace.sh only, never in a measured session), TAP_JITTER_MS (the
 # jittered-tap check only, §6: each tap moved later by a uniform random 0–TAP_JITTER_MS; offsets
-# saved as <n>.jitter in PROBE_DIR).
+# saved as <n>.jitter in PROBE_DIR), RENDER_OPT (on | off: launch with `renderOpt=<value>`, the
+# rendering before/after, §6; verify fails unless the probe reports the same).
 set -euo pipefail
 
 PKG="${1:?usage: bm-05-stream.sh <package> <run> [prepare|run|verify|calibrate|all]}"
@@ -59,7 +60,7 @@ launch() {
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell am start -W -n "$PKG/$ACTIVITY" \
     -e pocketly.stream "$APP_RUN" -e pocketly.tab invest -e pocketly.skipLock true \
-    ${TRACE:+-e pocketly.trace true} >/dev/null
+    ${TRACE:+-e pocketly.trace true} ${RENDER_OPT:+-e pocketly.renderOpt "$RENDER_OPT"} >/dev/null
 }
 
 dump() { # → the screen's XML on stdout, or nothing: uiautomator gives up while the screen keeps
@@ -231,6 +232,11 @@ verify() {
   if [ -z "$probe" ] || ! grep -q "^run=$APP_RUN;" <<<"$probe"; then
     echo "✗ $PKG $RUN: no probe after the stream" >&2
     evidence "no probe after the stream"
+    exit 1
+  fi
+  if [ -n "${RENDER_OPT:-}" ] && ! grep -q ";renderOpt=$RENDER_OPT\(;\|\$\)" <<<"$probe"; then
+    echo "✗ $PKG $RUN: the probe doesn't say renderOpt=$RENDER_OPT (an old perf build?)" >&2
+    evidence "renderOpt mismatch"
     exit 1
   fi
   local server=""

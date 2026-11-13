@@ -109,8 +109,9 @@ describe('Invest (F10, jsCore)', () => {
     }
   }, 10_000);
 
-  it('a market opens its detail: candles, 24h statistics, disabled trading, Back', async () => {
-    const tree = await renderApp();
+  // renderOpt=on: BM-05's rendering before/after (perf builds only); the detail must work the same.
+  it.each(['off', 'on'])('a market opens its detail: candles, 24h statistics, disabled trading, Back (renderOpt=%s)', async (renderOpt) => {
+    const tree = await renderApp({ skipLock: 'true', renderOpt });
     await press(tree, 'tab-invest');
     await wait(300);
     await press(tree, 'invest-row-PAXG');
@@ -118,6 +119,10 @@ describe('Invest (F10, jsCore)', () => {
     expect(has(tree, 'asset-detail')).toBe(true);
     expect(has(tree, 'invest-candle-chart')).toBe(true);
     expect(has(tree, 'asset-stats')).toBe(true);
+    expect(has(tree, 'asset-trade-bar')).toBe(true);
+    const first = text(byId(tree, 'asset-price'));
+    await wait(1_100); // four batches: the detail follows the stream
+    expect(text(byId(tree, 'asset-price'))).not.toBe(first);
     for (const id of ['asset-buy', 'asset-sell', 'asset-alert']) expect(byId(tree, id).props.accessibilityState).toMatchObject({ disabled: true });
     await press(tree, 'asset-range-1H');
     await wait(50);

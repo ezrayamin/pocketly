@@ -29,3 +29,6 @@ export const streamTap: (kind: TapKind) => void = () => {};
 export const traceBegin: (name: string) => void = () => {};
 export const traceEnd: () => void = () => {};
 export const useTraceRender: (name: string) => void = () => {};
+/** BM-05's rendering before/after (renderOpt.ts): always the shipped rendering outside perf bundles. */
+export const configureRenderOpt: (value: boolean) => void = () => {};
+export const renderOptOn: () => boolean = () => false;

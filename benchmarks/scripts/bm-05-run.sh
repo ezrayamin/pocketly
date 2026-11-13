@@ -24,8 +24,11 @@
 # - Raw: <results-dir>/bm-05-<run>/<block>-<build>.json (Flashlight),
 #   bm-05-<run>/probe/<block>-<build>/<n>.txt (+ <n>.server.json), temperatures.csv, meta.json.
 #   Never edited by hand.
-# - TAP_JITTER_MS (the jittered-tap check only, §6) reaches bm-05-stream.sh through Flashlight's
-#   environment and is recorded in meta.json.
+# - TAP_JITTER_MS (§4.4: 250 from the jittered-tap check on) reaches bm-05-stream.sh through
+#   Flashlight's environment and is recorded in meta.json.
+# - RENDER_AB=1 (the rendering before/after, §6): every build runs as two conditions from the same
+#   APK, renderOpt=off and renderOpt=on, alternating inside each block (off, on in odd blocks; on,
+#   off in even ones), each with its own warm-up; raw files are <block>-<build>-<off|on>.
 set -euo pipefail
 
 OUT_DIR="${1:?usage: bm-05-run.sh <results-dir> [blocks] [iterations-per-block] [runs]}"
@@ -43,6 +46,14 @@ adb get-state >/dev/null
 [ -f "$OUT_DIR/device.json" ] || EXPECTED_HZ="${EXPECTED_HZ:-120}" "$HERE/device-info.sh" "$OUT_DIR"
 # The replay server runs on this Mac: keep it awake (display, idle, disk, system, user) while this runs.
 caffeinate -dimsu -w $$ &
+
+# The conditions a build runs in a block: one (no renderOpt argument) unless RENDER_AB=1, then
+# off and on, in an order that alternates with the block.
+conditions() { # <block> → "none" (one condition, no argument), or "off on" / "on off"
+  if [ "${RENDER_AB:-0}" != 1 ]; then echo none
+  elif [ $(($1 % 2)) = 1 ]; then echo "off on"
+  else echo "on off"; fi
+}
 
 pkg_of() { [ "$1" = jsCore ] && echo com.pocketly.js || echo com.pocketly.kmp; }
 battery_c() { adb shell dumpsys battery | awk -F': ' '/^ *temperature:/ {printf "%.1f", $2 / 10}'; }
@@ -95,24 +106,30 @@ for run in $RUNS; do
   for build in jsCore kmpCore; do
     pkg=$(pkg_of $build)
     COORDS="$raw/coords-$build.txt" PORT="$PORT" "$STREAM" "$pkg" "$run" calibrate
-    COORDS="$raw/coords-$build.txt" PORT="$PORT" "$STREAM" "$pkg" "$run" all
+    for opt in $(conditions 1); do
+      [ "$opt" = none ] && opt=""
+      COORDS="$raw/coords-$build.txt" PORT="$PORT" RENDER_OPT="$opt" "$STREAM" "$pkg" "$run" all
+    done
   done
 
   for block in $(seq 1 "$BLOCKS"); do
     for build in jsCore kmpCore; do
       pkg=$(pkg_of $build)
-      tag="$(printf '%02d' "$block")-$build"
-      echo "▸ $run block $block/$BLOCKS $build × $PER_BLOCK"
-      cool_down "$raw" "$block" "$build"
-      COORDS="$raw/coords-$build.txt" PROBE_DIR="$raw/probe/$tag" PORT="$PORT" "$FLASHLIGHT" test \
-        --bundleId "$pkg" \
-        --skipRestart \
-        --beforeEachCommand "$STREAM $pkg $run prepare" \
-        --testCommand "$STREAM $pkg $run run" \
-        --afterEachCommand "$STREAM $pkg $run verify" \
-        --iterationCount "$PER_BLOCK" \
-        --resultsFilePath "$raw/$tag.json" \
-        --resultsTitle "BM-05 $run $build (block $block)"
+      for opt in $(conditions "$block"); do
+        [ "$opt" = none ] && opt=""
+        tag="$(printf '%02d' "$block")-$build${opt:+-$opt}"
+        echo "▸ $run block $block/$BLOCKS $build${opt:+ renderOpt=$opt} × $PER_BLOCK"
+        cool_down "$raw" "$block" "$build${opt:+-$opt}"
+        COORDS="$raw/coords-$build.txt" PROBE_DIR="$raw/probe/$tag" PORT="$PORT" RENDER_OPT="$opt" "$FLASHLIGHT" test \
+          --bundleId "$pkg" \
+          --skipRestart \
+          --beforeEachCommand "$STREAM $pkg $run prepare" \
+          --testCommand "$STREAM $pkg $run run" \
+          --afterEachCommand "$STREAM $pkg $run verify" \
+          --iterationCount "$PER_BLOCK" \
+          --resultsFilePath "$raw/$tag.json" \
+          --resultsTitle "BM-05 $run $build${opt:+ renderOpt=$opt} (block $block)"
+      done
     done
   done
   stop_server

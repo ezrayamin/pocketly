@@ -1,6 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { StreamBenchCommit, traceBegin, traceEnd, useStreamBench } from '@pocketly/bench-app';
+import { StreamBenchCommit, renderOptOn, traceBegin, traceEnd, useStreamBench } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceBatch, PriceConnection, PriceSource, PriceStats } from '@pocketly/core-contract';
 import { core } from '../../core';
@@ -88,12 +88,17 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
     const onBatch = (batch: PriceBatch) => {
       traceBegin('priceBatch'); // BM-05 diagnostic trace (perf builds with trace=true; a no-op otherwise)
       benchOnBatch?.(batch);
-      setState((s) => {
-        if (batch.ticks.length === 0) return s.connection === batch.connection ? s : { ...s, connection: batch.connection };
-        const prices = { ...s.prices };
-        for (const t of batch.ticks) prices[t.symbol] = t.price;
-        return { ...s, prices, connection: batch.connection, updatedAt: Date.now() };
-      });
+      const apply = () =>
+        setState((s) => {
+          if (batch.ticks.length === 0) return s.connection === batch.connection ? s : { ...s, connection: batch.connection };
+          const prices = { ...s.prices };
+          for (const t of batch.ticks) prices[t.symbol] = t.price;
+          return { ...s, prices, connection: batch.connection, updatedAt: Date.now() };
+        });
+      // BM-05 rendering before/after (renderOpt=on, perf builds only): the batch's render as a
+      // transition, which React renders in slices that a tap's handler can run between.
+      if (renderOptOn()) startTransition(apply);
+      else apply();
       traceEnd();
     };
     const sub = core.subscribePrices(MARKET_CODES, onBatch, benchOptions ?? { source });

@@ -39,6 +39,12 @@ describe('parseLaunchArgs (benchmarking.md §5.3)', () => {
     expect(() => parseLaunchArgs({ skipLock: 'yes' })).toThrow(/skipLock="yes"/);
   });
 
+  it('reads renderOpt as on or off (BM-05 rendering before/after)', () => {
+    expect(parseLaunchArgs({ renderOpt: 'on' })).toEqual({ renderOpt: true });
+    expect(parseLaunchArgs({ stream: 'replay-20', renderOpt: 'off' })).toEqual({ stream: 'replay-20', renderOpt: false });
+    expect(() => parseLaunchArgs({ renderOpt: 'true' })).toThrow(/renderOpt="true" must be on or off/);
+  });
+
   it('reads trace only with a stream run (BM-05 diagnostic trace)', () => {
     expect(parseLaunchArgs({ stream: 'replay-100', trace: 'true' })).toEqual({ stream: 'replay-100', trace: true });
     expect(parseLaunchArgs({ stream: 'idle', trace: 'false' })).toEqual({ stream: 'idle', trace: false });
