@@ -10,11 +10,13 @@ it is split into:
   a  running inside `priceBatch` (render markers may be nested in it)
   b  running inside `investRender` / `detailRender`, outside any `priceBatch`
   c  running in no marked section
-  d  asleep during an ART GC pause in the app and woken by the thread that ran the pause
+  d  asleep during an ART GC pause in the app and woken by the thread that ran the pause, or asleep
+     inside the JS thread's own FullSuspendCheck / Run checkpoint function section (amended)
+  l  asleep inside an ART lock-contention section on the JS thread (amended)
   e  runnable: preempted, or woken and not yet running
   f  asleep otherwise
-Category, by the largest share (ties to the earlier letter): a→1, b→2, c→3H or 3U (Hermes's GC count
-rose in the wait, or not), d→4G, e→4R, f→5.
+Category, by the largest share (ties to the earlier one in this order): a→1, b→2, c→3H or 3U
+(Hermes's GC count rose in the wait, or not), d→4G, l→4L, e→4R, f→5.
 """
 import bisect
 import collections
@@ -28,7 +30,11 @@ import sys
 SLOW_MS = 33.4
 # ART's GC pause sections (dalvik category) in the app's process: fixed from the smoke capture and
 # listed in the diagnostic's NOTES before any tap is classified.
-ART_PAUSE = re.compile(os.environ.get('ART_PAUSE', r'(?i)suspendall|pause|flip'))
+ART_PAUSE = re.compile(os.environ.get(
+    'ART_PAUSE', r'^(ThreadFlipSuspendAll|FlipThreadSuspension|ThreadListFlip|FlipThreadRoots|\(Paused\))'))
+# ART's own sections on the JS thread while it makes that thread wait (amended after the smoke capture).
+ART_SUSPEND = re.compile(r'^(FullSuspendCheck|Run checkpoint function)')
+ART_LOCK = re.compile(r'^(monitor contention|Lock contention)')
 WAKE_SLACK_S = 0.001  # a wake up to 1 ms after the pause section ends still counts as its end
 HERMES_SLACK_S = 0.002  # the handler's own Hermes sample follows its tap marker within this
 LINE = re.compile(r'^\s*(.+?)-(\d+)\s+\(\s*(\d+|-+)\)\s+\[(\d+)\]\s+\S+\s+([\d.]+): (\S+): (.*)$')
@@ -36,8 +42,8 @@ SWITCH = re.compile(r'prev_comm=(.*) prev_pid=(\d+) prev_prio=-?\d+ prev_state=(
 WAKE = re.compile(r'comm=(.*) pid=(\d+) prio=')
 FREQ = re.compile(r'state=(\d+) cpu_id=(\d+)')
 JS_THREAD = re.compile(r'^mqt_(v_)?js$')
-STATES = 'abcdef'
-CATEGORIES = ['1', '2', '3H', '3U', '4G', '4R', '5']
+STATES = 'abcdlef'  # also the tie order
+CATEGORIES = ['1', '2', '3H', '3U', '4G', '4L', '4R', '5']
 
 
 def read(path):
@@ -106,6 +112,8 @@ class Trace:
         self.touches = sorted(a for a, b, n in self.sections[self.ui] if n.startswith('deliverInputEvent'))
         self.pauses = sorted((a, b, t, n) for t, secs in self.sections.items() for a, b, n in secs if ART_PAUSE.search(n))
         self.hermes = sorted((ts, v) for ts, v, t in self.counters.get('hermesGCs', []) if t == self.js)
+        self.suspends = sorted((a, b) for a, b, n in js if ART_SUSPEND.search(n))
+        self.locks = sorted((a, b, n) for a, b, n in js if ART_LOCK.search(n))
 
     def _sched(self, evs):
         """The JS thread as segments (a, b, kind, cpu, waker): running, runnable or asleep."""
@@ -182,12 +190,19 @@ class Trace:
                 out['e'] += y - x
             else:  # asleep, ending at b with a wake by `waker` (or at the window's end)
                 pause = next((p for p in self.pauses if p[2] == waker and p[0] <= b <= p[1] + WAKE_SLACK_S), None)
-                if pause:
-                    g = max(x, pause[0])
-                    out['d'] += max(0.0, y - g)
-                    out['f'] += max(0.0, g - x)
-                else:
-                    out['f'] += y - x
+                cuts = sorted({x, y, *[q for s in self.suspends for q in s if x < q < y],
+                               *[q for s in self.locks for q in s[:2] if x < q < y],
+                               *([pause[0]] if pause and x < pause[0] < y else [])})
+                for p, q in zip(cuts, cuts[1:]):
+                    mid = (p + q) / 2
+                    if any(s <= mid < e for s, e in self.suspends):
+                        out['d'] += q - p
+                    elif any(s <= mid < e for s, e, n in self.locks):
+                        out['l'] += q - p
+                    elif pause and mid >= pause[0]:
+                        out['d'] += q - p
+                    else:
+                        out['f'] += q - p
         nested = any(any(s <= r[0] < e for s, e in self.batches if e > w0 and s < w1) for r in self.renders)
         return out, nested
 
@@ -210,7 +225,14 @@ class Trace:
 
 def category(shares, hermes):
     top = max(STATES, key=lambda s: (shares[s], -STATES.index(s)))
-    return {'a': '1', 'b': '2', 'c': '3H' if hermes else '3U', 'd': '4G', 'e': '4R', 'f': '5'}[top]
+    return {'a': '1', 'b': '2', 'c': '3H' if hermes else '3U', 'd': '4G', 'l': '4L', 'e': '4R', 'f': '5'}[top]
+
+
+
+def lock_owner(name):
+    """'monitor contention with owner OkHttp http://… (123) at …' → 'OkHttp http://…'."""
+    m = re.search(r'owner(?: tid: \d+)?:? ?([^()]*?)\s*(\(\d+\)|$| at )', name)
+    return (m[1].strip() if m and m[1].strip() else name)[:40]
 
 
 def probe_taps(path):
@@ -256,8 +278,10 @@ def classify(results):
             else:
                 sh, nested = tr.shares(touch, at)
                 hermes_gc = tr.hermes_rose(touch, at)
+                owners = collections.Counter(n for s0, e0, n in tr.locks if s0 < at and e0 > touch)
                 row.update(waitMs=round(1000 * (at - touch), 1), category=category(sh, hermes_gc),
                            nestedRender=int(nested), hermesGc=int(hermes_gc),
+                           lock=lock_owner(owners.most_common(1)[0][0]) if owners else '',
                            **{f'{s}Ms': round(1000 * v, 1) for s, v in sh.items()})
             rows.append(row)
     return rows, iters
@@ -265,7 +289,7 @@ def classify(results):
 
 def write(results, rows, iters):
     fields = ['run', 'build', 'iteration', 'tap', 'kind', 'inputDelayMs', 'slow', 'waitMs', 'category',
-              'nestedRender', 'hermesGc'] + [f'{s}Ms' for s in STATES]
+              'nestedRender', 'hermesGc', 'lock'] + [f'{s}Ms' for s in STATES]
     with open(os.path.join(results, 'taps.csv'), 'w', newline='') as f:
         w = csv.DictWriter(f, fields)
         w.writeheader()

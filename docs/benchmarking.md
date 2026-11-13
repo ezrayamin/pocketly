@@ -580,12 +580,22 @@ iOS has no equivalent yet.
     a sleep that merely overlaps a pause isn't counted); (e) runnable, waiting for a CPU
     (preempted, or woken and not yet running); (f) asleep otherwise (the touch still on its way
     from the UI thread).
-  - **Classification (each tap, by the largest share of its wait; ties go to the earlier letter):**
+  - **Amended 2026-11-13, after the smoke capture and before any tap was classified:** the smoke
+    traces showed ART writing sections on the JS thread itself when it makes that thread wait,
+    which (f) would have absorbed. (d) also counts the JS thread asleep inside its own
+    `FullSuspendCheck` or `Run checkpoint function` section (suspended for a GC or a checkpoint).
+    New state (l): asleep inside an ART lock-contention section on the JS thread (`monitor
+    contention with owner …`, `Lock contention on …`), the lock's owner recorded. ART's pause
+    sections, from the smoke capture: `ThreadFlipSuspendAll`, `FlipThreadSuspension`,
+    `ThreadListFlip`, `FlipThreadRoots` and the `(Paused)…` phases.
+  - **Classification (each tap, by the largest share of its wait):**
     **1** = (a), inside `priceBatch`; **2** = (b), a separate render task; **3** = (c), running
     with no marker, split into **3H** if the Hermes GC count rose between the last sample before
     the touch and the handler's own sample, else **3U** (in kmpCore, most likely the bridge
     conversion of a batch, which runs before `onBatch`'s first line); **4G** = (d), suspended for
-    an ART GC pause; **4R** = (e), waiting for a CPU; **5** = (f), the JS thread idle. Every tap
+    an ART GC pause or ART's suspension of the JS thread; **4L** = (l), blocked on a Java lock
+    (amended, above); **4R** = (e), waiting for a CPU; **5** = (f), the JS thread idle. Ties go
+    to the earlier category in the order 1, 2, 3, 4G, 4L, 4R, 5. Every tap
     is classified; slow taps are the result, the others the contrast. Counted per build and run,
     with each slow tap's shares listed in NOTES.
   - **What each candidate cause predicts:** one large per-batch task (bridge conversion plus a
