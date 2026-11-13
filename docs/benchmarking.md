@@ -201,6 +201,36 @@ Record each device's **model, chipset, RAM, Android version and build number** i
   worked this way since the first BM-02 session; written down 2026-10-11.)
 - Treat a difference as meaningful only if it's **> 5%** *and* the IQRs don't overlap. Optional: a Mann-Whitney U test.
 
+### 4.4 Input timing under periodic work
+
+*Added 2026-11-13, after BM-05's jittered-tap check (`2026-11-13_diag-02`).*
+
+**When a scenario measures responsiveness while the app does periodic work (a stream, a timer, a
+polling loop), the scripted input must be timed at random over at least one period of that work.**
+A fixed schedule can fall into step with it. Every input then lands at the same point in the
+cycle, and where that point falls (inside the periodic work or clear of it) decides the result,
+not the build. BM-05's sessions tapped 250 ms apart against 250 ms batches, and that alone made
+kmpCore's 2–7× heavier tail of slow taps. With each tap moved by a random 0–250 ms, the two builds
+didn't differ. Scripts take the offsets from a fresh random draw for each input and save them with
+the iteration's results.
+
+The scripted scenarios, checked against the rule:
+- **BM-05** (taps during a stream): taps jittered over one batch interval (`TAP_JITTER_MS=250`)
+  from the jittered-tap check on. The two sessions before it used fixed times. Their medians and
+  effects vs idle stand (within 7 ms of the check's), and their slow-tap counts are reported with
+  the check next to them. **Not affected:** JS-thread lag (p95, max) is sampled continuously by a
+  16 ms timer for the whole run, not at tap times. So the input schedule can't explain kmpCore's
+  longer worst stall at 4,000 messages a second (lag max +14 / +21 ms, meaningful in both
+  sessions). It stays a small open item.
+- **BM-07** (transfer flow, fixed `STEP_S`): **fixed timing is fine.** Nothing periodic runs on the
+  JS thread during the flow. The processing spinner is a native-driver animation, so it runs on
+  the UI thread. The result screen's status poll runs only while a transfer is pending, and every
+  BM-07 transfer is Sent at once. The recipient search delay fires once per query. Notifications
+  arrive as events, not by polling. The fake backend's latency is fixed, not periodic.
+- **BM-02** (scrolling): fixed swipe cadence. It measures frame rate and CPU, not the response to
+  an input, and the list loads pages on demand, not on a timer. The rule doesn't apply.
+- **BM-01, BM-09, BM-03, BM-04, BM-06**: no scripted input during the measurement.
+
 ## 5. Tools
 
 | Tool | Used for | Notes |
