@@ -32,7 +32,8 @@
 # diagnostic trace markers; bm-05-trace.sh only, never in a measured session), TAP_JITTER_MS (the
 # jittered-tap check only, §6: each tap moved later by a uniform random 0–TAP_JITTER_MS; offsets
 # saved as <n>.jitter in PROBE_DIR), RENDER_OPT (on | off: launch with `renderOpt=<value>`, the
-# rendering before/after, §6; verify fails unless the probe reports the same).
+# rendering before/after, §6; verify fails unless the probe reports the same), PROFILE (set: launch
+# with `profile=true`, Hermes's sampling profiler around the run; a diagnostic only).
 set -euo pipefail
 
 PKG="${1:?usage: bm-05-stream.sh <package> <run> [prepare|run|verify|calibrate|all]}"
@@ -60,7 +61,7 @@ launch() {
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell am start -W -n "$PKG/$ACTIVITY" \
     -e pocketly.stream "$APP_RUN" -e pocketly.tab invest -e pocketly.skipLock true \
-    ${TRACE:+-e pocketly.trace true} ${RENDER_OPT:+-e pocketly.renderOpt "$RENDER_OPT"} >/dev/null
+    ${TRACE:+-e pocketly.trace true} ${PROFILE:+-e pocketly.profile true} ${RENDER_OPT:+-e pocketly.renderOpt "$RENDER_OPT"} >/dev/null
 }
 
 dump() { # → the screen's XML on stdout, or nothing: uiautomator gives up while the screen keeps

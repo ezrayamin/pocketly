@@ -9,10 +9,10 @@ import type { PriceCandle } from '@pocketly/core-contract';
 import { CandleChart, LiveCandleChart } from '../src/features/invest/components';
 
 const history: PriceCandle[] = [
-  { t: 1, open: 100_00, high: 104_00, low: 98_00, close: 103_00, volume: 5, quoteVolume: 500 },
-  { t: 2, open: 103_00, high: 108_00, low: 101_00, close: 102_00, volume: 9, quoteVolume: 950 },
-  { t: 3, open: 102_00, high: 103_50, low: 99_00, close: 99_50, volume: 2, quoteVolume: 210 },
-  { t: 4, open: 99_50, high: 101_00, low: 97_50, close: 100_50, volume: 7, quoteVolume: 700 },
+  { t: 1, open: 100_00, high: 104_00, low: 98_00, close: 103_00, quoteVolume: 500 },
+  { t: 2, open: 103_00, high: 108_00, low: 101_00, close: 102_00, quoteVolume: 950 },
+  { t: 3, open: 102_00, high: 103_50, low: 99_00, close: 99_50, quoteVolume: 210 },
+  { t: 4, open: 99_50, high: 101_00, low: 97_50, close: 100_50, quoteVolume: 700 },
 ];
 
 /** AssetDetailScreen's withLive, as renderOpt=off draws it. */

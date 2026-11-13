@@ -7,7 +7,7 @@ import { BM05_REPLAY_PORT } from '@pocketly/core-contract/src/benchConstants';
 import { core } from '../core';
 import { colors, spacing } from '../theme/tokens';
 import { bench } from './benchCore';
-import { enableBenchTrace, sampleHermesGc, traceInstant } from './benchTrace';
+import { enableBenchProfile, enableBenchTrace, profileStart, profileStop, sampleHermesGc, traceInstant } from './benchTrace';
 import { renderOptOn } from './renderOpt';
 
 /**
@@ -160,10 +160,11 @@ function runName(run: StreamRun): string {
  * Start once it is done. `trace` (the `trace=true` launch argument) turns on the diagnostic trace
  * markers (benchTrace.ts).
  */
-export function configureStreamBench(value: string, trace = false): void {
+export function configureStreamBench(value: string, trace = false, profile = false): void {
   const run = parseStreamRun(value);
   if (!run) throw new Error(`unknown stream run "${value}"`);
   if (trace) enableBenchTrace();
+  if (profile) enableBenchProfile();
   state.run = run;
   state.phase = 'preparing';
   // Inside a promise: a synchronous throw becomes a visible failure too.
@@ -245,6 +246,7 @@ function start(): void {
   if (!run || state.phase !== 'ready') return;
   const rec = newRecording();
   state.rec = rec;
+  profileStart(); // BM-05 profiling (profile=true only)
   rec.startAt = performance.now();
 
   // Event Timing (ADR-0018's spike): every tap's input delay and tap → mount.
@@ -290,6 +292,7 @@ function finish(): void {
   if (state.phase !== 'streaming' || !state.run) return;
   state.rec.endAt = performance.now();
   stopProbes?.();
+  profileStop(); // BM-05 profiling (profile=true only): written before the probe shows
   setPhase('done');
   // A tick later, so the last batch's own commit is counted.
   setTimeout(() => {

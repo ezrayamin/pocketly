@@ -19,7 +19,7 @@ export const flowMark: (name: string) => void = () => {};
 export const FlowMarksProbe: ComponentType | null = null;
 /** BM-05 (ADR-0020): no stream runs, so InvestProvider runs as shipped. */
 export const STREAM_RUNS: readonly string[] = [];
-export const configureStreamBench: (value: string) => void = () => {};
+export const configureStreamBench: (value: string, trace?: boolean, profile?: boolean) => void = () => {};
 export const useStreamBench: () => StreamBench | null = () => null;
 export const StreamBenchCommit: ComponentType<{ token: unknown }> | null = null;
 export const StreamBenchPanel: ComponentType | null = null;

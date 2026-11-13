@@ -1,0 +1,24 @@
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-13_diag-03/coords-jsCore.txt
+✓ com.pocketly.kmp: calibrated 9 controls → benchmarks/results/2026-11-13_diag-03/coords-kmpCore.txt
+▸ jsCore renderOpt=off #1 (battery 36.9 °C)
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20331 gapMax=324.8 
+▸ kmpCore renderOpt=off #1 (battery 36.9 °C)
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20327 gapMax=322.5 
+▸ jsCore renderOpt=off #2 (battery 36.9 °C)
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20305 gapMax=315.9 
+▸ kmpCore renderOpt=off #2 (battery 37.0 °C)
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20315 gapMax=324.5 
+▸ jsCore renderOpt=off #3 (battery 37.0 °C)
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20323 gapMax=310.6 
+▸ kmpCore renderOpt=off #3 (battery 37.0 °C)
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20307 gapMax=314.2 
+▸ jsCore renderOpt=on #1 (battery 37.0 °C)
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20276 gapMax=326.4 
+▸ kmpCore renderOpt=on #1 (battery 37.1 °C)
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20276 gapMax=332.4 
+▸ jsCore renderOpt=on #2 (battery 37.1 °C)
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20291 gapMax=320.9 
+▸ kmpCore renderOpt=on #2 (battery 37.2 °C)
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20274 gapMax=334.8 
+▸ profiles in benchmarks/results/2026-11-13_diag-03
+exit 0

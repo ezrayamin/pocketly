@@ -39,6 +39,12 @@ describe('parseLaunchArgs (benchmarking.md §5.3)', () => {
     expect(() => parseLaunchArgs({ skipLock: 'yes' })).toThrow(/skipLock="yes"/);
   });
 
+  it('reads profile only with a stream run (BM-05 profiling)', () => {
+    expect(parseLaunchArgs({ stream: 'replay-100', profile: 'true' })).toEqual({ stream: 'replay-100', profile: true });
+    expect(() => parseLaunchArgs({ profile: 'true' })).toThrow(/profile=true needs stream/);
+    expect(() => parseLaunchArgs({ stream: 'idle', profile: 'yes' })).toThrow(/profile="yes"/);
+  });
+
   it('reads renderOpt as on or off (BM-05 rendering before/after)', () => {
     expect(parseLaunchArgs({ renderOpt: 'on' })).toEqual({ renderOpt: true });
     expect(parseLaunchArgs({ stream: 'replay-20', renderOpt: 'off' })).toEqual({ stream: 'replay-20', renderOpt: false });
