@@ -452,8 +452,12 @@ perf-only switch back to the old rendering). jsCore's
 before/after verdict stays "helps partly", as the rule gave it. The test answers only the one
 criterion, once.
 - **Attempt 1 was stopped in its first block,** as the pre-registration requires. One renderOpt=on
-  iteration ended on the asset detail instead of the Invest tab: a tap didn't take effect, cause
-  unknown. It isn't counted, and it's kept in `attempt-1/`.
+  iteration ended on the asset detail instead of the Invest tab: a tap didn't take effect. It isn't
+  counted, and it's kept in `attempt-1/`.
+- **A stuck-tap check before shipping** (`2026-11-14_diag-05`) found no app fault. Over 700 quick
+  open/Back cycles in the two builds, every tap got its handler and no run ended on the detail.
+  The one interrupted run was the phone's own "battery full" heads-up notification over the Back
+  button. Attempt 1 is recorded as an observed one-off, probably the same interruption.
 - **Attempt 2:** 60 of 60 iterations verified.
 - **Taps within an iteration aren't independent.** Fisher's test, as pre-registered, counts all 420
   taps as separate samples, but the 14 taps of one run share its conditions. The verdict stands as

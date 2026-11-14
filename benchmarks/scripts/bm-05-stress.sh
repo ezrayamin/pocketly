@@ -11,7 +11,9 @@
 #   kept in <out-dir>/probe/ (<n>.txt, <n>.sent).
 # - A run fails if it ends on the asset detail (verify keeps the screen and the probe as evidence),
 #   or if its handler marks don't match the taps sent (count, and open/back in turn). The script
-#   stops at the first failure.
+#   stops at the first such failure. A run whose stream broke (the replay server saw more than one
+#   connection, or the probe a drop) isn't a tap result: it's logged as a transport problem, not
+#   counted, and the next run starts.
 set -euo pipefail
 
 PKG="${1:?usage: bm-05-stress.sh <package> <runs> <out-dir> [run]}"
@@ -37,8 +39,14 @@ caffeinate -dimsu -w $$ &
 
 [ -f "$COORDS" ] || "$STREAM" "$PKG" "$RUN" calibrate
 cycles=0
+transport=0
 for r in $(seq 1 "$RUNS"); do
   if ! "$STREAM" "$PKG" "$RUN" all >>"$OUT/stress.log" 2>&1; then
+    if tail -1 "$OUT/stress.log" | grep -qE "replay server: |: drops=[0-9]+ timeout="; then
+      transport=$((transport + 1))
+      echo "⚠ run $r: the stream broke ($(tail -1 "$OUT/stress.log" | sed 's/^✗ //')); not counted"
+      continue
+    fi
     echo "✗ run $r failed (see $OUT/stress.log and $OUT/probe/failures/)"
     tail -3 "$OUT/stress.log"
     exit 1
@@ -68,4 +76,4 @@ PY
   fi
   echo "✓ run $r/$RUNS: $c cycles, every tap marked (total $cycles)"
 done
-echo "✓ $PKG $RUN renderOpt=${RENDER_OPT:-default}: $RUNS runs, $cycles open/Back cycles, none stuck"
+echo "✓ $PKG $RUN renderOpt=${RENDER_OPT:-default}: $((RUNS - transport)) runs, $cycles open/Back cycles, none stuck ($transport not counted: the stream broke)"

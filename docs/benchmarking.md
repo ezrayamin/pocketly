@@ -148,6 +148,9 @@ Record each device's **model, chipset, RAM, Android version and build number** i
 - [ ] **Release-optimized** builds of both flavors, freshly installed: `release`, or `perf` when the scenario needs launch arguments (§5.3). Never debug
 - [ ] Device restarted at the start of the session
 - [ ] Airplane mode on (the fake API is local), Wi-Fi/Bluetooth off
+- [ ] **Do Not Disturb on** (added 2026-11-14, after `2026-11-14_diag-05`): a heads-up notification
+  covers the top of the screen, where the runner taps Back. The vivo posts "battery full" while
+  charging at 100%, and in diag-05 a runner tap on it opened the power-saving manager
 - [ ] Battery > 50%, same charging state for every run
 - [ ] Fixed screen brightness, screen timeout disabled
 - [ ] Refresh rate **pinned** in display settings (not adaptive), and recorded: run `device-info.sh` with `EXPECTED_HZ=<rate>`, which fails if the setting differs. The ROM can still run the app at a lower rate (the vivo V2538 runs Pocketly at 60 Hz with the setting at 120); BM-02 records the in-app rate per iteration

@@ -1,0 +1,18 @@
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-14_diag-05/jsCore-2/coords-com.pocketly.js.txt
+✓ run 1/15: 15 cycles, every tap marked (total 15)
+✓ run 2/15: 14 cycles, every tap marked (total 29)
+✓ run 3/15: 14 cycles, every tap marked (total 43)
+✓ run 4/15: 14 cycles, every tap marked (total 57)
+✓ run 5/15: 13 cycles, every tap marked (total 70)
+✓ run 6/15: 14 cycles, every tap marked (total 84)
+✓ run 7/15: 13 cycles, every tap marked (total 97)
+✓ run 8/15: 14 cycles, every tap marked (total 111)
+✓ run 9/15: 14 cycles, every tap marked (total 125)
+✓ run 10/15: 14 cycles, every tap marked (total 139)
+✓ run 11/15: 15 cycles, every tap marked (total 154)
+✓ run 12/15: 13 cycles, every tap marked (total 167)
+✓ run 13/15: 13 cycles, every tap marked (total 180)
+✓ run 14/15: 13 cycles, every tap marked (total 193)
+✓ run 15/15: 13 cycles, every tap marked (total 206)
+✓ com.pocketly.js replay-20 renderOpt=default: 15 runs, 206 open/Back cycles, none stuck (0 not counted: the stream broke)
+exit 0

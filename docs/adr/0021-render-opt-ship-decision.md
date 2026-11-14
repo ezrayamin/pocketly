@@ -111,4 +111,10 @@ All 60 iterations were verified and all 840 taps have an Event Timing entry.
   - `bm-05-stress.sh` runs quick open/Back cycles under the replay stream;
   - a component test runs rapid open/Back while batches stream and rows resume mid-navigation.
 
-  Result: _pending_.
+  **Result: clean** (`2026-11-14_diag-05`). Over 700 quick open/Back cycles under the replay
+  stream (348 jsCore, 352 kmpCore, 50 runs), every tap sent got its handler mark, no touch lacked
+  one, and no run ended on the detail. One more run was interrupted by the phone: a "battery
+  full" heads-up notification covered the top of the screen (the detail's Back button), and a tap
+  on it opened vivo's power-saving manager. Attempt 1 fits that pattern, but its logs are gone, so
+  it's recorded as an observed one-off, probably the same interruption. The lighter rendering
+  ships, and sessions now run with Do Not Disturb on (benchmarking.md §4.2).

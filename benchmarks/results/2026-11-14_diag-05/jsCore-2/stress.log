@@ -1,0 +1,15 @@
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20293 gapMax=334.0 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20291 gapMax=374.3 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20293 gapMax=306.4 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20275 gapMax=317.0 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20294 gapMax=295.2 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20288 gapMax=311.9 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20282 gapMax=313.1 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20285 gapMax=325.5 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20284 gapMax=313.1 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20298 gapMax=332.9 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20288 gapMax=333.3 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20288 gapMax=313.4 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20287 gapMax=314.1 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20276 gapMax=308.2 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20287 gapMax=323.8 
