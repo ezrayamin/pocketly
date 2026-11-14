@@ -45,6 +45,8 @@ CHECKS=(
   "staged price feed in the core (R8-removed)|mapping|stagePriceFeed|kmpCore"
   "replay endpoint in the core (R8-removed)|mapping|benchServer|kmpCore"
   "cleartext to localhost (network security config)|manifest|networkSecurityConfig|jsCore kmpCore"
+  "BM-05 trace markers (Kotlin)|mapping|^com\\.pocketly\\.benchtrace\\.|jsCore kmpCore"
+  "BM-05 trace markers (JS)|bundle|PocketlyBenchTrace|jsCore kmpCore"
 )
 
 AAPT2="$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"

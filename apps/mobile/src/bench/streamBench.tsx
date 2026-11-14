@@ -7,6 +7,7 @@ import { BM05_REPLAY_PORT } from '@pocketly/core-contract/src/benchConstants';
 import { core } from '../core';
 import { colors, spacing } from '../theme/tokens';
 import { bench } from './benchCore';
+import { enableBenchTrace, sampleHermesGc, traceInstant } from './benchTrace';
 
 /**
  * BM-05 on the Invest tab (docs/benchmarking.md §6, ADR-0020 §1). Perf bundles only: release
@@ -140,7 +141,11 @@ export function benchHistory(symbol: string, range: PriceRange): PriceCandle[] |
 
 /** The row (open) and Back (back) handlers: a tap the probe pairs with its Event Timing entry. */
 export function streamTap(kind: TapKind): void {
-  if (state.phase === 'streaming') state.rec.marks.push({ kind, at: performance.now() });
+  if (state.phase !== 'streaming') return;
+  // With trace=true: the handler's point in the trace, and Hermes's GC count at it.
+  traceInstant(`tap:${kind}`);
+  sampleHermesGc();
+  state.rec.marks.push({ kind, at: performance.now() });
 }
 
 function runName(run: StreamRun): string {
@@ -151,11 +156,13 @@ function runName(run: StreamRun): string {
  * Called once at launch with the `stream` launch argument, before the tab opens. Every run
  * generates each market's detail history now; replay points the core at the replay server
  * (ADR-0020 §4); staged generates the feed. All of it outside the measured window: the tab shows
- * Start once it is done.
+ * Start once it is done. `trace` (the `trace=true` launch argument) turns on the diagnostic trace
+ * markers (benchTrace.ts).
  */
-export function configureStreamBench(value: string): void {
+export function configureStreamBench(value: string, trace = false): void {
   const run = parseStreamRun(value);
   if (!run) throw new Error(`unknown stream run "${value}"`);
+  if (trace) enableBenchTrace();
   state.run = run;
   state.phase = 'preparing';
   // Inside a promise: a synchronous throw becomes a visible failure too.
@@ -253,6 +260,8 @@ function start(): void {
     const now = performance.now();
     rec.lag.push(Math.max(0, now - expected));
     expected = now + LAG_PROBE_MS;
+    sampleHermesGc(); // trace=true only: Hermes's GC count every tick
+
   }, LAG_PROBE_MS);
   // Replay has no final batch: the run is over when every message is in, or after the grace period.
   // Idle has no batches at all: it is over after the stream's 20 s, as a stream would be.

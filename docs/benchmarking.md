@@ -201,6 +201,36 @@ Record each device's **model, chipset, RAM, Android version and build number** i
   worked this way since the first BM-02 session; written down 2026-10-11.)
 - Treat a difference as meaningful only if it's **> 5%** *and* the IQRs don't overlap. Optional: a Mann-Whitney U test.
 
+### 4.4 Input timing under periodic work
+
+*Added 2026-11-13, after BM-05's jittered-tap check (`2026-11-13_diag-02`).*
+
+**When a scenario measures responsiveness while the app does periodic work (a stream, a timer, a
+polling loop), the scripted input must be timed at random over at least one period of that work.**
+A fixed schedule can fall into step with it. Every input then lands at the same point in the
+cycle, and where that point falls (inside the periodic work or clear of it) decides the result,
+not the build. BM-05's sessions tapped 250 ms apart against 250 ms batches, and that alone made
+kmpCore's 2–7× heavier tail of slow taps. With each tap moved by a random 0–250 ms, the two builds
+didn't differ. Scripts take the offsets from a fresh random draw for each input and save them with
+the iteration's results.
+
+The scripted scenarios, checked against the rule:
+- **BM-05** (taps during a stream): taps jittered over one batch interval (`TAP_JITTER_MS=250`)
+  from the jittered-tap check on. The two sessions before it used fixed times. Their medians and
+  effects vs idle stand (within 7 ms of the check's), and their slow-tap counts are reported with
+  the check next to them. **Not affected:** JS-thread lag (p95, max) is sampled continuously by a
+  16 ms timer for the whole run, not at tap times. So the input schedule can't explain kmpCore's
+  longer worst stall at 4,000 messages a second (lag max +14 / +21 ms, meaningful in both
+  sessions). It stays a small open item.
+- **BM-07** (transfer flow, fixed `STEP_S`): **fixed timing is fine.** Nothing periodic runs on the
+  JS thread during the flow. The processing spinner is a native-driver animation, so it runs on
+  the UI thread. The result screen's status poll runs only while a transfer is pending, and every
+  BM-07 transfer is Sent at once. The recipient search delay fires once per query. Notifications
+  arrive as events, not by polling. The fake backend's latency is fixed, not periodic.
+- **BM-02** (scrolling): fixed swipe cadence. It measures frame rate and CPU, not the response to
+  an input, and the list loads pages on demand, not on a timer. The rule doesn't apply.
+- **BM-01, BM-09, BM-03, BM-04, BM-06**: no scripted input during the measurement.
+
 ## 5. Tools
 
 | Tool | Used for | Notes |
@@ -541,6 +571,107 @@ iOS has no equivalent yet.
     builds pay it, in alternating blocks, so the comparison holds, but the phone is busier than
     the app's numbers say. Stats and history are simulated during runs, and the detail's
     candles are generated before Start. Android only.
+- **BM-05 diagnostic trace** (decided 2026-11-13, after both BM-05 sessions and before any trace is
+  taken). **A diagnostic, not a measured session:** it explains what the benchmarked builds did,
+  and nothing from it enters the comparison tables. Results in `benchmarks/results/<date>_diag-NN`
+  with their own NOTES.
+  - **Questions:** what kmpCore's slow taps wait behind (its 2–7× heavier tail of taps with input
+    delay over two frames, 2026-11-13_mid-01 NOTES), and why taps were faster under a stream than
+    at idle in both builds (the CPU governor is the guess).
+  - **Builds:** the perf APKs plus a perf-only marker module (`PocketlyBenchTrace`, Android
+    `Trace`), called at the same points in both builds and only when the launch argument
+    `trace=true` is set, so BM-05 runs without it are unchanged:
+    `priceBatch`, a section from the first to the last line of InvestProvider's `onBatch` callback
+    (covering its `setState`); `investRender` and `detailRender`, from the top of the Invest
+    screen's and the asset detail's render function to their `useLayoutEffect` (the commit; React's
+    `Profiler` is stripped in production); `tap:open` and `tap:back`, instant markers in the row and
+    Back handlers; and Hermes's own GC count and time (`HermesInternal.getInstrumentedStats()`),
+    sampled at each `priceBatch`, each tap and each 16 ms lag tick and written as trace counters
+    when they change. If release Hermes lacks the stats, category 3 below isn't split, and NOTES
+    say so. About six marker calls per batch (4 batches a second).
+  - **Capture:** `atrace` on the phone (`sched freq idle dalvik view input`, plus the app's own
+    sections), started after `prepare` and stopped after the run, one trace per iteration. A smoke
+    capture (one iteration per build) first checks that every marker and ART's GC sections are
+    there; its taps are not classified or counted. The names of ART's pause sections are taken
+    from it and listed in NOTES.
+  - **Runs:** idle and replay-100, both builds alternating, same checklist, gate and replay server
+    as the sessions, until each build has **about 20 slow taps on replay-100** (cap 10 iterations
+    per build and run; idle as the reference).
+  - **Slow tap:** as in the sessions, Event Timing input delay over two frames (33.4 ms), from the
+    probe; probe taps and trace tap markers are paired in order (14 each per iteration, or the
+    iteration is not used).
+  - **The wait:** from the native touch (the UI thread's last `deliverInputEvent` before the tap's
+    marker, i.e. the touch-up) to the handler's marker on the JS thread, both in the trace's clock.
+    The JS thread's time in that window is split into: (a) running inside `priceBatch`, with or
+    without render markers nested in it; (b) running inside `investRender` or `detailRender`
+    outside any `priceBatch`; (c) running in no marked section; (d) asleep during an ART GC
+    pause in the app's process and woken by the thread that ran the pause (ART's suspend-all
+    stops a thread only when it is in or enters Java, e.g. a JNI call into the Kotlin core, so
+    a sleep that merely overlaps a pause isn't counted); (e) runnable, waiting for a CPU
+    (preempted, or woken and not yet running); (f) asleep otherwise (the touch still on its way
+    from the UI thread).
+  - **Amended 2026-11-13, after the smoke capture and before any tap was classified:** the smoke
+    traces showed ART writing sections on the JS thread itself when it makes that thread wait,
+    which (f) would have absorbed. (d) also counts the JS thread asleep inside its own
+    `FullSuspendCheck` or `Run checkpoint function` section (suspended for a GC or a checkpoint).
+    New state (l): asleep inside an ART lock-contention section on the JS thread (`monitor
+    contention with owner …`, `Lock contention on …`), the lock's owner recorded. ART's pause
+    sections, from the smoke capture: `ThreadFlipSuspendAll`, `FlipThreadSuspension`,
+    `ThreadListFlip`, `FlipThreadRoots` and the `(Paused)…` phases.
+  - **Classification (each tap, by the largest share of its wait):**
+    **1** = (a), inside `priceBatch`; **2** = (b), a separate render task; **3** = (c), running
+    with no marker, split into **3H** if the Hermes GC count rose between the last sample before
+    the touch and the handler's own sample, else **3U** (in kmpCore, most likely the bridge
+    conversion of a batch, which runs before `onBatch`'s first line); **4G** = (d), suspended for
+    an ART GC pause or ART's suspension of the JS thread; **4L** = (l), blocked on a Java lock
+    (amended, above); **4R** = (e), waiting for a CPU; **5** = (f), the JS thread idle. Ties go
+    to the earlier category in the order 1, 2, 3, 4G, 4L, 4R, 5. Every tap
+    is classified; slow taps are the result, the others the contrast. Counted per build and run,
+    with each slow tap's shares listed in NOTES.
+  - **What each candidate cause predicts:** one large per-batch task (bridge conversion plus a
+    render that doesn't yield) → kmpCore's slow taps mostly in 1, 2 or 3U, and in 1 with nested
+    render markers if React renders inside the callback; ART GC pauses stalling the JS thread →
+    mostly 4G, and more ART pauses per second in kmpCore. No prediction between them is made.
+  - **Also from the same traces:** per build and run, the JS thread's running time per CPU
+    cluster (clusters from each core's `cpuinfo_max_freq`) and the mean frequency of the core it
+    ran on, weighted by running time; ART GC pauses per second; Hermes GCs per second. If the
+    governor explains the faster taps, the JS thread runs at higher clocks (or on bigger cores)
+    on replay-100 than at idle.
+- **BM-05 jittered-tap check** (decided 2026-11-13, after the diagnostic trace 2026-11-13_diag-01
+  and before any jittered run). **A check, not a measured session:** nothing from it enters the
+  comparison tables; it decides how the report words the slow-tap tail. Results in
+  `benchmarks/results/<date>_diag-NN` with their own NOTES.
+  - **Question:** is kmpCore's heavier tail of slow taps on replay (23–29 against 4–5 of 140 at
+    200 and 1,000 messages/s, both sessions) set by where the taps land between batches, not by
+    work kmpCore does? In the trace, every classified slow tap in both builds waited behind a
+    render task, the renders were the same in both builds, and slow taps were mostly the ones
+    landing 0–50 ms after a batch started. The runner taps at fixed times 250 ms apart and the
+    batches come every 250 ms, so all of an iteration's taps land at about the same point between
+    batches, set by when the stream happens to start.
+  - **The one change:** `TAP_JITTER_MS=250` (bm-05-stream.sh): each of the 14 taps is moved later
+    by its own uniform random offset in 0–250 ms (one batch interval), so each tap's point between
+    batches is uniform whatever the batches' timing. The offsets are saved per iteration
+    (`<n>.jitter` next to the probe). Back now follows its row by 1.0–1.5 s; the last Back is at
+    most +18.0 s, inside the 20 s stream. Everything else as in the sessions: `bm-05-run.sh` under
+    Flashlight, the perf builds (with the trace markers, off: no `trace=true`), the checklist, the
+    40 °C gate, the replay server, 5 alternating blocks × 2 iterations per build (n = 10, 140 taps
+    per build and run). No trace.
+  - **Runs:** replay-20 and replay-100 (200 and 1,000 messages/s: the H2 levels, where the
+    sessions' gap is largest). No idle: it has no batches to land between, and both sessions had
+    0–1 slow taps there.
+  - **Slow tap:** input delay over two frames (33.4 ms), from the probe, as in the sessions; a tap
+    with no Event Timing entry is counted apart, as in the sessions.
+  - **Rule, per level:** kmpCore's and jsCore's slow taps of 140, compared with Fisher's exact test
+    (two-sided). **Timing explains the tail** if at both levels p ≥ 0.05 and kmpCore's count is at
+    most 1.5× jsCore's. **The tail is kmpCore's own** if at both levels kmpCore has more and
+    p < 0.05. Anything else is **mixed**: reported as it is, with no verdict.
+  - **Expected if timing explains it:** both builds at roughly the same count, near the share of
+    the time a render is running, which puts jsCore well above its sessions' 4–5. If kmpCore stays
+    near 23–29 and jsCore near 4–5, timing doesn't explain it.
+  - **What follows:** timing → the report's tail line says the tap schedule made it, with both
+    sessions' counts and this check; kmpCore's own → the line stays as a replicated observation,
+    and the rendering before/after is where it's looked at next; mixed → the line stays, with
+    this check next to it.
 - **BM-09** is reported as extra rows ("jsCore + profile", "kmpCore + profile"), not mixed into BM-01.
 
 ## 7. Results Storage

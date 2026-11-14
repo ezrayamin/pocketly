@@ -1,0 +1,77 @@
+wrote benchmarks/results/2026-11-13_diag-01/device.json
+▸ idle: calibration (not traced)
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-13_diag-01/bm-05-trace-idle/coords-jsCore.txt
+✓ com.pocketly.kmp: calibrated 9 controls → benchmarks/results/2026-11-13_diag-01/bm-05-trace-idle/coords-kmpCore.txt
+▸ idle jsCore iteration 1
+  battery 33.8 °C
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20011 gapMax=0.0 
+  slow taps: 0
+▸ idle kmpCore iteration 1
+  battery 33.6 °C
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20012 gapMax=0.0 
+  slow taps: 0
+▸ idle jsCore iteration 2
+  battery 33.6 °C
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20008 gapMax=0.0 
+  slow taps: 0
+▸ idle kmpCore iteration 2
+  battery 33.6 °C
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+  slow taps: 0
+▸ idle jsCore iteration 3
+  battery 33.6 °C
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+  slow taps: 0
+▸ idle kmpCore iteration 3
+  battery 33.6 °C
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20008 gapMax=0.0 
+  slow taps: 0
+▸ idle done: jsCore 3 iterations, 0 slow taps; kmpCore 3, 0
+▸ replay-100: calibration (not traced)
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-13_diag-01/bm-05-trace-replay-100/coords-jsCore.txt
+✓ com.pocketly.kmp: calibrated 9 controls → benchmarks/results/2026-11-13_diag-01/bm-05-trace-replay-100/coords-kmpCore.txt
+▸ replay-100 jsCore iteration 1
+  battery 33.6 °C
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20325 gapMax=339.1 
+  slow taps: 2
+▸ replay-100 kmpCore iteration 1
+  battery 33.6 °C
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20319 gapMax=317.6 
+  slow taps: 4
+▸ replay-100 jsCore iteration 2
+  battery 33.7 °C
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20325 gapMax=304.0 
+  slow taps: 3
+▸ replay-100 kmpCore iteration 2
+  battery 33.8 °C
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20327 gapMax=329.1 
+  slow taps: 8
+▸ replay-100 jsCore iteration 3
+  battery 33.9 °C
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20321 gapMax=310.6 
+  slow taps: 1
+▸ replay-100 kmpCore iteration 3
+  battery 33.9 °C
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20308 gapMax=326.7 
+  slow taps: 8
+▸ replay-100 jsCore iteration 4
+  battery 34.0 °C
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20320 gapMax=316.6 
+  slow taps: 2
+▸ replay-100 jsCore iteration 5
+  battery 34.2 °C
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20342 gapMax=326.4 
+  slow taps: 2
+▸ replay-100 jsCore iteration 6
+  battery 34.2 °C
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20321 gapMax=307.8 
+  slow taps: 5
+▸ replay-100 jsCore iteration 7
+  battery 34.2 °C
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20346 gapMax=312.9 
+  slow taps: 4
+▸ replay-100 jsCore iteration 8
+  battery 34.3 °C
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20345 gapMax=337.5 
+  slow taps: 5
+▸ replay-100 done: jsCore 8 iterations, 24 slow taps; kmpCore 3, 20

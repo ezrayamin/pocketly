@@ -24,6 +24,8 @@
 # - Raw: <results-dir>/bm-05-<run>/<block>-<build>.json (Flashlight),
 #   bm-05-<run>/probe/<block>-<build>/<n>.txt (+ <n>.server.json), temperatures.csv, meta.json.
 #   Never edited by hand.
+# - TAP_JITTER_MS (the jittered-tap check only, §6) reaches bm-05-stream.sh through Flashlight's
+#   environment and is recorded in meta.json.
 set -euo pipefail
 
 OUT_DIR="${1:?usage: bm-05-run.sh <results-dir> [blocks] [iterations-per-block] [runs]}"

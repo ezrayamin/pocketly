@@ -6,4 +6,5 @@
 export { BENCH_SCENARIOS } from './harness';
 export { BenchScreen } from './BenchScreen';
 export { FlowMarksProbe, flowMark } from './flowMarks';
+export { traceBegin, traceEnd, useTraceRender } from './benchTrace';
 export { STREAM_RUNS, StreamBenchCommit, StreamBenchPanel, benchHistory, configureStreamBench, streamTap, useStreamBench } from './streamBench';

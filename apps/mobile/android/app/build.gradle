@@ -93,6 +93,8 @@ android {
         resValue "bool", "pocketly_launch_args", "false"
         // The benchmark Nitro object's package (MainApplication.kt): kmpCorePerf only, below.
         buildConfigField "String", "BENCH_PACKAGE", "null"
+        // BM-05's diagnostic trace markers (MainApplication.kt): perf builds only, below.
+        buildConfigField "String", "TRACE_PACKAGE", "null"
     }
 
     // BM-08: one APK per ABI (≈ what a device downloads). Opt-in: -PsplitApksByAbi
@@ -150,6 +152,9 @@ android {
             // The RN Gradle plugin sets this for debug/release only; release's value.
             manifestPlaceholders = [usesCleartextTraffic: "false"]
             resValue "bool", "pocketly_launch_args", "true"
+            // src/perf: trace markers for BM-05's diagnostic (docs/benchmarking.md §6), both flavors.
+            buildConfigField "String", "TRACE_PACKAGE", "\"com.pocketly.benchtrace.PocketlyBenchTracePackage\""
+            proguardFile "proguard-perf.pro"
         }
     }
 }

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { benchHistory, streamTap } from '@pocketly/bench-app';
+import { benchHistory, streamTap, useTraceRender } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceCandle, PriceRange } from '@pocketly/core-contract';
 import { NoticeBanner } from '../../components/NoticeBanner';
@@ -38,6 +38,7 @@ function withLive(candles: PriceCandle[], price: number | undefined): PriceCandl
  * stream (ADR-0019 §8). Trading is "Coming soon"; no order book or fundamentals (ADR-0019 §9).
  */
 export function AssetDetailScreen({ route, navigation }: Props) {
+  useTraceRender('detailRender'); // BM-05 diagnostic trace (perf builds with trace=true; a no-op otherwise)
   const { symbol } = route.params;
   const index = PRICE_MARKETS.findIndex((m) => m.code === symbol);
   const market = PRICE_MARKETS[index];

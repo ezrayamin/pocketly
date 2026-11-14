@@ -72,6 +72,11 @@ the verdict as running against H2. Replay 4,000's lag max (+14.0 / +21.4 ms, mea
 fits the same picture of an occasional long stall (session 1 NOTES has the candidate causes and the
 planned trace).
 
+*Follow-up, 2026-11-13, after this session:* the diagnostic trace (`2026-11-13_diag-01`) found the slow
+taps waiting behind a render in both builds, and the pre-registered jittered-tap check
+(`2026-11-13_diag-02`) found the replay tail came from the fixed tap schedule: with each tap timed at
+random, 26 vs 18 and 19 vs 15 of 140, not different. The counts above stand as measured.
+
 ## H2 (both sessions)
 Pre-registered rule, replay 200 and 1,000: kmpCore's JS-thread CPU is lower at both levels in both
 sessions; no tap or lag effect vs idle is meaningfully smaller at 1,000 in either. **H2: confirmed for CPU
