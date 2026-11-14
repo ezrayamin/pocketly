@@ -42,6 +42,9 @@ STEP="${3:-all}"
 PORT="${PORT:-8765}"
 COORDS="${COORDS:-${TMPDIR:-/tmp}/bm-05-$PKG.coords}"
 ACTIVITY="com.pocketly.MainActivity"
+# The foreground check (foreground.sh, §4.2): marked when the measured steps start, checked in verify.
+FG="$(cd "$(dirname "$0")" && pwd)/foreground.sh"
+FG_FILE="${TMPDIR:-/tmp}/fg-$PKG.since"
 # 7 rounds, each a different market, top and bottom of the list alternating.
 read -r -a ROWS <<<"${ROWS:-BTC LTC ETH BCH BNB PAXG SOL}"
 # Seconds after Start: round k opens at OPEN0 + k·ROUND, Back follows BACK_AFTER later. The last
@@ -225,6 +228,7 @@ run() {
     read -r -a offsets <<<"$(python3 -c 'import random, sys; print(" ".join("%.3f" % random.uniform(0, float(sys.argv[1]) / 1000) for _ in range(int(sys.argv[2]))))' "$TAP_JITTER_MS" $((2 * ${#ROWS[@]})))"
     [ -n "${PROBE_DIR:-}" ] && echo "${offsets[*]}" >"$PROBE_DIR/$n.jitter"
   fi
+  "$FG" mark >"$FG_FILE"
   t0=$(python3 -c 'import time; print(time.time())')
   at() { # <seconds after Start>: sleep until then
     python3 -c 'import sys, time; d = float(sys.argv[1]) + float(sys.argv[2]) - time.time(); time.sleep(max(0, d))' "$t0" "$1"
@@ -254,6 +258,10 @@ run() {
 
 verify() {
   local probe n
+  if [ -f "$FG_FILE" ] && ! "$FG" check "$PKG" "$(cat "$FG_FILE")"; then
+    evidence "left the foreground (a pop-up or another app took input)"
+    exit 1
+  fi
   # The run may end a little after END_S (a backlog in jsCore at 4,000/s): give it up to 8 s.
   probe=$(wait_probe 16)
   if [ -z "$probe" ] || ! grep -q "^run=$APP_RUN;" <<<"$probe"; then

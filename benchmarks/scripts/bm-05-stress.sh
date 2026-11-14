@@ -11,9 +11,9 @@
 #   kept in <out-dir>/probe/ (<n>.txt, <n>.sent).
 # - A run fails if it ends on the asset detail (verify keeps the screen and the probe as evidence),
 #   or if its handler marks don't match the taps sent (count, and open/back in turn). The script
-#   stops at the first such failure. A run whose stream broke (the replay server saw more than one
-#   connection, or the probe a drop) isn't a tap result: it's logged as a transport problem, not
-#   counted, and the next run starts.
+#   stops at the first such failure. A run that was interrupted isn't a tap result: the stream broke
+#   (the replay server saw more than one connection, or the probe a drop), or the app left the
+#   foreground (foreground.sh). It's logged, not counted, and the next run starts.
 set -euo pipefail
 
 PKG="${1:?usage: bm-05-stress.sh <package> <runs> <out-dir> [run]}"
@@ -42,17 +42,17 @@ cycles=0
 transport=0
 for r in $(seq 1 "$RUNS"); do
   if ! "$STREAM" "$PKG" "$RUN" all >>"$OUT/stress.log" 2>&1; then
-    if tail -1 "$OUT/stress.log" | grep -qE "replay server: |: drops=[0-9]+ timeout="; then
+    if grep -qE "replay server: |: drops=[0-9]+ timeout=|left the foreground" <(tail -40 "$OUT/stress.log"); then
       transport=$((transport + 1))
-      echo "⚠ run $r: the stream broke ($(tail -1 "$OUT/stress.log" | sed 's/^✗ //')); not counted"
+      echo "⚠ run $r: interrupted ($(grep -E "^✗" "$OUT/stress.log" | tail -1 | sed 's/^✗ //')); not counted"
       continue
     fi
     echo "✗ run $r failed (see $OUT/stress.log and $OUT/probe/failures/)"
     tail -3 "$OUT/stress.log"
     exit 1
   fi
-  n=$(printf '%02d' "$r")
-  check=$(python3 - "$OUT/probe/$n.txt" "$OUT/probe/$n.sent" <<'PY'
+  f=$(ls "$OUT"/probe/[0-9]*.txt | tail -1) # verify's numbering skips runs that saved no probe
+  check=$(python3 - "$f" "${f%.txt}.sent" <<'PY'
 import re, sys
 probe, sent = open(sys.argv[1]).read().strip(), open(sys.argv[2]).read().split()
 field = lambda k: (re.search(rf'(?:^|;){k}=([^;]*)', probe) or [None, ''])[1]
@@ -76,4 +76,4 @@ PY
   fi
   echo "✓ run $r/$RUNS: $c cycles, every tap marked (total $cycles)"
 done
-echo "✓ $PKG $RUN renderOpt=${RENDER_OPT:-default}: $((RUNS - transport)) runs, $cycles open/Back cycles, none stuck ($transport not counted: the stream broke)"
+echo "✓ $PKG $RUN renderOpt=${RENDER_OPT:-default}: $((RUNS - transport)) runs, $cycles open/Back cycles, none stuck ($transport interrupted, not counted)"

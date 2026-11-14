@@ -15,6 +15,10 @@
 > which also measured BM-04's memory for the first time and fixed jsCore's bulk writes (see
 > BM-04); BM-04b and the memory follow-up come from `2026-10-11_mid-02`. Earlier sessions stay
 > below as history.
+>
+> **Invest rendering:** BM-05's H2 sessions (`2026-11-12_mid-02`, `2026-11-13_mid-01`) and its
+> follow-ups measured the rendering shipped at the time. Since ADR-0021 the lighter per-batch
+> rendering is the default in both builds. BM-09 and the final pass run on the app with it.
 
 ## TL;DR (so far)
 - **KMP pays off when the work happens where the data already is, and only results cross the
@@ -92,8 +96,8 @@
   p90 from ~44–54 ms to ~23–32 ms and the slow taps from 15–25 to 1–6 of 140, at no cost, and cut
   JS-thread CPU 5–6 points. By the rule it **helps** kmpCore and **helps partly** jsCore (one
   level fell in both sessions but missed p < 0.05 in one). A confirmatory test of that level,
-  added after the gate failed and binding (ADR-0021), passed (45 → 14 slow taps of 420), so it
-  ships.
+  added after the gate failed and binding (ADR-0021), passed (45 → 14 slow taps of 420), so it is
+  now the default rendering. The H2 sessions above measured the rendering shipped before it.
 - **Benchmarking found a kmpCore bug:** its live feed dropped about 1 trade in 2,000 at window
   deadlines. Fixed (`select`) and covered by a test that reproduces it.
 
@@ -446,9 +450,10 @@ alone was pre-registered (benchmarking.md §6, `4f3944e`, before any run):
 | `2026-11-14_mid-01` (before/after, session 2) | 19 → 2 of 140 | 0.0001 | better |
 | `2026-11-14_mid-02` (confirmatory, added after the gate failed) | 45 → 14 of 420 | 3.6 × 10⁻⁵ | **pass** |
 
-**The test passed, so the lighter rendering ships** in both builds, as its own change
-(`feature/invest-lighter-rendering`, after a stuck-tap check below; `renderOpt=off` stays as a
-perf-only switch back to the old rendering). jsCore's
+**The test passed, and the lighter rendering is now the app's default** in both builds, shipped as
+its own change (`feature/invest-lighter-rendering`) after the stuck-tap check below.
+`renderOpt=off` stays as a perf-only switch back to the old rendering, so this before/after can run
+again. jsCore's
 before/after verdict stays "helps partly", as the rule gave it. The test answers only the one
 criterion, once.
 - **Attempt 1 was stopped in its first block,** as the pre-registration requires. One renderOpt=on
@@ -778,4 +783,5 @@ For streams (BM-05), moving the parsing to Kotlin frees the JS thread (up to 9 p
 messages a second) without making the app feel faster. Unless the JS thread is already the
 bottleneck, render less per update first: that is most of the stream's cost in either
 architecture, and what the occasional slow tap waits behind. In the before/after, rendering less
-cut the Back taps' p90 by 18–31 ms in both builds, which moving the parsing never did.
+cut the Back taps' p90 by 18–31 ms in both builds, which moving the parsing never did. It's now
+the app's default (ADR-0021).
