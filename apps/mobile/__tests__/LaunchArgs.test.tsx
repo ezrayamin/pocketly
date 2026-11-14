@@ -45,10 +45,8 @@ describe('parseLaunchArgs (benchmarking.md §5.3)', () => {
     expect(() => parseLaunchArgs({ stream: 'idle', profile: 'yes' })).toThrow(/profile="yes"/);
   });
 
-  it('reads renderOpt as on or off (BM-05 rendering before/after)', () => {
-    expect(parseLaunchArgs({ renderOpt: 'on' })).toEqual({ renderOpt: true });
-    expect(parseLaunchArgs({ stream: 'replay-20', renderOpt: 'off' })).toEqual({ stream: 'replay-20', renderOpt: false });
-    expect(() => parseLaunchArgs({ renderOpt: 'true' })).toThrow(/renderOpt="true" must be on or off/);
+  it('rejects renderOpt: one rendering since ADR-0021, so a before/after run fails instead of measuring it twice', () => {
+    expect(() => parseLaunchArgs({ renderOpt: 'on' })).toThrow(/unknown launch argument "renderOpt"/);
   });
 
   it('reads trace only with a stream run (BM-05 diagnostic trace)', () => {

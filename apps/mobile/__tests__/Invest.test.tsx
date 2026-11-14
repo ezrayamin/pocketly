@@ -109,8 +109,8 @@ describe('Invest (F10, jsCore)', () => {
     }
   }, 10_000);
 
-  it('renderOpt=on: rows stream from the price store, pause under the detail and catch up on Back', async () => {
-    const tree = await renderApp({ skipLock: 'true', renderOpt: 'on' });
+  it('rows stream from the price store, pause under the detail and catch up on Back', async () => {
+    const tree = await renderApp({ skipLock: 'true' });
     await press(tree, 'tab-invest');
     await wait(600);
     for (const m of PRICE_MARKETS) expect(text(byId(tree, `invest-price-${m.code}`))).toMatch(/^\d{1,3}(,\d{3})*\.\d{2}$/);
@@ -126,9 +126,8 @@ describe('Invest (F10, jsCore)', () => {
     ReactTestRenderer.act(() => tree.unmount());
   });
 
-  // renderOpt=on: BM-05's rendering before/after (perf builds only); the detail must work the same.
-  it.each(['off', 'on'])('a market opens its detail: candles, 24h statistics, disabled trading, Back (renderOpt=%s)', async (renderOpt) => {
-    const tree = await renderApp({ skipLock: 'true', renderOpt });
+  it('a market opens its detail: candles, 24h statistics, disabled trading, Back', async () => {
+    const tree = await renderApp({ skipLock: 'true' });
     await press(tree, 'tab-invest');
     await wait(300);
     await press(tree, 'invest-row-PAXG');

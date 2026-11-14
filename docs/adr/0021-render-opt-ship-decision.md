@@ -1,6 +1,6 @@
 # ADR-0021: Shipping the lighter per-batch rendering is decided by one confirmatory test
 
-**Status:** Accepted · 2026-11-14 · Outcome: **pass**, the lighter rendering ships (`2026-11-14_mid-02`) · Builds on ADR-0019, ADR-0020 · Method: benchmarking.md §6, "BM-05 rendering before/after" and "BM-05 rendering confirmatory test"
+**Status:** Accepted · 2026-11-14 · Outcome: **pass** (`2026-11-14_mid-02`); shipped on `feature/invest-lighter-rendering` · Builds on ADR-0019, ADR-0020 · Method: benchmarking.md §6, "BM-05 rendering before/after" and "BM-05 rendering confirmatory test"
 
 ## Context
 
@@ -90,3 +90,21 @@ All 60 iterations were verified and all 840 taps have an Event Timing entry.
   take effect, cause unknown). It's kept as evidence in `attempt-1/` and wasn't counted.
 - **By Decision 3, the gate is met,** and the lighter rendering ships in both builds, in a separate
   change. jsCore's before/after verdict stays "helps partly" (Decision 1).
+
+## Shipped (`feature/invest-lighter-rendering`)
+
+- **One rendering in both builds.** What `renderOpt=on` switched on is now the only code:
+  - `priceStore` holds prices, and InvestProvider's state has no `prices` or `updatedAt`;
+  - rows and chips pause while the tab is covered;
+  - the detail draws `LiveCandleChart`, and the blocks a batch doesn't change are memoized.
+- **The switch is gone.** The `renderOpt` launch argument, `bench/renderOpt.ts` and the probe's
+  `renderOpt` field are removed. A launch with `renderOpt` now fails as an unknown argument, so
+  `RENDER_AB` runs need the APKs from the tags. The old `CandleChart` lives on only in
+  `LiveCandleChart.test.tsx`, as the reference the new chart must draw identically to.
+- **One difference from what was measured, with the same rendering.** The measured version wrapped
+  the whole batch in one `startTransition`. That updates 12 subscribers on the Invest tab, and React
+  logs a development warning on every batch for more than ten updates in one transition. Now each
+  subscriber starts its own transition (`useMarketPrice`, and the bench's `usePriceVersion`). They
+  all start in the same batch callback, and React gives every transition in one event the same lane
+  (`requestTransitionLane` in the RN 0.87 renderer resets it only in the next microtask). So they
+  render and commit together, as before. Release builds never showed the warning.

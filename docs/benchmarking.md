@@ -806,6 +806,10 @@ iOS has no equivalent yet.
   - **Reporting:** the report gives all three sessions for this criterion, session 1's miss
     included. It says that this test was added after the gate failed, and keeps the rule's
     "helps partly" for jsCore next to the test's outcome.
+  - **Outcome (2026-11-14, `2026-11-14_mid-02`): pass,** 45 → 14 slow taps of 420, p = 3.6 × 10⁻⁵,
+    in the second attempt (the first was stopped by the rule above). The lighter rendering ships
+    (ADR-0021): perf and release builds since have one rendering and reject `renderOpt`, so the
+    rendering before/after and this test are reproduced from their tags' APKs.
 - **BM-09** is reported as extra rows ("jsCore + profile", "kmpCore + profile"), not mixed into BM-01.
 
 ## 7. Results Storage

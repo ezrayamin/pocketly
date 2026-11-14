@@ -47,46 +47,6 @@ export const Sparkline = memo(function Sparkline({
   );
 });
 
-/**
- * FR-INV-02: candlesticks over volume bars (design: asset detail). The newest candle follows the
- * live price; the chart redraws at most once per batch (4×/s).
- */
-export const CandleChart = memo(function CandleChart({ candles, width, height = 220 }: { candles: PriceCandle[]; width: number; height?: number }) {
-  const shapes = useMemo(() => {
-    if (candles.length === 0 || width <= 0) return null;
-    const priceH = height * 0.74;
-    const volTop = height * 0.8;
-    const volH = height - volTop;
-    const lo = Math.min(...candles.map((c) => c.low));
-    const hi = Math.max(...candles.map((c) => c.high));
-    const span = Math.max(1, hi - lo);
-    const maxVol = Math.max(1, ...candles.map((c) => c.quoteVolume));
-    const step = width / candles.length;
-    const body = Math.max(1, step * 0.62);
-    const y = (p: number) => 4 + (1 - (p - lo) / span) * (priceH - 8);
-    return candles.map((c, i) => {
-      const up = c.close >= c.open;
-      const color = up ? colors.primary : colors.danger;
-      const x = i * step + step / 2;
-      const top = y(Math.max(c.open, c.close));
-      const bottom = y(Math.min(c.open, c.close));
-      const vh = (c.quoteVolume / maxVol) * volH;
-      return (
-        <React.Fragment key={c.t}>
-          <Line x1={x} x2={x} y1={y(c.high)} y2={y(c.low)} stroke={color} strokeWidth={1} />
-          <Rect x={x - body / 2} y={top} width={body} height={Math.max(1, bottom - top)} fill={color} />
-          <Rect x={x - body / 2} y={height - vh} width={body} height={vh} fill={color} opacity={0.35} />
-        </React.Fragment>
-      );
-    });
-  }, [candles, width, height]);
-  return (
-    <Svg width={width} height={height} testID="invest-candle-chart" accessibilityLabel={`Price chart, ${candles.length} candles`}>
-      {shapes}
-    </Svg>
-  );
-});
-
 /** Where a chart's candles go: the price and volume scales and the slot width. */
 interface ChartGeometry {
   width: number;
@@ -97,7 +57,7 @@ interface ChartGeometry {
   maxVol: number;
 }
 
-/** One candle (wick, body, volume bar) in slot `i`: `CandleChart`'s drawing, for `LiveCandleChart`. */
+/** One candle (wick, body, volume bar) in slot `i`. */
 function candleShape(c: PriceCandle, i: number, g: ChartGeometry) {
   const priceH = g.height * 0.74;
   const volH = g.height - g.height * 0.8;
@@ -127,11 +87,11 @@ const PastCandles = memo(function PastCandles({ candles, width, height, count, l
 });
 
 /**
- * The same chart as `CandleChart` with the newest candle at the live `price`, drawn so that a batch
- * redraws only that candle (BM-05 rendering before/after, `renderOpt=on`). `candles` is the loaded
- * history, unchanged between batches. The scales are those of the history with the live candle in
- * it, as in `CandleChart`; they change, and the past candles with them, only when the live price
- * leaves the history's range.
+ * FR-INV-02: candlesticks over volume bars (design: asset detail), the newest candle at the live
+ * `price`. A batch redraws only that candle (ADR-0021): `candles` is the loaded history, unchanged
+ * between batches, and the past candles are memoized. The scales are those of the history with the
+ * live candle in it; they change, and the past candles with them, only when the live price leaves
+ * the history's range.
  */
 export const LiveCandleChart = memo(function LiveCandleChart({ candles, price, width, height = 220 }: { candles: PriceCandle[]; price?: number; width: number; height?: number }) {
   const base = useMemo(

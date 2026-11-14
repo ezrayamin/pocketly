@@ -32,7 +32,8 @@
 # diagnostic trace markers; bm-05-trace.sh only, never in a measured session), TAP_JITTER_MS (the
 # jittered-tap check only, §6: each tap moved later by a uniform random 0–TAP_JITTER_MS; offsets
 # saved as <n>.jitter in PROBE_DIR), RENDER_OPT (on | off: launch with `renderOpt=<value>`, the
-# rendering before/after, §6; verify fails unless the probe reports the same), PROFILE (set: launch
+# rendering before/after, §6; verify fails unless the probe reports the same; perf builds from before
+# ADR-0021 only, later ones reject it), PROFILE (set: launch
 # with `profile=true`, Hermes's sampling profiler around the run; a diagnostic only).
 set -euo pipefail
 

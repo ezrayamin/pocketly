@@ -3,7 +3,7 @@ import { Animated, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { StreamBenchPanel, renderOptOn, streamTap, useTraceRender } from '@pocketly/bench-app';
+import { StreamBenchPanel, streamTap, useTraceRender } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceStats } from '@pocketly/core-contract';
 import { AppHeader } from '../../components/AppHeader';
@@ -21,7 +21,9 @@ import { priceStore, useMarketPrice } from './priceStore';
  * F10 Invest tab (FR-INV-01, FR-INV-03; design: "Live Market Stream"): the ten markets with a
  * sparkline, the live price in USDT that flashes green or red, and the 24h change. While the
  * connection is down the prices are greyed with "Last updated". Trading is "Coming soon"
- * (ADR-0019 §9). Opening the tab starts the shared stream (ADR-0019 §8).
+ * (ADR-0019 §9). Opening the tab starts the shared stream (ADR-0019 §8). Each row and chip reads
+ * its own market from priceStore and pauses while the tab is covered, so a batch re-renders only
+ * the prices that changed on screen (ADR-0021).
  */
 
 /** hh:mm:ss on the device clock (prices move by the second). */
@@ -31,7 +33,7 @@ export function formatClock(ms: number): string {
 }
 
 /** A row's avatar, code, live dot and name: the part of a row that a price batch doesn't change. */
-function RowIdentity({ code, name, index, stale }: { code: string; name: string; index: number; stale: boolean }) {
+const RowIdentity = memo(function RowIdentity({ code, name, index, stale }: { code: string; name: string; index: number; stale: boolean }) {
   return (
     <>
       <MarketAvatar code={code} index={index} />
@@ -46,9 +48,7 @@ function RowIdentity({ code, name, index, stale }: { code: string; name: string;
       </View>
     </>
   );
-}
-/** BM-05 rendering before/after (renderOpt=on): the identity skips the batch's re-render. */
-const MemoRowIdentity = memo(RowIdentity);
+});
 
 const MarketRow = memo(function MarketRow({
   code,
@@ -98,8 +98,7 @@ const MarketRow = memo(function MarketRow({
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, styles.flash, { backgroundColor: up.current ? colors.primaryDim : colors.dangerDim, opacity: flash }]}
       />
-      {/* renderOpt off calls RowIdentity as a function: the same elements, inline, as shipped. */}
-      {renderOptOn() ? <MemoRowIdentity code={code} name={name} index={index} stale={stale} /> : RowIdentity({ code, name, index, stale })}
+      <RowIdentity code={code} name={name} index={index} stale={stale} />
       <Sparkline closes={spark ?? []} live={price} up={positive} />
       <View style={styles.prices}>
         <Text style={[styles.price, stale && styles.stale]} testID={`invest-price-${code}`}>
@@ -118,17 +117,17 @@ const MarketRow = memo(function MarketRow({
 });
 
 /**
- * BM-05 rendering before/after (renderOpt=on): a row that reads its own market from priceStore, so
- * a batch re-renders the rows whose price changed and not the screen; paused while the screen is
- * covered (the asset detail on top), so nothing under the detail renders.
+ * A row that reads its own market from priceStore, so a batch re-renders the rows whose price
+ * changed and not the screen; paused while the tab is covered (the asset detail on top, or another
+ * tab), so nothing hidden renders.
  */
 const LiveMarketRow = memo(function LiveMarketRow(props: Omit<React.ComponentProps<typeof MarketRow>, 'price'>) {
-  const price = useMarketPrice(props.code, { enabled: true, paused: !useIsFocused() });
+  const price = useMarketPrice(props.code, { paused: !useIsFocused() });
   return <MarketRow {...props} price={price} />;
 });
 
 const LiveTickerChip = memo(function LiveTickerChip({ code, stats }: { code: string; stats?: PriceStats }) {
-  const price = useMarketPrice(code, { enabled: true, paused: !useIsFocused() });
+  const price = useMarketPrice(code, { paused: !useIsFocused() });
   return <TickerChip code={code} price={price} stats={stats} />;
 });
 
@@ -152,8 +151,8 @@ export function InvestScreen() {
   const { state, start, reloadInfo } = useInvest();
   useEffect(start, [start]);
   const stale = state.connection !== 'LIVE';
-  const opt = renderOptOn(); // BM-05 rendering before/after (perf builds): rows and chips read priceStore
-  const updatedAt = opt ? priceStore.updatedAt() : state.updatedAt;
+  // Read on each render: the banner shows only while reconnecting, a connection change re-renders this.
+  const updatedAt = priceStore.updatedAt();
   const open = React.useCallback(
     (code: string) => {
       streamTap('open'); // BM-05 tap mark (perf builds; a no-op in release)
@@ -178,13 +177,9 @@ export function InvestScreen() {
         {state.infoError && <NoticeBanner notice={state.infoError} retrying={state.loadingInfo} onRetry={reloadInfo} testIdPrefix="invest-info" />}
 
         <View style={styles.chips}>
-          {['BTC', 'ETH'].map((code) =>
-            opt ? (
-              <LiveTickerChip key={code} code={code} stats={state.stats[code]} />
-            ) : (
-              <TickerChip key={code} code={code} price={state.prices[code]} stats={state.stats[code]} />
-            ),
-          )}
+          {['BTC', 'ETH'].map((code) => (
+            <LiveTickerChip key={code} code={code} stats={state.stats[code]} />
+          ))}
         </View>
 
         <View style={styles.section}>
@@ -194,32 +189,18 @@ export function InvestScreen() {
             <Text style={styles.sectionRight}>Price · 24h (USDT)</Text>
           </View>
           <View style={styles.list}>
-            {PRICE_MARKETS.map((m, i) =>
-              opt ? (
-                <LiveMarketRow
-                  key={m.code}
-                  code={m.code}
-                  name={m.name}
-                  index={i}
-                  stats={state.stats[m.code]}
-                  spark={state.sparks[m.code]}
-                  stale={stale}
-                  onPress={open}
-                />
-              ) : (
-                <MarketRow
-                  key={m.code}
-                  code={m.code}
-                  name={m.name}
-                  index={i}
-                  price={state.prices[m.code]}
-                  stats={state.stats[m.code]}
-                  spark={state.sparks[m.code]}
-                  stale={stale}
-                  onPress={open}
-                />
-              ),
-            )}
+            {PRICE_MARKETS.map((m, i) => (
+              <LiveMarketRow
+                key={m.code}
+                code={m.code}
+                name={m.name}
+                index={i}
+                stats={state.stats[m.code]}
+                spark={state.sparks[m.code]}
+                stale={stale}
+                onPress={open}
+              />
+            ))}
           </View>
         </View>
 

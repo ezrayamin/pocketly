@@ -443,7 +443,7 @@ alone was pre-registered (benchmarking.md §6, `4f3944e`, before any run):
 | `2026-11-14_mid-01` (before/after, session 2) | 19 → 2 of 140 | 0.0001 | better |
 | `2026-11-14_mid-02` (confirmatory, added after the gate failed) | 45 → 14 of 420 | 3.6 × 10⁻⁵ | **pass** |
 
-**The test passed, so the lighter rendering ships** in both builds, as its own change. jsCore's
+**The test passed, so the lighter rendering ships** in both builds, as its own change (`feature/invest-lighter-rendering`; perf builds since reject `renderOpt`). jsCore's
 before/after verdict stays "helps partly", as the rule gave it. The test answers only the one
 criterion, once.
 - **Attempt 1 was stopped in its first block,** as the pre-registration requires. One renderOpt=on
