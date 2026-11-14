@@ -1,0 +1,25 @@
+BM-05 replay server on :8765: 20000 messages over 20000 ms (100/s × 10 markets)
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 2.85 ms, max 16.52 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 2.19 ms, max 18.98 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 1.2 ms, max 12.08 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 1.48 ms, max 21.64 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 1.23 ms, max 10.93 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 1.22 ms, max 9.95 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 1.2 ms, max 15.28 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 1.22 ms, max 8.42 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 1.18 ms, max 12.82 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 1.45 ms, max 20.42 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 1.9 ms, max 58.8 ms
+▸ connection /stream?streams=btcusdt@trade/ethusdt@trade/bnbusdt@trade/solusdt@trade/paxgusdt@trade/bchusdt@trade/ltcusdt@trade/aaveusdt@trade/linkusdt@trade/avaxusdt@trade
+  sent 20000 messages, late p99 1.5 ms, max 25.53 ms

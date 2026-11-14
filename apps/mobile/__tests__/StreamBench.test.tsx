@@ -12,7 +12,7 @@ import App from '../App';
 import { core } from '../src/core';
 import { parseLaunchArgs } from '../src/launchArgs';
 import { bench } from '../src/bench/benchCore';
-import { expectedMessages, resetStreamBench } from '../src/bench/streamBench';
+import { benchHistory, expectedMessages, fitHistory, resetStreamBench } from '../src/bench/streamBench';
 
 type Tree = ReactTestRenderer.ReactTestRenderer;
 const MARKETS = PRICE_MARKETS.map((m) => m.code);
@@ -58,9 +58,14 @@ describe('BM-05 stream bench on the Invest tab', () => {
   let subscribe: jest.SpyInstance;
   let history: jest.SpyInstance;
   let stats: jest.SpyInstance;
+  let fetchMock: jest.Mock;
+  const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
     onBatch = undefined;
+    // Replay runs fit the detail's history to the feed's range from the replay server (/bench/range).
+    fetchMock = jest.fn(async () => ({ ok: true, status: 200, json: async () => Object.fromEntries(MARKETS.map((c) => [c, [1_000_00, 2_000_00]])) }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
     subscribe = jest.spyOn(core, 'subscribePrices').mockImplementation((_symbols, cb): Subscription => {
       onBatch = cb;
       return { unsubscribe: () => {} };
@@ -72,7 +77,20 @@ describe('BM-05 stream bench on the Invest tab', () => {
     subscribe.mockRestore();
     history.mockRestore();
     stats.mockRestore();
+    globalThis.fetch = originalFetch;
     resetStreamBench();
+  });
+
+  it('fitHistory maps the candles onto the feed range, shapes kept', () => {
+    const candles = [
+      { t: 1, open: 10, high: 14, low: 8, close: 12, quoteVolume: 5 },
+      { t: 2, open: 12, high: 20, low: 11, close: 18, quoteVolume: 7 },
+    ];
+    // history 8–20 onto 100–220: × 10 from 8
+    expect(fitHistory(candles, 100, 220)).toEqual([
+      { t: 1, open: 120, high: 160, low: 100, close: 140, quoteVolume: 5 },
+      { t: 2, open: 140, high: 220, low: 130, close: 200, quoteVolume: 7 },
+    ]);
   });
 
   it('accepts only the seven runs as a launch argument', () => {
@@ -95,6 +113,11 @@ describe('BM-05 stream bench on the Invest tab', () => {
     expect(stats).toHaveBeenCalledWith(expect.any(Array), 'SIMULATED');
     expect(history.mock.calls.every((c) => c[2] === 'SIMULATED')).toBe(true);
     expect(history.mock.calls.filter((c) => c[1] === 'DAY').map((c) => c[0]).sort()).toEqual([...MARKETS].sort());
+    // …fitted to the feed's own range, so the live price stays inside the chart's scale (§6).
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/^http:\/\/localhost:8765\/bench\/range\?symbols=/);
+    const fitted = benchHistory('BTC', 'DAY')!;
+    expect(Math.min(...fitted.map((c) => c.low))).toBe(1_000_00);
+    expect(Math.max(...fitted.map((c) => c.high))).toBe(2_000_00);
 
     await press(tree, 'stream-start');
     expect(subscribe).toHaveBeenCalledTimes(1);

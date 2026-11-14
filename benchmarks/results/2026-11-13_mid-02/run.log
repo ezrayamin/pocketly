@@ -1,0 +1,1056 @@
+wrote benchmarks/results/2026-11-13_mid-02/device.json
+▸ idle: calibration + warm-up (not recorded)
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-13_mid-02/bm-05-idle/coords-jsCore.txt
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20006 gapMax=0.0 
+✓ com.pocketly.kmp: calibrated 9 controls → benchmarks/results/2026-11-13_mid-02/bm-05-idle/coords-kmpCore.txt
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20007 gapMax=0.0 
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20008 gapMax=0.0 
+▸ idle block 1/5 jsCore renderOpt=off × 2
+  battery 34.5 °C
+[23:08:28] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:08:28] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:08:28] ℹ️  Running iteration 1/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:08:59] ✅  Finished iteration 1/2 in 22029.665915966034ms (0 retry so far)
+[23:08:59] ℹ️  Running iteration 2/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20008 gapMax=0.0 
+
+[23:09:30] ✅  Finished iteration 2/2 in 21995.83291697502ms (0 retry so far)
+[23:09:30] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/01-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/01-jsCore-off.json
+▸ idle block 1/5 jsCore renderOpt=on × 2
+  battery 35.0 °C
+[23:09:32] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:09:32] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:09:32] ℹ️  Running iteration 1/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20017 gapMax=0.0 
+
+[23:10:04] ✅  Finished iteration 1/2 in 22012.036374926567ms (0 retry so far)
+[23:10:04] ℹ️  Running iteration 2/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:10:35] ✅  Finished iteration 2/2 in 22008.37691605091ms (0 retry so far)
+[23:10:35] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/01-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/01-jsCore-on.json
+▸ idle block 1/5 kmpCore renderOpt=off × 2
+  battery 35.0 °C
+[23:10:36] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:10:36] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:10:37] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20012 gapMax=0.0 
+
+[23:11:08] ✅  Finished iteration 1/2 in 21988.28624999523ms (0 retry so far)
+[23:11:08] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20011 gapMax=0.0 
+
+[23:11:39] ✅  Finished iteration 2/2 in 22015.103458046913ms (0 retry so far)
+[23:11:39] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/01-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/01-kmpCore-off.json
+▸ idle block 1/5 kmpCore renderOpt=on × 2
+  battery 35.0 °C
+[23:11:40] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:11:40] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:11:40] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:12:11] ✅  Finished iteration 1/2 in 22000.844582915306ms (0 retry so far)
+[23:12:11] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:12:42] ✅  Finished iteration 2/2 in 22004.714791059494ms (0 retry so far)
+[23:12:42] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/01-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/01-kmpCore-on.json
+▸ idle block 2/5 jsCore renderOpt=on × 2
+  battery 35.0 °C
+[23:12:43] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:12:43] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:12:44] ℹ️  Running iteration 1/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20011 gapMax=0.0 
+
+[23:13:15] ✅  Finished iteration 1/2 in 21997.11266696453ms (0 retry so far)
+[23:13:15] ℹ️  Running iteration 2/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20010 gapMax=0.0 
+
+[23:13:46] ✅  Finished iteration 2/2 in 22018.444959044456ms (0 retry so far)
+[23:13:46] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/02-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/02-jsCore-on.json
+▸ idle block 2/5 jsCore renderOpt=off × 2
+  battery 35.0 °C
+[23:13:47] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:13:47] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:13:47] ℹ️  Running iteration 1/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20013 gapMax=0.0 
+
+[23:14:18] ✅  Finished iteration 1/2 in 22022.374583005905ms (0 retry so far)
+[23:14:18] ℹ️  Running iteration 2/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20011 gapMax=0.0 
+
+[23:14:49] ✅  Finished iteration 2/2 in 22012.333292007446ms (0 retry so far)
+[23:14:49] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/02-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/02-jsCore-off.json
+▸ idle block 2/5 kmpCore renderOpt=on × 2
+  battery 35.2 °C
+[23:14:50] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:14:50] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:14:51] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20012 gapMax=0.0 
+
+[23:15:22] ✅  Finished iteration 1/2 in 22000.200749993324ms (0 retry so far)
+[23:15:22] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20011 gapMax=0.0 
+
+[23:15:53] ✅  Finished iteration 2/2 in 22009.139042019844ms (0 retry so far)
+[23:15:53] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/02-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/02-kmpCore-on.json
+▸ idle block 2/5 kmpCore renderOpt=off × 2
+  battery 35.3 °C
+[23:15:54] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:15:54] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:15:54] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20011 gapMax=0.0 
+
+[23:16:25] ✅  Finished iteration 1/2 in 22010.228207945824ms (0 retry so far)
+[23:16:25] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20012 gapMax=0.0 
+
+[23:16:56] ✅  Finished iteration 2/2 in 22031.42333292961ms (0 retry so far)
+[23:16:56] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/02-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/02-kmpCore-off.json
+▸ idle block 3/5 jsCore renderOpt=off × 2
+  battery 35.3 °C
+[23:16:58] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:16:58] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:16:58] ℹ️  Running iteration 1/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:17:30] ✅  Finished iteration 1/2 in 22025.850499987602ms (0 retry so far)
+[23:17:30] ℹ️  Running iteration 2/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20012 gapMax=0.0 
+
+[23:18:01] ✅  Finished iteration 2/2 in 22009.115792036057ms (0 retry so far)
+[23:18:01] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/03-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/03-jsCore-off.json
+▸ idle block 3/5 jsCore renderOpt=on × 2
+  battery 35.4 °C
+[23:18:02] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:18:02] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:18:03] ℹ️  Running iteration 1/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20011 gapMax=0.0 
+
+[23:18:34] ✅  Finished iteration 1/2 in 21988.644250035286ms (0 retry so far)
+[23:18:34] ℹ️  Running iteration 2/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20011 gapMax=0.0 
+
+[23:19:05] ✅  Finished iteration 2/2 in 22021.274667024612ms (0 retry so far)
+[23:19:05] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/03-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/03-jsCore-on.json
+▸ idle block 3/5 kmpCore renderOpt=off × 2
+  battery 35.4 °C
+[23:19:06] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:19:07] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:19:07] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20011 gapMax=0.0 
+
+[23:19:38] ✅  Finished iteration 1/2 in 21995.9041659832ms (0 retry so far)
+[23:19:38] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20012 gapMax=0.0 
+
+[23:20:09] ✅  Finished iteration 2/2 in 22000.458915948868ms (0 retry so far)
+[23:20:09] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/03-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/03-kmpCore-off.json
+▸ idle block 3/5 kmpCore renderOpt=on × 2
+  battery 35.4 °C
+[23:20:10] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:20:10] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:20:10] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20011 gapMax=0.0 
+
+[23:20:41] ✅  Finished iteration 1/2 in 21974.78304195404ms (0 retry so far)
+[23:20:41] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:21:12] ✅  Finished iteration 2/2 in 21999.799792051315ms (0 retry so far)
+[23:21:12] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/03-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/03-kmpCore-on.json
+▸ idle block 4/5 jsCore renderOpt=on × 2
+  battery 35.5 °C
+[23:21:13] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:21:13] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:21:14] ℹ️  Running iteration 1/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:21:45] ✅  Finished iteration 1/2 in 21983.73912501335ms (0 retry so far)
+[23:21:45] ℹ️  Running iteration 2/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20010 gapMax=0.0 
+
+[23:22:16] ✅  Finished iteration 2/2 in 21993.745125055313ms (0 retry so far)
+[23:22:16] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/04-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/04-jsCore-on.json
+▸ idle block 4/5 jsCore renderOpt=off × 2
+  battery 35.4 °C
+[23:22:17] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:22:17] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:22:17] ℹ️  Running iteration 1/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20008 gapMax=0.0 
+
+[23:22:48] ✅  Finished iteration 1/2 in 21998.364542007446ms (0 retry so far)
+[23:22:48] ℹ️  Running iteration 2/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20012 gapMax=0.0 
+
+[23:23:19] ✅  Finished iteration 2/2 in 21996.904375076294ms (0 retry so far)
+[23:23:19] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/04-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/04-jsCore-off.json
+▸ idle block 4/5 kmpCore renderOpt=on × 2
+  battery 35.4 °C
+[23:23:20] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:23:20] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:23:21] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20010 gapMax=0.0 
+
+[23:23:51] ✅  Finished iteration 1/2 in 22006.530166983604ms (0 retry so far)
+[23:23:51] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20015 gapMax=0.0 
+
+[23:24:22] ✅  Finished iteration 2/2 in 22003.76241707802ms (0 retry so far)
+[23:24:22] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/04-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/04-kmpCore-on.json
+▸ idle block 4/5 kmpCore renderOpt=off × 2
+  battery 35.5 °C
+[23:24:23] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:24:23] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:24:24] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:24:55] ✅  Finished iteration 1/2 in 21986.76087498665ms (0 retry so far)
+[23:24:55] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20010 gapMax=0.0 
+
+[23:25:26] ✅  Finished iteration 2/2 in 21999.28204202652ms (0 retry so far)
+[23:25:26] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/04-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/04-kmpCore-off.json
+▸ idle block 5/5 jsCore renderOpt=off × 2
+  battery 35.6 °C
+[23:25:26] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:25:27] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:25:27] ℹ️  Running iteration 1/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:25:58] ✅  Finished iteration 1/2 in 22001.024833083153ms (0 retry so far)
+[23:25:58] ℹ️  Running iteration 2/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20008 gapMax=0.0 
+
+[23:26:30] ✅  Finished iteration 2/2 in 22024.042334079742ms (0 retry so far)
+[23:26:30] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/05-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/05-jsCore-off.json
+▸ idle block 5/5 jsCore renderOpt=on × 2
+  battery 35.6 °C
+[23:26:30] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:26:31] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:26:31] ℹ️  Running iteration 1/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:27:02] ✅  Finished iteration 1/2 in 21995.17108297348ms (0 retry so far)
+[23:27:02] ℹ️  Running iteration 2/2
+✓ com.pocketly.js idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:27:33] ✅  Finished iteration 2/2 in 21986.070916056633ms (0 retry so far)
+[23:27:33] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/05-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/05-jsCore-on.json
+▸ idle block 5/5 kmpCore renderOpt=off × 2
+  battery 35.6 °C
+[23:27:35] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:27:35] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:27:35] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:28:07] ✅  Finished iteration 1/2 in 22005.841874957085ms (0 retry so far)
+[23:28:07] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20010 gapMax=0.0 
+
+[23:28:38] ✅  Finished iteration 2/2 in 21995.96395802498ms (0 retry so far)
+[23:28:38] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/05-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/05-kmpCore-off.json
+▸ idle block 5/5 kmpCore renderOpt=on × 2
+  battery 35.6 °C
+[23:28:38] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:28:39] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:28:39] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20013 gapMax=0.0 
+
+[23:29:10] ✅  Finished iteration 1/2 in 21999.791542053223ms (0 retry so far)
+[23:29:10] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp idle: expected=0 parsed=0 rejected=0 endAt=20009 gapMax=0.0 
+
+[23:29:41] ✅  Finished iteration 2/2 in 21991.682916998863ms (0 retry so far)
+[23:29:41] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-idle/05-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-idle/05-kmpCore-on.json
+▸ raw results in benchmarks/results/2026-11-13_mid-02/bm-05-idle
+▸ replay-20: calibration + warm-up (not recorded)
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/coords-jsCore.txt
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20324 gapMax=317.4 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20279 gapMax=293.6 
+✓ com.pocketly.kmp: calibrated 9 controls → benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/coords-kmpCore.txt
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20281 gapMax=318.7 
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20278 gapMax=284.7 
+▸ replay-20 block 1/5 jsCore renderOpt=off × 2
+  battery 35.1 °C
+[23:33:02] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:33:02] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:33:02] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20298 gapMax=330.1 
+
+[23:33:34] ✅  Finished iteration 1/2 in 21986.053791999817ms (0 retry so far)
+[23:33:34] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20288 gapMax=324.6 
+
+[23:34:05] ✅  Finished iteration 2/2 in 22003.1539580822ms (0 retry so far)
+[23:34:05] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/01-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/01-jsCore-off.json
+▸ replay-20 block 1/5 jsCore renderOpt=on × 2
+  battery 35.3 °C
+[23:34:06] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:34:07] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:34:07] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20272 gapMax=310.7 
+
+[23:34:39] ✅  Finished iteration 1/2 in 22231.325415968895ms (0 retry so far)
+[23:34:39] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20276 gapMax=296.8 
+
+[23:35:10] ✅  Finished iteration 2/2 in 21996.4715000391ms (0 retry so far)
+[23:35:10] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/01-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/01-jsCore-on.json
+▸ replay-20 block 1/5 kmpCore renderOpt=off × 2
+  battery 35.4 °C
+[23:35:11] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:35:11] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:35:12] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20280 gapMax=314.0 
+
+[23:35:43] ✅  Finished iteration 1/2 in 22010.506416082382ms (0 retry so far)
+[23:35:43] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20259 gapMax=300.7 
+
+[23:36:14] ✅  Finished iteration 2/2 in 21989.675292015076ms (0 retry so far)
+[23:36:14] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/01-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/01-kmpCore-off.json
+▸ replay-20 block 1/5 kmpCore renderOpt=on × 2
+  battery 35.4 °C
+[23:36:15] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:36:15] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:36:16] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20262 gapMax=294.4 
+
+[23:36:47] ✅  Finished iteration 1/2 in 21983.31175005436ms (0 retry so far)
+[23:36:47] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20259 gapMax=295.8 
+
+[23:37:18] ✅  Finished iteration 2/2 in 22000.4029160738ms (0 retry so far)
+[23:37:18] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/01-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/01-kmpCore-on.json
+▸ replay-20 block 2/5 jsCore renderOpt=on × 2
+  battery 35.6 °C
+[23:37:19] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:37:19] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:37:19] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20277 gapMax=323.6 
+
+[23:37:51] ✅  Finished iteration 1/2 in 22002.9558750391ms (0 retry so far)
+[23:37:51] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20287 gapMax=307.2 
+
+[23:38:22] ✅  Finished iteration 2/2 in 21993.714542031288ms (0 retry so far)
+[23:38:22] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/02-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/02-jsCore-on.json
+▸ replay-20 block 2/5 jsCore renderOpt=off × 2
+  battery 35.6 °C
+[23:38:22] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:38:23] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:38:23] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20275 gapMax=348.2 
+
+[23:38:54] ✅  Finished iteration 1/2 in 21997.759915947914ms (0 retry so far)
+[23:38:54] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20277 gapMax=328.3 
+
+[23:39:25] ✅  Finished iteration 2/2 in 22030.099915981293ms (0 retry so far)
+[23:39:25] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/02-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/02-jsCore-off.json
+▸ replay-20 block 2/5 kmpCore renderOpt=on × 2
+  battery 35.8 °C
+[23:39:26] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:39:26] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:39:26] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20274 gapMax=296.4 
+
+[23:39:57] ✅  Finished iteration 1/2 in 22019.144250035286ms (0 retry so far)
+[23:39:57] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20273 gapMax=305.5 
+
+[23:40:30] ✅  Finished iteration 2/2 in 22012.638915896416ms (0 retry so far)
+[23:40:30] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/02-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/02-kmpCore-on.json
+▸ replay-20 block 2/5 kmpCore renderOpt=off × 2
+  battery 36.0 °C
+[23:40:30] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:40:31] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:40:31] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20274 gapMax=329.7 
+
+[23:41:02] ✅  Finished iteration 1/2 in 21997.478249907494ms (0 retry so far)
+[23:41:02] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20280 gapMax=345.7 
+
+[23:41:33] ✅  Finished iteration 2/2 in 22001.757624983788ms (0 retry so far)
+[23:41:33] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/02-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/02-kmpCore-off.json
+▸ replay-20 block 3/5 jsCore renderOpt=off × 2
+  battery 36.1 °C
+[23:41:34] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:41:35] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:41:35] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20289 gapMax=348.3 
+
+[23:42:06] ✅  Finished iteration 1/2 in 21987.35608291626ms (0 retry so far)
+[23:42:06] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20276 gapMax=323.2 
+
+[23:42:37] ✅  Finished iteration 2/2 in 22046.491540908813ms (0 retry so far)
+[23:42:37] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/03-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/03-jsCore-off.json
+▸ replay-20 block 3/5 jsCore renderOpt=on × 2
+  battery 36.2 °C
+[23:42:39] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:42:39] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:42:39] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20286 gapMax=312.9 
+
+[23:43:10] ✅  Finished iteration 1/2 in 21991.260167002678ms (0 retry so far)
+[23:43:10] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20290 gapMax=293.4 
+
+[23:43:42] ✅  Finished iteration 2/2 in 21950.43900001049ms (0 retry so far)
+[23:43:42] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/03-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/03-jsCore-on.json
+▸ replay-20 block 3/5 kmpCore renderOpt=off × 2
+  battery 36.2 °C
+[23:43:43] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:43:43] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:43:43] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20277 gapMax=315.3 
+
+[23:44:14] ✅  Finished iteration 1/2 in 21986.648083925247ms (0 retry so far)
+[23:44:14] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20276 gapMax=313.2 
+
+[23:44:46] ✅  Finished iteration 2/2 in 21991.859375ms (0 retry so far)
+[23:44:46] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/03-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/03-kmpCore-off.json
+▸ replay-20 block 3/5 kmpCore renderOpt=on × 2
+  battery 36.2 °C
+[23:44:46] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:44:47] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:44:47] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20274 gapMax=304.1 
+
+[23:45:18] ✅  Finished iteration 1/2 in 21993.89029109478ms (0 retry so far)
+[23:45:18] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20280 gapMax=283.6 
+
+[23:45:49] ✅  Finished iteration 2/2 in 22020.073457956314ms (0 retry so far)
+[23:45:49] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/03-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/03-kmpCore-on.json
+▸ replay-20 block 4/5 jsCore renderOpt=on × 2
+  battery 36.2 °C
+[23:45:50] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:45:50] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:45:56] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20292 gapMax=297.5 
+
+[23:46:27] ✅  Finished iteration 1/2 in 22079.99474990368ms (0 retry so far)
+[23:46:27] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20274 gapMax=305.4 
+
+[23:46:59] ✅  Finished iteration 2/2 in 22017.999209046364ms (0 retry so far)
+[23:46:59] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/04-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/04-jsCore-on.json
+▸ replay-20 block 4/5 jsCore renderOpt=off × 2
+  battery 36.3 °C
+[23:46:59] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:47:00] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:47:00] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20275 gapMax=327.0 
+
+[23:47:31] ✅  Finished iteration 1/2 in 22000.60787498951ms (0 retry so far)
+[23:47:31] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20287 gapMax=317.4 
+
+[23:48:02] ✅  Finished iteration 2/2 in 21996.933541059494ms (0 retry so far)
+[23:48:02] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/04-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/04-jsCore-off.json
+▸ replay-20 block 4/5 kmpCore renderOpt=on × 2
+  battery 36.4 °C
+[23:48:03] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:48:03] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:48:04] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20275 gapMax=328.2 
+
+[23:48:35] ✅  Finished iteration 1/2 in 22000.623958945274ms (0 retry so far)
+[23:48:35] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20272 gapMax=294.3 
+
+[23:49:06] ✅  Finished iteration 2/2 in 22002.15433394909ms (0 retry so far)
+[23:49:06] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/04-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/04-kmpCore-on.json
+▸ replay-20 block 4/5 kmpCore renderOpt=off × 2
+  battery 36.5 °C
+[23:49:07] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:49:07] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:49:07] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20272 gapMax=318.2 
+
+[23:49:38] ✅  Finished iteration 1/2 in 22024.2757499218ms (0 retry so far)
+[23:49:38] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20278 gapMax=355.3 
+
+[23:50:10] ✅  Finished iteration 2/2 in 21993.514292001724ms (0 retry so far)
+[23:50:10] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/04-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/04-kmpCore-off.json
+▸ replay-20 block 5/5 jsCore renderOpt=off × 2
+  battery 36.4 °C
+[23:50:11] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:50:11] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:50:11] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20282 gapMax=329.0 
+
+[23:50:42] ✅  Finished iteration 1/2 in 21898.161666035652ms (0 retry so far)
+[23:50:42] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20272 gapMax=309.9 
+
+[23:51:13] ✅  Finished iteration 2/2 in 21982.762791991234ms (0 retry so far)
+[23:51:13] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/05-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/05-jsCore-off.json
+▸ replay-20 block 5/5 jsCore renderOpt=on × 2
+  battery 36.5 °C
+[23:51:14] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:51:14] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:51:15] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20278 gapMax=286.9 
+
+[23:51:46] ✅  Finished iteration 1/2 in 21993.245666980743ms (0 retry so far)
+[23:51:46] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20285 gapMax=301.1 
+
+[23:52:17] ✅  Finished iteration 2/2 in 22009.318707942963ms (0 retry so far)
+[23:52:17] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/05-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/05-jsCore-on.json
+▸ replay-20 block 5/5 kmpCore renderOpt=off × 2
+  battery 36.5 °C
+[23:52:18] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:52:18] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:52:18] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20278 gapMax=315.0 
+
+[23:52:50] ✅  Finished iteration 1/2 in 22001.286375045776ms (0 retry so far)
+[23:52:50] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20275 gapMax=309.9 
+
+[23:53:21] ✅  Finished iteration 2/2 in 22015.377416968346ms (0 retry so far)
+[23:53:21] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/05-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/05-kmpCore-off.json
+▸ replay-20 block 5/5 kmpCore renderOpt=on × 2
+  battery 36.5 °C
+[23:53:22] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:53:22] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:53:22] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20257 gapMax=328.6 
+
+[23:53:53] ✅  Finished iteration 1/2 in 21999.351999998093ms (0 retry so far)
+[23:53:53] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-20: expected=4000 parsed=3983 rejected=17 endAt=20272 gapMax=343.7 
+
+[23:54:24] ✅  Finished iteration 2/2 in 21994.92112505436ms (0 retry so far)
+[23:54:24] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/05-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-20/05-kmpCore-on.json
+▸ raw results in benchmarks/results/2026-11-13_mid-02/bm-05-replay-20
+▸ replay-100: calibration + warm-up (not recorded)
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/coords-jsCore.txt
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20336 gapMax=324.0 
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20274 gapMax=313.4 
+✓ com.pocketly.kmp: calibrated 9 controls → benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/coords-kmpCore.txt
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20317 gapMax=317.0 
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20272 gapMax=305.6 
+▸ replay-100 block 1/5 jsCore renderOpt=off × 2
+  battery 36.0 °C
+[23:57:44] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:57:44] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:57:50] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20307 gapMax=305.1 
+
+[23:58:21] ✅  Finished iteration 1/2 in 22020.753332972527ms (0 retry so far)
+[23:58:21] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20315 gapMax=325.3 
+
+[23:58:53] ✅  Finished iteration 2/2 in 22017.64541697502ms (0 retry so far)
+[23:58:53] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/01-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/01-jsCore-off.json
+▸ replay-100 block 1/5 jsCore renderOpt=on × 2
+  battery 36.2 °C
+[23:58:54] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[23:58:54] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[23:58:56] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20299 gapMax=293.3 
+
+[23:59:27] ✅  Finished iteration 1/2 in 21986.32804095745ms (0 retry so far)
+[23:59:27] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20275 gapMax=304.6 
+
+[00:00:00] ✅  Finished iteration 2/2 in 22026.440333008766ms (0 retry so far)
+[00:00:00] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/01-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/01-jsCore-on.json
+▸ replay-100 block 1/5 kmpCore renderOpt=off × 2
+  battery 36.4 °C
+[00:00:01] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:00:02] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:00:03] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20308 gapMax=320.8 
+
+[00:00:34] ✅  Finished iteration 1/2 in 22070.23741698265ms (0 retry so far)
+[00:00:34] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20273 gapMax=320.4 
+
+[00:01:08] ✅  Finished iteration 2/2 in 22005.488250017166ms (0 retry so far)
+[00:01:08] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/01-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/01-kmpCore-off.json
+▸ replay-100 block 1/5 kmpCore renderOpt=on × 2
+  battery 36.5 °C
+[00:01:10] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:01:10] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:01:12] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20265 gapMax=295.4 
+
+[00:01:43] ✅  Finished iteration 1/2 in 21994.161667108536ms (0 retry so far)
+[00:01:43] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20267 gapMax=292.0 
+
+[00:02:18] ✅  Finished iteration 2/2 in 22043.064875006676ms (0 retry so far)
+[00:02:18] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/01-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/01-kmpCore-on.json
+▸ replay-100 block 2/5 jsCore renderOpt=on × 2
+  battery 36.4 °C
+[00:02:20] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:02:20] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:02:23] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20277 gapMax=319.3 
+
+[00:02:54] ✅  Finished iteration 1/2 in 22010.545333981514ms (0 retry so far)
+[00:02:54] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20275 gapMax=318.0 
+
+[00:03:26] ✅  Finished iteration 2/2 in 21996.856042027473ms (0 retry so far)
+[00:03:26] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/02-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/02-jsCore-on.json
+▸ replay-100 block 2/5 jsCore renderOpt=off × 2
+  battery 36.4 °C
+[00:03:27] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:03:28] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:03:29] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20289 gapMax=320.8 
+
+[00:04:00] ✅  Finished iteration 1/2 in 21999.176292061806ms (0 retry so far)
+[00:04:00] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20314 gapMax=327.8 
+
+[00:04:33] ✅  Finished iteration 2/2 in 22008.141708016396ms (0 retry so far)
+[00:04:33] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/02-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/02-jsCore-off.json
+▸ replay-100 block 2/5 kmpCore renderOpt=on × 2
+  battery 36.7 °C
+[00:04:33] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:04:34] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:04:35] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20274 gapMax=328.6 
+
+[00:05:06] ✅  Finished iteration 1/2 in 22010.893999934196ms (0 retry so far)
+[00:05:06] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20273 gapMax=306.5 
+
+[00:05:41] ✅  Finished iteration 2/2 in 22200.115542054176ms (0 retry so far)
+[00:05:41] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/02-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/02-kmpCore-on.json
+▸ replay-100 block 2/5 kmpCore renderOpt=off × 2
+  battery 36.8 °C
+[00:05:42] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:05:42] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:05:45] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20300 gapMax=304.8 
+
+[00:06:16] ✅  Finished iteration 1/2 in 22026.56508398056ms (0 retry so far)
+[00:06:16] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20303 gapMax=333.2 
+
+[00:06:50] ✅  Finished iteration 2/2 in 21995.10441696644ms (0 retry so far)
+[00:06:50] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/02-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/02-kmpCore-off.json
+▸ replay-100 block 3/5 jsCore renderOpt=off × 2
+  battery 36.8 °C
+[00:06:51] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:06:51] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:06:54] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20319 gapMax=313.8 
+
+[00:07:25] ✅  Finished iteration 1/2 in 21989.844624996185ms (0 retry so far)
+[00:07:25] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20321 gapMax=339.1 
+
+[00:07:57] ✅  Finished iteration 2/2 in 21999.759166955948ms (0 retry so far)
+[00:07:57] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/03-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/03-jsCore-off.json
+▸ replay-100 block 3/5 jsCore renderOpt=on × 2
+  battery 37.0 °C
+[00:07:59] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:07:59] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:08:00] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20276 gapMax=304.8 
+
+[00:08:31] ✅  Finished iteration 1/2 in 21988.380167007446ms (0 retry so far)
+[00:08:31] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20280 gapMax=380.7 
+
+[00:09:04] ✅  Finished iteration 2/2 in 22008.39054107666ms (0 retry so far)
+[00:09:04] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/03-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/03-jsCore-on.json
+▸ replay-100 block 3/5 kmpCore renderOpt=off × 2
+  battery 37.0 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[00:09:05] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:09:05] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:09:07] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20304 gapMax=321.0 
+
+[00:09:38] ✅  Finished iteration 1/2 in 22005.40174996853ms (0 retry so far)
+[00:09:38] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20289 gapMax=317.9 
+
+[00:10:12] ✅  Finished iteration 2/2 in 21987.579041957855ms (0 retry so far)
+[00:10:12] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/03-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/03-kmpCore-off.json
+▸ replay-100 block 3/5 kmpCore renderOpt=on × 2
+  battery 37.0 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[00:10:13] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:10:13] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:10:16] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20258 gapMax=299.8 
+
+[00:10:47] ✅  Finished iteration 1/2 in 21985.634499907494ms (0 retry so far)
+[00:10:47] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20259 gapMax=343.3 
+
+[00:11:21] ✅  Finished iteration 2/2 in 22005.914665937424ms (0 retry so far)
+[00:11:21] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/03-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/03-kmpCore-on.json
+▸ replay-100 block 4/5 jsCore renderOpt=on × 2
+  battery 37.0 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[00:11:22] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:11:22] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:11:25] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20299 gapMax=303.7 
+
+[00:11:56] ✅  Finished iteration 1/2 in 21995.90429198742ms (0 retry so far)
+[00:11:56] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20275 gapMax=307.4 
+
+[00:12:29] ✅  Finished iteration 2/2 in 21999.185124993324ms (0 retry so far)
+[00:12:29] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/04-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/04-jsCore-on.json
+▸ replay-100 block 4/5 jsCore renderOpt=off × 2
+  battery 37.2 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[00:12:30] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:12:30] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:12:31] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20319 gapMax=315.1 
+
+[00:13:02] ✅  Finished iteration 1/2 in 22004.64666700363ms (0 retry so far)
+[00:13:02] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20313 gapMax=326.4 
+
+[00:13:35] ✅  Finished iteration 2/2 in 22001.29208302498ms (0 retry so far)
+[00:13:35] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/04-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/04-jsCore-off.json
+▸ replay-100 block 4/5 kmpCore renderOpt=on × 2
+  battery 37.3 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[00:13:36] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:13:36] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:13:37] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20258 gapMax=297.8 
+
+[00:14:08] ✅  Finished iteration 1/2 in 22002.185624957085ms (0 retry so far)
+[00:14:08] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20286 gapMax=301.2 
+
+[00:14:43] ✅  Finished iteration 2/2 in 22035.005625009537ms (0 retry so far)
+[00:14:43] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/04-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/04-kmpCore-on.json
+▸ replay-100 block 4/5 kmpCore renderOpt=off × 2
+  battery 37.3 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[00:14:43] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:14:44] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:14:47] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20304 gapMax=319.4 
+
+[00:15:18] ✅  Finished iteration 1/2 in 21989.25049996376ms (0 retry so far)
+[00:15:18] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20307 gapMax=332.8 
+
+[00:15:52] ✅  Finished iteration 2/2 in 22006.727167010307ms (0 retry so far)
+[00:15:52] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/04-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/04-kmpCore-off.json
+▸ replay-100 block 5/5 jsCore renderOpt=off × 2
+  battery 37.2 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[00:15:54] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:15:54] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:15:57] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20317 gapMax=324.7 
+
+[00:16:28] ✅  Finished iteration 1/2 in 22016.043042063713ms (0 retry so far)
+[00:16:28] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20310 gapMax=317.0 
+
+[00:17:01] ✅  Finished iteration 2/2 in 21997.3933750391ms (0 retry so far)
+[00:17:01] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/05-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/05-jsCore-off.json
+▸ replay-100 block 5/5 jsCore renderOpt=on × 2
+  battery 37.4 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[00:17:02] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:17:02] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:17:04] ℹ️  Running iteration 1/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20275 gapMax=302.7 
+
+[00:17:35] ✅  Finished iteration 1/2 in 22003.009834051132ms (0 retry so far)
+[00:17:35] ℹ️  Running iteration 2/2
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20273 gapMax=331.0 
+
+[00:18:08] ✅  Finished iteration 2/2 in 22187.219458937645ms (0 retry so far)
+[00:18:08] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/05-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/05-jsCore-on.json
+▸ replay-100 block 5/5 kmpCore renderOpt=off × 2
+  battery 37.4 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[00:18:09] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:18:09] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:18:11] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20277 gapMax=324.2 
+
+[00:18:42] ✅  Finished iteration 1/2 in 21997.78225004673ms (0 retry so far)
+[00:18:42] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20318 gapMax=346.3 
+
+[00:19:17] ✅  Finished iteration 2/2 in 21996.466040968895ms (0 retry so far)
+[00:19:17] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/05-kmpCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/05-kmpCore-off.json
+▸ replay-100 block 5/5 kmpCore renderOpt=on × 2
+  battery 37.3 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[00:19:18] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[00:19:18] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[00:19:21] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20272 gapMax=297.1 
+
+[00:19:52] ✅  Finished iteration 1/2 in 21994.883499979973ms (0 retry so far)
+[00:19:52] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20272 gapMax=295.2 
+
+[00:20:27] ✅  Finished iteration 2/2 in 22018.352209091187ms (0 retry so far)
+[00:20:27] ✅  Results written to benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/05-kmpCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-13_mid-02/bm-05-replay-100/05-kmpCore-on.json
+▸ raw results in benchmarks/results/2026-11-13_mid-02/bm-05-replay-100
+exit 0

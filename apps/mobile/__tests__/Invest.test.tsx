@@ -109,8 +109,26 @@ describe('Invest (F10, jsCore)', () => {
     }
   }, 10_000);
 
-  it('a market opens its detail: candles, 24h statistics, disabled trading, Back', async () => {
-    const tree = await renderApp();
+  it('renderOpt=on: rows stream from the price store, pause under the detail and catch up on Back', async () => {
+    const tree = await renderApp({ skipLock: 'true', renderOpt: 'on' });
+    await press(tree, 'tab-invest');
+    await wait(600);
+    for (const m of PRICE_MARKETS) expect(text(byId(tree, `invest-price-${m.code}`))).toMatch(/^\d{1,3}(,\d{3})*\.\d{2}$/);
+    await press(tree, 'invest-row-BTC');
+    await wait(100);
+    const under = text(byId(tree, 'invest-price-BTC'));
+    await wait(1_100); // four batches with the detail on top: the covered row doesn't re-render
+    expect(text(byId(tree, 'invest-price-BTC'))).toBe(under);
+    expect(text(byId(tree, 'asset-price'))).not.toBe(under);
+    await press(tree, 'asset-back');
+    await wait(50);
+    expect(text(byId(tree, 'invest-price-BTC'))).not.toBe(under); // caught up with the latest price
+    ReactTestRenderer.act(() => tree.unmount());
+  });
+
+  // renderOpt=on: BM-05's rendering before/after (perf builds only); the detail must work the same.
+  it.each(['off', 'on'])('a market opens its detail: candles, 24h statistics, disabled trading, Back (renderOpt=%s)', async (renderOpt) => {
+    const tree = await renderApp({ skipLock: 'true', renderOpt });
     await press(tree, 'tab-invest');
     await wait(300);
     await press(tree, 'invest-row-PAXG');
@@ -118,6 +136,10 @@ describe('Invest (F10, jsCore)', () => {
     expect(has(tree, 'asset-detail')).toBe(true);
     expect(has(tree, 'invest-candle-chart')).toBe(true);
     expect(has(tree, 'asset-stats')).toBe(true);
+    expect(has(tree, 'asset-trade-bar')).toBe(true);
+    const first = text(byId(tree, 'asset-price'));
+    await wait(1_100); // four batches: the detail follows the stream
+    expect(text(byId(tree, 'asset-price'))).not.toBe(first);
     for (const id of ['asset-buy', 'asset-sell', 'asset-alert']) expect(byId(tree, id).props.accessibilityState).toMatchObject({ disabled: true });
     await press(tree, 'asset-range-1H');
     await wait(50);

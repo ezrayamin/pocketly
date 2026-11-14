@@ -1,0 +1,11 @@
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-13_diag-04/coords-jsCore.txt
+✓ com.pocketly.kmp: calibrated 9 controls → benchmarks/results/2026-11-13_diag-04/coords-kmpCore.txt
+▸ jsCore renderOpt=off #1 (battery 33.4 °C)
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20317 gapMax=305.4 
+▸ kmpCore renderOpt=off #1 (battery 33.4 °C)
+✓ com.pocketly.kmp replay-100: expected=20000 parsed=19885 rejected=115 endAt=20321 gapMax=313.3 
+▸ jsCore renderOpt=off #2 (battery 33.4 °C)
+✓ com.pocketly.js replay-100: expected=20000 parsed=19885 rejected=115 endAt=20333 gapMax=294.3 
+▸ kmpCore renderOpt=off #2 (battery 33.4 °C)
+✗ com.pocketly.kmp replay-100: replay server: 2 connections (kept in the raw results)
+exit 1

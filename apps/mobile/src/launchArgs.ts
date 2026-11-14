@@ -25,6 +25,8 @@ import { applyNetworkParams } from './features/devmenu/devLinks';
  *                                                            BM-05 on the Invest tab (ADR-0020): the
  *                                                            tab waits for its bench Start button
  *   trace                  true | false (default false)       with stream: BM-05's diagnostic trace
+ *   profile                true | false (default false)       with stream: Hermes's sampling profiler around the run
+ *   renderOpt              on | off (default off)             BM-05's rendering before/after: the lighter per-batch rendering
  *                                                            markers (bench/benchTrace.ts)
  *   skipLock               true | false (default false)       open the app without the PIN gate
  *                                                            (FR-LOCK-01), so BM-01/BM-02 reach
@@ -42,6 +44,10 @@ export interface LaunchArgs {
   stream?: string;
   /** BM-05's diagnostic trace markers (bench/benchTrace.ts); only with `stream`. */
   trace?: boolean;
+  /** BM-05 profiling: Hermes's sampling profiler around the stream run (bench/benchTrace.ts); only with `stream`. */
+  profile?: boolean;
+  /** BM-05's rendering before/after (bench/renderOpt.ts): the lighter per-batch rendering. */
+  renderOpt?: boolean;
   dataset?: DatasetConfig;
   network?: Record<string, string>;
 }
@@ -91,6 +97,16 @@ export function parseLaunchArgs(raw: Readonly<Record<string, string>> | undefine
         throw new CoreError('INVALID_ARGUMENT', `launch argument trace="${value}" must be true or false`);
       }
       args.trace = value === 'true';
+    } else if (key === 'profile') {
+      if (value !== 'true' && value !== 'false') {
+        throw new CoreError('INVALID_ARGUMENT', `launch argument profile="${value}" must be true or false`);
+      }
+      args.profile = value === 'true';
+    } else if (key === 'renderOpt') {
+      if (value !== 'on' && value !== 'off') {
+        throw new CoreError('INVALID_ARGUMENT', `launch argument renderOpt="${value}" must be on or off`);
+      }
+      args.renderOpt = value === 'on';
     } else if (key === 'skipLock') {
       if (value !== 'true' && value !== 'false') {
         throw new CoreError('INVALID_ARGUMENT', `launch argument skipLock="${value}" must be true or false`);
@@ -108,6 +124,9 @@ export function parseLaunchArgs(raw: Readonly<Record<string, string>> | undefine
     } else {
       throw new CoreError('INVALID_ARGUMENT', `unknown launch argument "${key}"`);
     }
+  }
+  if (args.profile && !args.stream) {
+    throw new CoreError('INVALID_ARGUMENT', 'launch argument profile=true needs stream');
   }
   if (args.trace && !args.stream) {
     throw new CoreError('INVALID_ARGUMENT', 'launch argument trace=true needs stream');

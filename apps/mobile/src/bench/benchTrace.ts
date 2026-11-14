@@ -21,11 +21,14 @@ interface NativeTrace {
   beginAsync(name: string, cookie: number): boolean;
   endAsync(name: string, cookie: number): boolean;
   counter(name: string, value: number): boolean;
+  profileStart(): boolean;
+  profileStop(): string;
 }
 
 declare const HermesInternal: { getInstrumentedStats?: () => Record<string, unknown> } | undefined;
 
 let native: NativeTrace | undefined;
+let profiler: NativeTrace | undefined;
 let lastGcs = -1;
 let lastGcUs = -1;
 let nextCookie = 1;
@@ -37,6 +40,22 @@ export function enableBenchTrace(): void {
   const module = (NativeModules as Record<string, NativeTrace | undefined>).PocketlyBenchTrace;
   if (!module) throw new Error('trace=true needs the PocketlyBenchTrace module (a perf build with BM-05 trace markers)');
   native = module;
+}
+
+/** BM-05 profiling (`profile=true`): Hermes's sampling profiler around the run. Throws as enableBenchTrace. */
+export function enableBenchProfile(): void {
+  const module = (NativeModules as Record<string, NativeTrace | undefined>).PocketlyBenchTrace;
+  if (!module?.profileStart) throw new Error('profile=true needs the PocketlyBenchTrace module with profileStart (a newer perf build)');
+  profiler = module;
+}
+
+export function profileStart(): void {
+  profiler?.profileStart();
+}
+
+/** The profile's path on the phone, or undefined without `profile=true`. */
+export function profileStop(): string | undefined {
+  return profiler?.profileStop();
 }
 
 export function benchTraceEnabled(): boolean {

@@ -1,6 +1,7 @@
 package com.pocketly.benchtrace
 
 import android.os.Trace
+import com.facebook.hermes.instrumentation.HermesSamplingProfiler
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
@@ -51,6 +52,26 @@ class PocketlyBenchTraceModule(context: ReactApplicationContext) : ReactContextB
   fun counter(name: String, value: Double): Boolean {
     Trace.setCounter(name, value.toLong())
     return true
+  }
+
+  /**
+   * BM-05 profiling (the `profile=true` launch argument): Hermes's sampling profiler for the run's
+   * stream, written as Chrome trace JSON to the app's external files dir (`adb pull`-able:
+   * /sdcard/Android/data/<package>/files/bm05.cpuprofile). Returns the path.
+   */
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  fun profileStart(): Boolean {
+    HermesSamplingProfiler.enable()
+    return true
+  }
+
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  fun profileStop(): String {
+    val dir = reactApplicationContext.getExternalFilesDir(null) ?: reactApplicationContext.filesDir
+    val path = java.io.File(dir, "bm05.cpuprofile").path
+    HermesSamplingProfiler.disable()
+    HermesSamplingProfiler.dumpSampledTraceToFile(path)
+    return path
   }
 
   companion object {

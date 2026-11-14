@@ -19,7 +19,7 @@ export const flowMark: (name: string) => void = () => {};
 export const FlowMarksProbe: ComponentType | null = null;
 /** BM-05 (ADR-0020): no stream runs, so InvestProvider runs as shipped. */
 export const STREAM_RUNS: readonly string[] = [];
-export const configureStreamBench: (value: string) => void = () => {};
+export const configureStreamBench: (value: string, trace?: boolean, profile?: boolean) => void = () => {};
 export const useStreamBench: () => StreamBench | null = () => null;
 export const StreamBenchCommit: ComponentType<{ token: unknown }> | null = null;
 export const StreamBenchPanel: ComponentType | null = null;
@@ -29,3 +29,6 @@ export const streamTap: (kind: TapKind) => void = () => {};
 export const traceBegin: (name: string) => void = () => {};
 export const traceEnd: () => void = () => {};
 export const useTraceRender: (name: string) => void = () => {};
+/** BM-05's rendering before/after (renderOpt.ts): always the shipped rendering outside perf bundles. */
+export const configureRenderOpt: (value: boolean) => void = () => {};
+export const renderOptOn: () => boolean = () => false;

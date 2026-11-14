@@ -10,6 +10,9 @@
  *   of the feed (10 markets × rate × duration, seed 1, the six corruption kinds included) at its
  *   scheduled time, then silence. Each connection gets the whole feed, so a reconnect is visible.
  * - GET /api/v3/ticker/price?symbols=[…]: the reconnect snapshot, the feed's starting prices.
+ * - GET /bench/range?symbols=[…]: each market's lowest and highest price in the whole feed
+ *   (snapshot included), in cents as the app parses them, so the app can fit the asset detail's
+ *   simulated history to the prices it will receive (BM-05 rendering before/after, §6).
  * - GET /health: "ok"; the runner waits for it.
  * - GET /stats[?reset=1]: what each connection since the last reset was sent and how late (JSON);
  *   the runner saves it next to the app's probe. Any other request is a 404, counted there.
@@ -20,7 +23,7 @@ import { performance } from 'node:perf_hooks';
 import WebSocket from 'ws';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import { BM05_REPLAY_PORT } from '@pocketly/core-contract/src/benchConstants';
-import { FeedGenerator, feedConfig, formatDecimal, generateMessages, messageTime } from '@pocketly/core-js/src/sync/priceFeed';
+import { FeedGenerator, TradeParser, feedConfig, formatDecimal, generateMessages, messageTime } from '@pocketly/core-js/src/sync/priceFeed';
 import type { FeedConfig } from '@pocketly/core-js/src/sync/priceFeed';
 
 function arg(name: string, fallback?: string): string {
@@ -164,6 +167,24 @@ function snapshot(url: URL): string | undefined {
   return JSON.stringify(prices.map(({ code, price }) => ({ symbol: bySymbol.get(code), price: `${formatDecimal(price, 2)}000000` })));
 }
 
+function range(url: URL): string | undefined {
+  const raw = url.searchParams.get('symbols');
+  if (!raw) return undefined;
+  const { config, messages } = feedFor(codesFromSymbols(JSON.parse(raw) as string[]));
+  const out: Record<string, [number, number]> = {};
+  const add = (code: string, price: number) => {
+    const r = out[code];
+    out[code] = r ? [Math.min(r[0], price), Math.max(r[1], price)] : [price, price];
+  };
+  for (const { code, price } of new FeedGenerator(config).currentPrices()) add(code, price);
+  const parser = new TradeParser(config.markets);
+  for (const m of messages) {
+    const tick = parser.parse(m);
+    if (tick) add(tick.symbol, tick.price);
+  }
+  return JSON.stringify(out);
+}
+
 function handle(req: IncomingMessage, res: ServerResponse): void {
   const url = new URL(req.url ?? '/', 'http://localhost');
   const send = (status: number, body: string, type = 'application/json') => {
@@ -179,6 +200,10 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
         unexpected = [];
       }
       return;
+    }
+    if (req.method === 'GET' && url.pathname === '/bench/range') {
+      const body = range(url);
+      if (body) return send(200, body);
     }
     if (req.method === 'GET' && url.pathname === '/api/v3/ticker/price') {
       const body = snapshot(url);

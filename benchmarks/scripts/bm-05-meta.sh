@@ -29,13 +29,13 @@ stress=false
 
 cat >"$RAW/meta.json" <<JSON
 { "scenario": "BM-05-$RUN", "warmup": 1, "blocks": $BLOCKS, "iterationsPerBlock": $PER_BLOCK,
-  "order": "alternating blocks js,kmp", "coolDownToC": $COOL_C,
+  "builds": "${BUILDS:-jsCore kmpCore}", "order": "alternating blocks: ${BUILDS:-jsCore kmpCore}", "coolDownToC": $COOL_C,
   "tool": "Flashlight test (--skipRestart, prepare/verify outside the measured command) + adb input at fixed times (bm-05-stream.sh); taps, cadence and lag from the Invest tab's bench probe",
   "measured": "Start → 7 × (row → detail at +1.5 s + 2.5 s·k, Back 1.25 s later) → until +22 s; the 20 s stream ends inside it",
   "feed": { "kind": "$feed", "source": "$source", "transport": "$transport",
             "markets": 10, "ticksPerSymbolPerSecond": $rate, "messagesPerSecond": $((rate * 10)),
             "batchIntervalMs": 250, "durationMs": 20000, "seed": 1, "stressTest": $stress },
   "statsAndHistory": "SIMULATED; each market's DAY history generated before Start (ADR-0020 §5)",
-  "build": "perf", "adbTransport": "${ANDROID_SERIAL:-default}", "tapJitterMs": ${TAP_JITTER_MS:-0},
+  "build": "perf", "adbTransport": "${ANDROID_SERIAL:-default}", "tapJitterMs": ${TAP_JITTER_MS:-0}, "renderAB": $([ "${RENDER_AB:-0}" = 1 ] && echo true || echo false),
   "at": "$AT" }
 JSON

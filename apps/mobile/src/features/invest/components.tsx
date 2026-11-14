@@ -87,6 +87,75 @@ export const CandleChart = memo(function CandleChart({ candles, width, height = 
   );
 });
 
+/** Where a chart's candles go: the price and volume scales and the slot width. */
+interface ChartGeometry {
+  width: number;
+  height: number;
+  count: number;
+  lo: number;
+  hi: number;
+  maxVol: number;
+}
+
+/** One candle (wick, body, volume bar) in slot `i`: `CandleChart`'s drawing, for `LiveCandleChart`. */
+function candleShape(c: PriceCandle, i: number, g: ChartGeometry) {
+  const priceH = g.height * 0.74;
+  const volH = g.height - g.height * 0.8;
+  const span = Math.max(1, g.hi - g.lo);
+  const step = g.width / g.count;
+  const body = Math.max(1, step * 0.62);
+  const y = (p: number) => 4 + (1 - (p - g.lo) / span) * (priceH - 8);
+  const up = c.close >= c.open;
+  const color = up ? colors.primary : colors.danger;
+  const x = i * step + step / 2;
+  const top = y(Math.max(c.open, c.close));
+  const bottom = y(Math.min(c.open, c.close));
+  const vh = (c.quoteVolume / g.maxVol) * volH;
+  return (
+    <React.Fragment key={c.t}>
+      <Line x1={x} x2={x} y1={y(c.high)} y2={y(c.low)} stroke={color} strokeWidth={1} />
+      <Rect x={x - body / 2} y={top} width={body} height={Math.max(1, bottom - top)} fill={color} />
+      <Rect x={x - body / 2} y={g.height - vh} width={body} height={vh} fill={color} opacity={0.35} />
+    </React.Fragment>
+  );
+}
+
+/** Every candle but the newest: re-renders only when the history, the size or a scale changes. */
+const PastCandles = memo(function PastCandles({ candles, width, height, count, lo, hi, maxVol }: { candles: PriceCandle[] } & ChartGeometry) {
+  const g = { width, height, count, lo, hi, maxVol };
+  return <>{candles.slice(0, -1).map((c, i) => candleShape(c, i, g))}</>;
+});
+
+/**
+ * The same chart as `CandleChart` with the newest candle at the live `price`, drawn so that a batch
+ * redraws only that candle (BM-05 rendering before/after, `renderOpt=on`). `candles` is the loaded
+ * history, unchanged between batches. The scales are those of the history with the live candle in
+ * it, as in `CandleChart`; they change, and the past candles with them, only when the live price
+ * leaves the history's range.
+ */
+export const LiveCandleChart = memo(function LiveCandleChart({ candles, price, width, height = 220 }: { candles: PriceCandle[]; price?: number; width: number; height?: number }) {
+  const base = useMemo(
+    () => ({
+      lo: Math.min(...candles.map((c) => c.low)),
+      hi: Math.max(...candles.map((c) => c.high)),
+      maxVol: Math.max(1, ...candles.map((c) => c.quoteVolume)),
+    }),
+    [candles],
+  );
+  const last = candles[candles.length - 1];
+  if (!last || width <= 0) {
+    return <Svg width={width} height={height} testID="invest-candle-chart" accessibilityLabel={`Price chart, ${candles.length} candles`} />;
+  }
+  const live = price === undefined ? last : { ...last, close: price, high: Math.max(last.high, price), low: Math.min(last.low, price) };
+  const g: ChartGeometry = { width, height, count: candles.length, lo: Math.min(base.lo, live.low), hi: Math.max(base.hi, live.high), maxVol: base.maxVol };
+  return (
+    <Svg width={width} height={height} testID="invest-candle-chart" accessibilityLabel={`Price chart, ${candles.length} candles`}>
+      <PastCandles candles={candles} {...g} />
+      {candleShape(live, candles.length - 1, g)}
+    </Svg>
+  );
+});
+
 /** Trading isn't part of F10 (ADR-0019 §9): the design's buttons, visibly off. */
 export function ComingSoonButton({ label, Icon, tone = 'neutral', testID }: { label: string; Icon?: LucideIcon; tone?: 'buy' | 'sell' | 'neutral'; testID: string }) {
   const color = tone === 'buy' ? colors.primary : tone === 'sell' ? colors.danger : colors.textSecondary;

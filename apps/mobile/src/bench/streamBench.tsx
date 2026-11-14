@@ -7,7 +7,8 @@ import { BM05_REPLAY_PORT } from '@pocketly/core-contract/src/benchConstants';
 import { core } from '../core';
 import { colors, spacing } from '../theme/tokens';
 import { bench } from './benchCore';
-import { enableBenchTrace, sampleHermesGc, traceInstant } from './benchTrace';
+import { enableBenchProfile, enableBenchTrace, profileStart, profileStop, sampleHermesGc, traceInstant } from './benchTrace';
+import { renderOptOn } from './renderOpt';
 
 /**
  * BM-05 on the Invest tab (docs/benchmarking.md §6, ADR-0020 §1). Perf bundles only: release
@@ -132,6 +133,35 @@ function setPhase(phase: Phase, error = ''): void {
 const historyCache = new Map<string, PriceCandle[]>();
 
 /**
+ * The candles mapped linearly onto [lo, hi] (cents): the lowest low becomes lo and the highest high
+ * hi, the shapes and volumes unchanged. Replay runs fit each market's simulated history to the
+ * feed's own price range (the replay server's /bench/range), so the live price never leaves the
+ * chart's scale, as with real prices (BM-05 rendering before/after, docs/benchmarking.md §6).
+ */
+export function fitHistory(candles: PriceCandle[], lo: number, hi: number): PriceCandle[] {
+  if (candles.length === 0) return candles;
+  const hLo = Math.min(...candles.map((c) => c.low));
+  const hHi = Math.max(...candles.map((c) => c.high));
+  const scale = hHi > hLo ? (hi - lo) / (hHi - hLo) : 0;
+  const map = (v: number) => Math.round(lo + (v - hLo) * scale);
+  return candles.map((c) => ({ ...c, open: map(c.open), high: map(c.high), low: map(c.low), close: map(c.close) }));
+}
+
+async function fitHistoriesToFeed(): Promise<void> {
+  const symbols = encodeURIComponent(JSON.stringify(PRICE_MARKETS.map((m) => m.symbol)));
+  const res = await fetch(`${REPLAY_REST_URL}/bench/range?symbols=${symbols}`);
+  if (!res.ok) throw new Error(`/bench/range: HTTP ${res.status}`);
+  const ranges = (await res.json()) as Record<string, [number, number]>;
+  for (const code of MARKET_CODES) {
+    const key = `${code}:${DETAIL_RANGE}`;
+    const candles = historyCache.get(key);
+    const r = ranges[code];
+    if (!candles || !r) throw new Error(`/bench/range: no range for ${code}`);
+    historyCache.set(key, fitHistory(candles, r[0], r[1]));
+  }
+}
+
+/**
  * AssetDetailScreen: the candles preloaded for this run, or undefined (no run, or another range),
  * in which case the screen loads them as usual.
  */
@@ -159,10 +189,11 @@ function runName(run: StreamRun): string {
  * Start once it is done. `trace` (the `trace=true` launch argument) turns on the diagnostic trace
  * markers (benchTrace.ts).
  */
-export function configureStreamBench(value: string, trace = false): void {
+export function configureStreamBench(value: string, trace = false, profile = false): void {
   const run = parseStreamRun(value);
   if (!run) throw new Error(`unknown stream run "${value}"`);
   if (trace) enableBenchTrace();
+  if (profile) enableBenchProfile();
   state.run = run;
   state.phase = 'preparing';
   // Inside a promise: a synchronous throw becomes a visible failure too.
@@ -174,6 +205,7 @@ export function configureStreamBench(value: string, trace = false): void {
         ),
       ),
     )
+    .then(() => (run.feed === 'replay' ? fitHistoriesToFeed() : undefined))
     .then(() => {
       if (run.feed === 'replay') bench.usePriceServer(REPLAY_STREAM_URL, REPLAY_REST_URL);
       else if (run.feed === 'staged') return bench.prepareStream(MARKET_CODES, streamOptions(run));
@@ -235,6 +267,7 @@ export function probeText(run: StreamRun, rec: Recording): string {
     `tapMarks=${rec.marks.length}`,
     `tapsMissing=${taps.filter((t) => t.endsWith(':-:-')).length}`,
     `taps=${taps.join(',')}`,
+    `renderOpt=${renderOptOn() ? 'on' : 'off'}`,
   ].join(';');
 }
 
@@ -243,6 +276,7 @@ function start(): void {
   if (!run || state.phase !== 'ready') return;
   const rec = newRecording();
   state.rec = rec;
+  profileStart(); // BM-05 profiling (profile=true only)
   rec.startAt = performance.now();
 
   // Event Timing (ADR-0018's spike): every tap's input delay and tap → mount.
@@ -288,6 +322,7 @@ function finish(): void {
   if (state.phase !== 'streaming' || !state.run) return;
   state.rec.endAt = performance.now();
   stopProbes?.();
+  profileStop(); // BM-05 profiling (profile=true only): written before the probe shows
   setPhase('done');
   // A tick later, so the last batch's own commit is counted.
   setTimeout(() => {
