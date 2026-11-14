@@ -28,7 +28,7 @@ function fakeNative(calls: Calls) {
   return { begin: record('begin'), end: record('end'), beginAsync: record('beginAsync'), endAsync: record('endAsync'), counter: record('counter') };
 }
 
-const globals = global as unknown as { HermesInternal?: { getInstrumentedStats(): Record<string, number> } };
+const globals = globalThis as unknown as { HermesInternal?: { getInstrumentedStats(): Record<string, number> } };
 
 afterEach(() => {
   delete (NativeModules as Record<string, unknown>).PocketlyBenchTrace;
