@@ -77,7 +77,7 @@
   size difference, showing up in memory). Memory cost is therefore read as PSS after a trim or in
   the background, not as Flashlight's RSS peak.
 - **Streams (BM-05): KMP frees the JS thread, but a user doesn't feel it.** On the Invest tab's
-  live price stream, through each build's real socket,
+  live price stream, through each build's real socket, with the rendering shipped at the time,
   kmpCore's JS thread does 4.7–5.1 points less work at 200 messages a second and 8.7–9.0 less at
   1,000 (two sessions), and stays flat as the rate rises while jsCore's climbs. The work moved to
   Kotlin's threads; total CPU is the same. No tap or lag number differs by a frame between the
@@ -122,7 +122,7 @@
 | ID | Hypothesis | Result | Confirmed? |
 |---|---|---|---|
 | H1 | CPU-heavy work is faster in Kotlin | The calculation is: BM-03 4.7 → 0.4 ms (−92%); BM-04 parse + validate ~20 ms vs ~27 ms until kmpCore slows down after ~10 imports in a process. End to end, it depends on where the data lives: BM-03 −20% (data already native, a summary crosses); BM-04 +10% / +25% (1.3 MB crosses into Kotlin first); BM-04b (data already in the core) +10%, not meaningful | **Confirmed for the calculation; end to end only when the data is already on the native side (interim)** |
-| H2 | JS-thread CPU is lower during streams in `kmpCore` | BM-05, replay (the real socket), two sessions: JS-thread CPU −5.1 / −4.7 points at 200 messages/s and −9.0 / −8.7 at 1,000 (−13 at 4,000, the stress test), meaningful in both. Tap response and JS-thread lag: no effect vs idle differs by a frame at any level. The sessions' heavier kmpCore tail of slow taps (14–29 vs 4–7 of 140 per run over two frames) came from the fixed tap schedule: with taps timed at random the builds don't differ (pre-registered check, `2026-11-13_diag-02`). A replicated observation outside the test: kmpCore's worst stall at 4,000 is longer (lag max +14 / +21 ms) | **Confirmed for CPU only** (pre-registered rule) |
+| H2 | JS-thread CPU is lower during streams in `kmpCore` | BM-05, replay (the real socket), two sessions on the Invest rendering shipped at the time (before ADR-0021): JS-thread CPU −5.1 / −4.7 points at 200 messages/s and −9.0 / −8.7 at 1,000 (−13 at 4,000, the stress test), meaningful in both. Tap response and JS-thread lag: no effect vs idle differs by a frame at any level. The sessions' heavier kmpCore tail of slow taps (14–29 vs 4–7 of 140 per run over two frames) came from the fixed tap schedule: with taps timed at random the builds don't differ (pre-registered check, `2026-11-13_diag-02`). A replicated observation outside the test: kmpCore's worst stall at 4,000 is longer (lag max +14 / +21 ms) | **Confirmed for CPU only** (pre-registered rule) |
 | H3 | Many tiny calls are slower in `kmpCore` | A call that does nothing costs ~0.42 µs through Nitro vs ~0.12 µs in JS (10,000 × `echo`: 4.2 vs 1.2 ms), ~3.5× slower. With real work behind it, Kotlin's speed wins: formatting costs ~0.22 µs in Kotlin vs ~1.1 µs in JS, so 10,000 `formatMoney` calls take 10.6 vs 13.3 ms (−20%). Moving a function pays off when it saves more than ~0.3 µs per call | **Confirmed for trivial calls, rejected for realistic ones (interim)** |
 | H4 | Scrolling and animation are the same (control) | BM-02 scrolling in two sessions six days apart, before and after an OS update: frame rate +0.1% / −0.2%, janky frames +0.1 pp, no metric meaningful in either. BM-07 transfer flow (screen transitions): 58.4 fps in both, UI and Render thread CPU the same | **Confirmed (interim)** |
 | H5 | `kmpCore` is slightly larger | Architecture alone: +861 KB APK (arm64) after F10 (`2026-11-12_mid-01`), growing with the bridged surface (~13 KB of APK, ~3 KB of download, per bridged method or type). With the libraries each build uses, kmpCore is 3.9 MB *smaller* to download: jsCore ships its own SQLite, PIN crypto (OpenSSL) and secure-storage library (ADR-0009, ADR-0010 §8) | **Confirmed for the architecture (interim)** |
@@ -305,7 +305,10 @@ few MB at its peak in either build; kmpCore's figure is within the ~2 MB of swap
 pages it gets in every round.
 
 ### BM-05: live price stream on the Invest tab
-Sessions `2026-11-12_mid-02` and `2026-11-13_mid-01`, perf builds, the same APKs; method in
+Sessions `2026-11-12_mid-02` and `2026-11-13_mid-01`, perf builds, the same APKs, **with the Invest
+rendering that shipped at the time** (prices in the provider's state, every screen re-rendered per
+batch; replaced after ADR-0021, below). The H2 comparison is between cores on that rendering;
+method in
 ADR-0020 and benchmarking.md §6 (pre-registered 2026-11-12, before either). Ten markets at 20, 100
 and 400 trades a second each (200 / 1,000 / 4,000 messages a second; the last a stress test, not in
 the verdict), 20 s per run, one batch to the UI per 250 ms, seven row → detail → Back taps during
@@ -422,7 +425,7 @@ shorter, and its CPU 5–6 points lower in both builds.
 That is the lever BM-05's sessions pointed to. Moving the parsing to Kotlin saved the JS thread
 5–9 points but moved no tap by a frame; rendering less saves 5–6 points in either build and brings
 the Back taps down by 18–31 ms. The two add up: kmpCore with renderOpt on uses about half the JS
-thread of jsCore as shipped at 1,000 messages a second (14 vs 29%).
+thread of jsCore with the old rendering at 1,000 messages a second (14 vs 29%).
 
 **The gate failed on one criterion, so a confirmatory test was added (ADR-0021).** The
 pre-registration ships the lighter rendering only if it helps in both builds. By the rule, what
@@ -443,15 +446,25 @@ alone was pre-registered (benchmarking.md §6, `4f3944e`, before any run):
 | `2026-11-14_mid-01` (before/after, session 2) | 19 → 2 of 140 | 0.0001 | better |
 | `2026-11-14_mid-02` (confirmatory, added after the gate failed) | 45 → 14 of 420 | 3.6 × 10⁻⁵ | **pass** |
 
-**The test passed, so the lighter rendering ships** in both builds, as its own change (`feature/invest-lighter-rendering`; perf builds since reject `renderOpt`). jsCore's
+**The test passed, so the lighter rendering ships** in both builds, as its own change
+(`feature/invest-lighter-rendering`, after a stuck-tap check below; `renderOpt=off` stays as a
+perf-only switch back to the old rendering). jsCore's
 before/after verdict stays "helps partly", as the rule gave it. The test answers only the one
 criterion, once.
 - **Attempt 1 was stopped in its first block,** as the pre-registration requires. One renderOpt=on
   iteration ended on the asset detail instead of the Invest tab: a tap didn't take effect, cause
   unknown. It isn't counted, and it's kept in `attempt-1/`.
-- **Attempt 2:** 60 of 60 iterations verified. The phone ran warmer than in the sessions (38.1–39.9 °C,
-  in both conditions).
-- **Its other numbers match the sessions:** Back p90 42.7 → 25.7 ms, JS-thread CPU 25.7 → 20.0%.
+- **Attempt 2:** 60 of 60 iterations verified.
+- **Taps within an iteration aren't independent.** Fisher's test, as pre-registered, counts all 420
+  taps as separate samples, but the 14 taps of one run share its conditions. The verdict stands as
+  pre-registered. As a robustness check, comparing whole iterations (slow taps per iteration, 30
+  against 30, Mann-Whitney U, two-sided) gives the same answer: median 1 against 0, mean 1.50
+  against 0.47, p = 0.0003.
+- **The phone ran warmer** than in the sessions, 38.1–39.9 °C against 31.5–37.4. The conditions
+  alternated within each block, so both ran equally warm and the comparison holds. It may explain
+  why the Back-tap gain is at the low end of the sessions' range.
+- **Its other numbers match the sessions:** Back p90 42.7 → 25.7 ms (+17.0 ms, against 18–31 ms in
+  the sessions), JS-thread CPU 25.7 → 20.0%.
 - **A second chance has a cost:** if the change did nothing for these taps, a test like this would
   pass by luck at most ~2.5% of the time.
 

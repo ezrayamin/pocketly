@@ -808,8 +808,9 @@ iOS has no equivalent yet.
     "helps partly" for jsCore next to the test's outcome.
   - **Outcome (2026-11-14, `2026-11-14_mid-02`): pass,** 45 → 14 slow taps of 420, p = 3.6 × 10⁻⁵,
     in the second attempt (the first was stopped by the rule above). The lighter rendering ships
-    (ADR-0021): perf and release builds since have one rendering and reject `renderOpt`, so the
-    rendering before/after and this test are reproduced from their tags' APKs.
+    as the default (ADR-0021); `renderOpt=off` stays as a perf-only switch back to the old one, so
+    `RENDER_AB=1` still runs the before/after. Robustness (not the rule): per iteration, Mann-Whitney
+    p = 0.0003.
 - **BM-09** is reported as extra rows ("jsCore + profile", "kmpCore + profile"), not mixed into BM-01.
 
 ## 7. Results Storage

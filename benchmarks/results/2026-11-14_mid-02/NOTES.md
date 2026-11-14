@@ -19,6 +19,11 @@ separate change. jsCore's "helps partly" from the two sessions stays as recorded
 | `2026-11-14_mid-01` (before/after, session 2) | 19 → 2 of 140 (13.6 → 1.4%) | 0.0001 | better |
 | **`2026-11-14_mid-02` (this test, added after the gate failed)** | **45 → 14 of 420 (10.7 → 3.3%)** | **3.6 × 10⁻⁵** | **pass** |
 
+**Robustness (not the rule).** Fisher's test treats the 420 taps as independent, but the 14 taps of
+one iteration share its conditions. Comparing whole iterations (slow taps per iteration, 30 against
+30, Mann-Whitney U, two-sided; `confirm.md`) gives the same answer: median 1 against 0, mean 1.50
+against 0.47, p = 0.0003.
+
 The before/after's verdict for jsCore is still "helps partly" (3 of 4 findings), since session 1's
 miss stands. This test answers the one criterion it was set for, once, and the gate is met by
 ADR-0021's rule.
@@ -34,7 +39,9 @@ ADR-0021's rule.
   off in even ones, 3 iterations each, so n = 30 per condition. Under Flashlight, with taps
   jittered over 0–250 ms.
 - **Battery:** 38.1–39.9 °C at the start of each condition's iterations. The 40 °C gate never
-  waited, but the phone ran warmer than in the two sessions (31.5–37.4 °C), in both conditions.
+  waited, but the phone ran warmer than in the two sessions (31.5–37.4 °C). The conditions alternated
+  within each block, so both ran equally warm. It may explain why the Back-tap gain (+17.0 ms) is at
+  the low end of the sessions' 18–31 ms.
 - **Analysis:** `bm05_render.py --confirm`, whose output is `confirm.md`.
 
 ## Attempt 1 (stopped; `attempt-1/`, not counted)

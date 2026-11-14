@@ -32,8 +32,7 @@
 # diagnostic trace markers; bm-05-trace.sh only, never in a measured session), TAP_JITTER_MS (the
 # jittered-tap check only, §6: each tap moved later by a uniform random 0–TAP_JITTER_MS; offsets
 # saved as <n>.jitter in PROBE_DIR), RENDER_OPT (on | off: launch with `renderOpt=<value>`, the
-# rendering before/after, §6; verify fails unless the probe reports the same; perf builds from before
-# ADR-0021 only, later ones reject it), PROFILE (set: launch
+# rendering before/after, §6; verify fails unless the probe reports the same), PROFILE (set: launch
 # with `profile=true`, Hermes's sampling profiler around the run; a diagnostic only).
 set -euo pipefail
 
@@ -72,14 +71,16 @@ dump() { # → the screen's XML on stdout, or nothing: uiautomator gives up whil
   adb shell cat /sdcard/bm05.xml 2>/dev/null || true
 }
 
-wait_probe() { # → the probe text once the run is over (up to <tries> × 0.5 s), or nothing
+wait_probe() { # → the probe text once the run is over (up to <tries> × 0.5 s), or nothing. The
+  # asset detail shows it too, with ";screen=detail" (a run that ended with the detail open), and
+  # that one wins over the Invest tab's.
   local xml probe
   for _ in $(seq 1 "$1"); do
     xml=$(dump)
     probe=$(python3 -c '
 import html, re, sys
-m = re.search(r"content-desc=\"stream-probe ([^\"]*)\"", sys.stdin.read())
-print(html.unescape(m[1]) if m else "")' <<<"$xml")
+found = [html.unescape(m) for m in re.findall(r"content-desc=\"stream-probe ([^\"]*)\"", sys.stdin.read())]
+print(next((p for p in found if p.endswith(";screen=detail")), found[0] if found else ""))' <<<"$xml")
     [ -n "$probe" ] && { echo "$probe"; return 0; }
     sleep 0.5
   done
@@ -201,29 +202,53 @@ calibrate() {
   echo "✓ $PKG: calibrated $(wc -l <"$COORDS" | tr -d ' ') controls → $COORDS"
 }
 
+# QUICK=1 (bm-05-stress.sh only, never in a measured session): instead of the 7 rounds, quick
+# open/Back cycles through ROWS until +18.5 s, Back 0.5–0.9 s after its open and the next open
+# 0.35–0.75 s after that (uniform).
+sent() { # <kind>: log a tap the runner sent, in seconds after Start, to <n>.sent in PROBE_DIR
+  [ -n "${SENT_FILE:-}" ] && python3 -c 'import sys, time; print("%s@%.0f" % (sys.argv[1], (time.time() - float(sys.argv[2])) * 1000))' "$1" "$t0" >>"$SENT_FILE"
+  return 0
+}
+
 run() {
   local t0 k n offsets=()
+  SENT_FILE=""
+  if [ -n "${PROBE_DIR:-}" ]; then
+    mkdir -p "$PROBE_DIR"
+    n=$(printf '%02d' $(($(find "$PROBE_DIR" -maxdepth 1 -name '[0-9]*.txt' | wc -l | tr -d ' ') + 1)))
+    SENT_FILE="$PROBE_DIR/$n.sent"
+    : >"$SENT_FILE"
+  fi
   # TAP_JITTER_MS (the jittered-tap check only): each tap moved later by its own uniform offset in
   # [0, TAP_JITTER_MS), drawn before Start and saved as <n>.jitter in PROBE_DIR (seconds, in tap order).
   if [ "${TAP_JITTER_MS:-0}" != 0 ]; then
     read -r -a offsets <<<"$(python3 -c 'import random, sys; print(" ".join("%.3f" % random.uniform(0, float(sys.argv[1]) / 1000) for _ in range(int(sys.argv[2]))))' "$TAP_JITTER_MS" $((2 * ${#ROWS[@]})))"
-    if [ -n "${PROBE_DIR:-}" ]; then
-      mkdir -p "$PROBE_DIR"
-      n=$(printf '%02d' $(($(find "$PROBE_DIR" -maxdepth 1 -name '[0-9]*.txt' | wc -l | tr -d ' ') + 1)))
-      echo "${offsets[*]}" >"$PROBE_DIR/$n.jitter"
-    fi
+    [ -n "${PROBE_DIR:-}" ] && echo "${offsets[*]}" >"$PROBE_DIR/$n.jitter"
   fi
   t0=$(python3 -c 'import time; print(time.time())')
   at() { # <seconds after Start>: sleep until then
     python3 -c 'import sys, time; d = float(sys.argv[1]) + float(sys.argv[2]) - time.time(); time.sleep(max(0, d))' "$t0" "$1"
   }
   tap start
-  for k in $(seq 0 $((${#ROWS[@]} - 1))); do
-    at "$(python3 -c "print($OPEN0 + $k * $ROUND + ${offsets[$((2 * k))]:-0})")"
-    tap "row-${ROWS[$k]}"
-    at "$(python3 -c "print($OPEN0 + $k * $ROUND + $BACK_AFTER + ${offsets[$((2 * k + 1))]:-0})")"
-    tap back
-  done
+  if [ "${QUICK:-0}" = 1 ]; then
+    local t=$OPEN0 i=0
+    while python3 -c "import sys; sys.exit(not float(sys.argv[1]) < 18.5)" "$t"; do
+      at "$t"
+      tap "row-${ROWS[$((i % ${#ROWS[@]}))]}"; sent open
+      t=$(python3 -c "import random; print($t + random.uniform(0.5, 0.9))")
+      at "$t"
+      tap back; sent back
+      t=$(python3 -c "import random; print($t + random.uniform(0.35, 0.75))")
+      i=$((i + 1))
+    done
+  else
+    for k in $(seq 0 $((${#ROWS[@]} - 1))); do
+      at "$(python3 -c "print($OPEN0 + $k * $ROUND + ${offsets[$((2 * k))]:-0})")"
+      tap "row-${ROWS[$k]}"; sent open
+      at "$(python3 -c "print($OPEN0 + $k * $ROUND + $BACK_AFTER + ${offsets[$((2 * k + 1))]:-0})")"
+      tap back; sent back
+    done
+  fi
   at "$END_S"
 }
 
@@ -234,6 +259,14 @@ verify() {
   if [ -z "$probe" ] || ! grep -q "^run=$APP_RUN;" <<<"$probe"; then
     echo "✗ $PKG $RUN: no probe after the stream" >&2
     evidence "no probe after the stream"
+    exit 1
+  fi
+  if [[ "$probe" == *";screen=detail" ]]; then
+    # A tap went missing: the detail was still open when the run ended. The probe's marks= and
+    # touches= against <n>.sent say which (benchmarking.md §6, confirmatory test, attempt 1).
+    echo "✗ $PKG $RUN: the run ended on the asset detail" >&2
+    evidence "ended on the asset detail"
+    echo "$probe" >"$(ls -d "${PROBE_DIR:-${TMPDIR:-/tmp}}"/failures/* | tail -1)/probe.txt"
     exit 1
   fi
   if [ -n "${RENDER_OPT:-}" ] && ! grep -q ";renderOpt=$RENDER_OPT\(;\|\$\)" <<<"$probe"; then

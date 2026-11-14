@@ -1,6 +1,6 @@
 import React, { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { StreamBenchCommit, traceBegin, traceEnd, useStreamBench } from '@pocketly/bench-app';
+import { StreamBenchCommit, renderOptOn, traceBegin, traceEnd, useStreamBench } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceBatch, PriceConnection, PriceSource, PriceStats } from '@pocketly/core-contract';
 import { core } from '../../core';
@@ -14,9 +14,7 @@ import { priceStore, usePriceVersion } from './priceStore';
  *   pay nothing for it;
  * - it stops when the app goes to the background and starts again (a new connection, a snapshot,
  *   fresh 24h stats) when it comes back;
- * - one React update per batch (FR-INV-04: the core sends at most 4 a second). Prices go to
- *   `priceStore`, not this state, so a batch re-renders only what shows a price, as a transition
- *   that a tap's handler can run between (ADR-0021). This state changes with the connection.
+ * - one React update per batch (FR-INV-04: the core sends at most 4 a second).
  *
  * BM-05 (perf builds, ADR-0020 §1): with the `stream` launch argument, `useStreamBench` holds the
  * subscription until the bench Start, sets the run's options and simulated stats/history, and sees
@@ -28,6 +26,10 @@ export const MARKET_CODES = PRICE_MARKETS.map((m) => m.code);
 export interface InvestState {
   source: PriceSource;
   connection: PriceConnection;
+  /** Latest price per market, cents of USDT. */
+  prices: Record<string, number>;
+  /** When the last batch with prices arrived (device clock), for "Last updated". */
+  updatedAt?: number;
   /** The last 24 hours per market (getPriceStats). */
   stats: Record<string, PriceStats>;
   /** The last hour's closes per market, for the sparklines. */
@@ -58,6 +60,7 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<InvestState>(() => ({
     source,
     connection: initialConnection(source),
+    prices: {},
     stats: {},
     sparks: {},
     infoError: null,
@@ -86,10 +89,21 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
     const onBatch = (batch: PriceBatch) => {
       traceBegin('priceBatch'); // BM-05 diagnostic trace (perf builds with trace=true; a no-op otherwise)
       benchOnBatch?.(batch);
-      // Prices go to priceStore, whose subscribers (rows, chips, the detail) re-render alone, as
-      // transitions in one lane that React renders in slices a tap's handler can run between (ADR-0021).
-      priceStore.apply(batch);
-      startTransition(() => setState((s) => (s.connection === batch.connection ? s : { ...s, connection: batch.connection })));
+      const apply = () =>
+        setState((s) => {
+          if (batch.ticks.length === 0) return s.connection === batch.connection ? s : { ...s, connection: batch.connection };
+          const prices = { ...s.prices };
+          for (const t of batch.ticks) prices[t.symbol] = t.price;
+          return { ...s, prices, connection: batch.connection, updatedAt: Date.now() };
+        });
+      // ADR-0021: prices go to priceStore, whose subscribers (rows, chips, the detail) re-render
+      // alone, as transitions in one lane that React renders in slices a tap's handler can run
+      // between; this state changes only with the connection. renderOpt=off (perf builds only):
+      // prices in this state, the rendering before ADR-0021.
+      if (renderOptOn()) {
+        priceStore.apply(batch);
+        startTransition(() => setState((s) => (s.connection === batch.connection ? s : { ...s, connection: batch.connection })));
+      } else apply();
       traceEnd();
     };
     const sub = core.subscribePrices(MARKET_CODES, onBatch, benchOptions ?? { source });
@@ -140,15 +154,15 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
   return (
     <InvestContext.Provider value={value}>
       {children}
-      {StreamBenchCommit && <PriceStoreBenchCommit Commit={StreamBenchCommit} />}
+      {StreamBenchCommit && (renderOptOn() ? <PriceStoreBenchCommit /> : <StreamBenchCommit token={state} />)}
     </InvestContext.Provider>
   );
 }
 
 /** BM-05's commit probe (perf builds): one entry per batch with prices, from the store's batch count. */
-function PriceStoreBenchCommit({ Commit }: { Commit: React.ComponentType<{ token: unknown }> }) {
-  const version = usePriceVersion();
-  return <Commit token={version} />;
+function PriceStoreBenchCommit() {
+  const version = usePriceVersion(true);
+  return StreamBenchCommit && <StreamBenchCommit token={version} />;
 }
 
 export function useInvest(): InvestContextValue {

@@ -70,8 +70,8 @@ jsCore next to the test's outcome.
   chased by rerunning.
 - **The rendering decision stays separate from H2.** This compares rendering within each build,
   not the cores, and the H2 verdict doesn't depend on it.
-- **If it ships,** the shipping change removes the shipped-as-before path and the `renderOpt`
-  argument, so both builds have one rendering. Earlier sessions stay reproducible from their tags.
+- **If it ships,** the lighter rendering becomes the default in both builds, and `renderOpt=off`
+  stays as a perf-only switch back to the old rendering, so the before/after can be rerun.
 
 ## Outcome
 
@@ -93,14 +93,11 @@ All 60 iterations were verified and all 840 taps have an Event Timing entry.
 
 ## Shipped (`feature/invest-lighter-rendering`)
 
-- **One rendering in both builds.** What `renderOpt=on` switched on is now the only code:
-  - `priceStore` holds prices, and InvestProvider's state has no `prices` or `updatedAt`;
-  - rows and chips pause while the tab is covered;
-  - the detail draws `LiveCandleChart`, and the blocks a batch doesn't change are memoized.
-- **The switch is gone.** The `renderOpt` launch argument, `bench/renderOpt.ts` and the probe's
-  `renderOpt` field are removed. A launch with `renderOpt` now fails as an unknown argument, so
-  `RENDER_AB` runs need the APKs from the tags. The old `CandleChart` lives on only in
-  `LiveCandleChart.test.tsx`, as the reference the new chart must draw identically to.
+- **The lighter rendering is the default in both builds.** `renderOptOn()` is true unless a perf
+  build is launched with `renderOpt=off`; release builds have no switch (`disabled.ts`: always true).
+- **The off switch stays, perf only.** It brings back the rendering before this ADR (prices in the
+  provider's state), so the before/after can run again from one APK (`RENDER_AB=1`). Release
+  bundles still contain the old path, unreachable.
 - **One difference from what was measured, with the same rendering.** The measured version wrapped
   the whole batch in one `startTransition`. That updates 12 subscribers on the Invest tab, and React
   logs a development warning on every batch for more than ten updates in one transition. Now each
@@ -108,3 +105,10 @@ All 60 iterations were verified and all 840 taps have an Event Timing entry.
   all start in the same batch callback, and React gives every transition in one event the same lane
   (`requestTransitionLane` in the RN 0.87 renderer resets it only in the next microtask). So they
   render and commit together, as before. Release builds never showed the warning.
+- **Stuck-tap check before shipping** (attempt 1's iteration that ended on the detail):
+  - the probe is readable from the detail too (`screen=detail`), with each handler mark (`marks=`)
+    and each touch that reached JS (`touches=`), and the runner logs the taps it sent (`<n>.sent`);
+  - `bm-05-stress.sh` runs quick open/Back cycles under the replay stream;
+  - a component test runs rapid open/Back while batches stream and rows resume mid-navigation.
+
+  Result: _pending_.

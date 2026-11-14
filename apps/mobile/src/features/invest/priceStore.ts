@@ -2,10 +2,10 @@ import { startTransition, useEffect, useRef, useState } from 'react';
 import type { PriceBatch } from '@pocketly/core-contract';
 
 /**
- * The latest price per market, outside React state (ADR-0021): each row, chip and the asset detail
- * subscribes to its own market, so a batch re-renders only what shows a price, not the screens
- * around it. InvestProvider writes every batch here; its own state changes only with the
- * connection. Measured in BM-05's rendering before/after (docs/benchmarking.md §6).
+ * The latest price per market, outside React state, for the lighter per-batch rendering (ADR-0021):
+ * each row, chip and the asset detail subscribes to its own market, so a batch re-renders only what
+ * shows a price, not the screens around it. With `renderOpt=off` (perf builds only, the rendering
+ * before ADR-0021), InvestProvider keeps prices in its state and nothing reads this store.
  *
  * Subscribers update as transitions, which React renders in slices a tap's handler can run between.
  * Each subscriber starts its own: all of a batch's start in the same callback, so React gives them
@@ -64,29 +64,38 @@ export const priceStore = {
 };
 
 /**
- * A market's live price from the store; undefined until its first tick. While `paused` (the screen
- * is covered), batches don't re-render the caller; on resume it catches up with the latest price in
- * one update.
+ * A market's live price from the store; undefined until its first tick. `enabled: false` (renderOpt
+ * off) subscribes to nothing. While `paused` (the screen is covered), batches don't re-render the
+ * caller; on resume it catches up with the latest price in one update.
  */
-export function useMarketPrice(symbol: string, { paused = false }: { paused?: boolean } = {}): number | undefined {
-  const [price, setPrice] = useState(() => priceStore.get(symbol));
+export function useMarketPrice(
+  symbol: string,
+  { enabled, paused = false }: { enabled: boolean; paused?: boolean },
+): number | undefined {
+  const [price, setPrice] = useState(() =>
+    enabled ? priceStore.get(symbol) : undefined,
+  );
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   useEffect(() => {
+    if (!enabled) return;
     setPrice(priceStore.get(symbol));
     return priceStore.subscribe(symbol, (p) => {
       if (!pausedRef.current) startTransition(() => setPrice(p));
     });
-  }, [symbol]);
+  }, [enabled, symbol]);
   useEffect(() => {
-    if (!paused) setPrice(priceStore.get(symbol));
-  }, [paused, symbol]);
+    if (enabled && !paused) setPrice(priceStore.get(symbol));
+  }, [enabled, paused, symbol]);
   return price;
 }
 
 /** The store's batch count, re-rendering the caller once per batch with prices (BM-05's commit probe). */
-export function usePriceVersion(): number {
+export function usePriceVersion(enabled: boolean): number {
   const [v, setV] = useState(0);
-  useEffect(() => priceStore.subscribeVersion(() => startTransition(() => setV(priceStore.version()))), []);
+  useEffect(() => {
+    if (!enabled) return;
+    return priceStore.subscribeVersion(() => startTransition(() => setV(priceStore.version())));
+  }, [enabled]);
   return v;
 }

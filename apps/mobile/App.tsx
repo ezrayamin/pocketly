@@ -3,7 +3,7 @@ import { Linking, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DarkTheme, NavigationContainer, useNavigationContainerRef, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { BenchScreen, configureStreamBench } from '@pocketly/bench-app';
+import { BenchScreen, configureRenderOpt, configureStreamBench } from '@pocketly/bench-app';
 import { TabBar, type TabKey } from './src/components/TabBar';
 import { DEV_TOOLS_ENABLED } from './src/devtools';
 import { AuthGate, useAppLocked } from './src/features/auth/AuthGate';
@@ -210,6 +210,7 @@ function App({ launchArgs }: { launchArgs?: Record<string, string> }) {
       const args = parseLaunchArgs(launchArgs);
       // BM-05: replay points the core at the replay server, staged stages its feed, before the tab opens.
       if (args.stream) configureStreamBench(args.stream, args.trace === true, args.profile === true);
+      configureRenderOpt(args.renderOpt !== false); // ADR-0021: on unless renderOpt=off (perf builds only)
       return { args };
     } catch (e) {
       return { error: String(e) };

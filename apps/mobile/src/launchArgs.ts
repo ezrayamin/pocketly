@@ -25,8 +25,9 @@ import { applyNetworkParams } from './features/devmenu/devLinks';
  *                                                            BM-05 on the Invest tab (ADR-0020): the
  *                                                            tab waits for its bench Start button
  *   trace                  true | false (default false)       with stream: BM-05's diagnostic trace
- *                                                            markers (bench/benchTrace.ts)
  *   profile                true | false (default false)       with stream: Hermes's sampling profiler around the run
+ *   renderOpt              on | off (default on)              off: the Invest rendering before ADR-0021 (BM-05 before/after)
+ *                                                            markers (bench/benchTrace.ts)
  *   skipLock               true | false (default false)       open the app without the PIN gate
  *                                                            (FR-LOCK-01), so BM-01/BM-02 reach
  *                                                            Home; recorded in the session NOTES
@@ -45,6 +46,8 @@ export interface LaunchArgs {
   trace?: boolean;
   /** BM-05 profiling: Hermes's sampling profiler around the stream run (bench/benchTrace.ts); only with `stream`. */
   profile?: boolean;
+  /** The per-batch rendering (bench/renderOpt.ts, ADR-0021): false is the rendering before it, for BM-05's before/after. */
+  renderOpt?: boolean;
   dataset?: DatasetConfig;
   network?: Record<string, string>;
 }
@@ -99,6 +102,11 @@ export function parseLaunchArgs(raw: Readonly<Record<string, string>> | undefine
         throw new CoreError('INVALID_ARGUMENT', `launch argument profile="${value}" must be true or false`);
       }
       args.profile = value === 'true';
+    } else if (key === 'renderOpt') {
+      if (value !== 'on' && value !== 'off') {
+        throw new CoreError('INVALID_ARGUMENT', `launch argument renderOpt="${value}" must be on or off`);
+      }
+      args.renderOpt = value === 'on';
     } else if (key === 'skipLock') {
       if (value !== 'true' && value !== 'false') {
         throw new CoreError('INVALID_ARGUMENT', `launch argument skipLock="${value}" must be true or false`);

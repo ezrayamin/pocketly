@@ -28,9 +28,7 @@
 #   Flashlight's environment and is recorded in meta.json.
 # - RENDER_AB=1 (the rendering before/after, §6): every build runs as two conditions from the same
 #   APK, renderOpt=off and renderOpt=on, alternating inside each block (off, on in odd blocks; on,
-#   off in even ones), each with its own warm-up; raw files are <block>-<build>-<off|on>. Needs perf
-#   builds from before ADR-0021 (the tags bench/2026-11-13_mid-02 to bench/2026-11-14_mid-02): the
-#   app has one rendering since, and rejects the renderOpt launch argument.
+#   off in even ones), each with its own warm-up; raw files are <block>-<build>-<off|on>.
 # - BUILDS (default "jsCore kmpCore"): the builds each block runs, in order. The rendering
 #   confirmatory test (§6) runs BUILDS=jsCore only.
 set -euo pipefail
