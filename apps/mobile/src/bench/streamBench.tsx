@@ -242,10 +242,27 @@ function percentile(values: number[], p: number): number {
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))];
 }
 
+/**
+ * Where each handler mark and each touch fell, in ms after Start, so a run that ends on the wrong
+ * screen shows which tap went missing. `marks`: `kind@ms` per handler mark. `touches`: `ms+` per
+ * Event Timing touchend whose handler marked, `ms-` per one that reached JS with no mark. A tap the
+ * runner sent with no touch here never reached JS.
+ */
+function tapTimeline(rec: Recording): { marks: string; touches: string } {
+  const ms = (t: number) => (t - rec.startAt).toFixed(0);
+  const entries = rec.taps.filter((e) => e.name === 'touchend');
+  const marked = (e: EventEntry) => rec.marks.some(({ at }) => e.processingStart <= at + 0.5 && at <= e.processingEnd + 0.5);
+  return {
+    marks: rec.marks.map(({ kind, at }) => `${kind}@${ms(at)}`).join(','),
+    touches: entries.map((e) => `${ms(e.startTime)}${marked(e) ? '+' : '-'}`).join(','),
+  };
+}
+
 /** The run's numbers as `key=value;…`; taps in order as `kind:inputDelay:duration` (ms). */
 export function probeText(run: StreamRun, rec: Recording): string {
   const gaps = rec.commits.slice(1).map((t, i) => t - rec.commits[i]);
   const taps = pairTaps(rec);
+  const timeline = tapTimeline(rec);
   return [
     `run=${runName(run)}`,
     `expected=${expectedMessages(run)}`,
@@ -267,6 +284,8 @@ export function probeText(run: StreamRun, rec: Recording): string {
     `tapMarks=${rec.marks.length}`,
     `tapsMissing=${taps.filter((t) => t.endsWith(':-:-')).length}`,
     `taps=${taps.join(',')}`,
+    `marks=${timeline.marks}`,
+    `touches=${timeline.touches}`,
     `renderOpt=${renderOptOn() ? 'on' : 'off'}`,
   ].join(';');
 }
@@ -413,6 +432,22 @@ export function StreamBenchPanel() {
       ) : null}
     </View>
   );
+}
+
+/**
+ * The probe alone, for the asset detail (`screen=detail` appended): a run that ends with the detail
+ * still open is readable too, and says so, instead of showing no probe at all.
+ */
+export function StreamBenchProbe({ screen }: { screen: string }) {
+  useBenchVersion();
+  const run = state.run;
+  if (!run) return null;
+  const probe = state.phase === 'failed' ? probeText(run, state.rec) : state.probe;
+  return probe ? (
+    <Text style={styles.probe} accessibilityLabel={`stream-probe ${probe};screen=${screen}`} testID="stream-probe-detail">
+      .
+    </Text>
+  ) : null;
 }
 
 /** Tests only: back to no run. */

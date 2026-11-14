@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 import type { PriceBatch } from '@pocketly/core-contract';
 
 /**
- * The latest price per market, outside React state, for the lighter per-batch rendering (BM-05
- * rendering before/after, `renderOpt=on`): each row, chip and the asset detail subscribes to its
- * own market, so a batch re-renders only what shows a price, not the screens around it. With
- * renderOpt off, InvestProvider keeps prices in its state as shipped and nothing reads this store.
+ * The latest price per market, outside React state, for the lighter per-batch rendering (ADR-0021):
+ * each row, chip and the asset detail subscribes to its own market, so a batch re-renders only what
+ * shows a price, not the screens around it. With `renderOpt=off` (perf builds only, the rendering
+ * before ADR-0021), InvestProvider keeps prices in its state and nothing reads this store.
+ *
+ * Subscribers update as transitions, which React renders in slices a tap's handler can run between.
+ * Each subscriber starts its own: all of a batch's start in the same callback, so React gives them
+ * one lane and renders them together, as one transition around the whole batch did when it was
+ * measured, without React's development warning about more than ten updates in one transition.
  */
 type Listener = (price: number) => void;
 
@@ -76,7 +81,7 @@ export function useMarketPrice(
     if (!enabled) return;
     setPrice(priceStore.get(symbol));
     return priceStore.subscribe(symbol, (p) => {
-      if (!pausedRef.current) setPrice(p);
+      if (!pausedRef.current) startTransition(() => setPrice(p));
     });
   }, [enabled, symbol]);
   useEffect(() => {
@@ -90,7 +95,7 @@ export function usePriceVersion(enabled: boolean): number {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (!enabled) return;
-    return priceStore.subscribeVersion(() => setV(priceStore.version()));
+    return priceStore.subscribeVersion(() => startTransition(() => setV(priceStore.version())));
   }, [enabled]);
   return v;
 }

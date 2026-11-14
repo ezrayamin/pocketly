@@ -2,7 +2,7 @@ import React, { memo, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { benchHistory, renderOptOn, streamTap, useTraceRender } from '@pocketly/bench-app';
+import { StreamBenchProbe, benchHistory, renderOptOn, streamTap, useTraceRender } from '@pocketly/bench-app';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import type { PriceCandle, PriceRange, PriceStats } from '@pocketly/core-contract';
 import { NoticeBanner } from '../../components/NoticeBanner';
@@ -71,7 +71,7 @@ export function AssetDetailScreen({ route, navigation }: Props) {
     };
   }, [symbol, range, infoSource, attempt]);
 
-  // BM-05 rendering before/after (perf builds): renderOpt=on reads the price from priceStore, so a
+  // The lighter rendering (ADR-0021) reads the price from priceStore, so a
   // batch re-renders this screen alone; it also redraws only the live candle per batch
   // (LiveCandleChart) and keeps the parts a batch doesn't change out of its re-render.
   const opt = renderOptOn();
@@ -109,7 +109,7 @@ export function AssetDetailScreen({ route, navigation }: Props) {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} testID="asset-detail">
-        {/* renderOpt off calls these blocks as functions: the same elements, inline, as shipped. */}
+        {/* renderOpt=off (perf only, the rendering before ADR-0021) calls these blocks as functions: the same elements, inline, as shipped. */}
         {opt ? <MemoIdentity symbol={symbol} index={index} name={market?.name} /> : Identity({ symbol, index, name: market?.name })}
 
         <View style={styles.priceBlock}>
@@ -172,6 +172,8 @@ export function AssetDetailScreen({ route, navigation }: Props) {
       </ScrollView>
 
       {opt ? <MemoTradeBar symbol={symbol} /> : TradeBar({ symbol })}
+      {/* BM-05 (perf builds; null in release): the probe here too, so a run stuck on the detail is readable. */}
+      {StreamBenchProbe && <StreamBenchProbe screen="detail" />}
     </SafeAreaView>
   );
 }

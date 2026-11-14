@@ -28,6 +28,9 @@ set -euo pipefail
 
 PKG="${1:?usage: bm-02-scroll.sh <package> [prepare|scroll|verify|all]}"
 STEP="${2:-all}"
+# The foreground check (foreground.sh, §4.2): marked when the measured steps start, checked in verify.
+FG="$(cd "$(dirname "$0")" && pwd)/foreground.sh"
+FG_FILE="${TMPDIR:-/tmp}/fg-$PKG.since"
 SWIPES="${SWIPES:-96}"
 PASSES="${PASSES:-3}"
 ACTIVITY="com.pocketly.MainActivity"
@@ -62,6 +65,7 @@ prepare() {
 }
 
 scroll() {
+  "$FG" mark >"$FG_FILE"
   [ -n "${GFX_DIR:-}" ] && adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
   for pass in $(seq 1 "$PASSES"); do
     for _ in $(seq 1 "$SWIPES"); do
@@ -84,6 +88,10 @@ scroll() {
 }
 
 verify() {
+  if [ -f "$FG_FILE" ] && ! "$FG" check "$PKG" "$(cat "$FG_FILE")"; then
+    [ -n "${GFX_DIR:-}" ] && rm -f "$GFX_DIR/.pending.txt"
+    exit 1
+  fi
   has_id history-end || {
     [ -n "${GFX_DIR:-}" ] && rm -f "$GFX_DIR/.pending.txt"
     echo "✗ $PKG: the last pass didn't reach the end after $SWIPES swipes" >&2

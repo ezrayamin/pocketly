@@ -34,6 +34,9 @@ set -euo pipefail
 PKG="${1:?usage: bm-07-flow.sh <package> [prepare|run|verify|calibrate|all]}"
 STEP="${2:-all}"
 STEP_S="${STEP_S:-1.5}"
+# The foreground check (foreground.sh, §4.2): marked when the measured steps start, checked in verify.
+FG="$(cd "$(dirname "$0")" && pwd)/foreground.sh"
+FG_FILE="${TMPDIR:-/tmp}/fg-$PKG.since"
 CONFIRM_S="${CONFIRM_S:-4}"
 COORDS="${COORDS:-${TMPDIR:-/tmp}/bm-07-$PKG.coords}"
 ACTIVITY="com.pocketly.MainActivity"
@@ -133,6 +136,7 @@ calibrate() {
 
 run() {
   : "${PIN:?PIN (the in-app test PIN) is required}"
+  "$FG" mark >"$FG_FILE"
   tap quick-send
   sleep "$STEP_S"
   tap contact-u-01
@@ -148,6 +152,10 @@ run() {
 
 verify() {
   local xml marks
+  if [ -f "$FG_FILE" ] && ! "$FG" check "$PKG" "$(cat "$FG_FILE")"; then
+    evidence "left the foreground (a pop-up or another app took input)"
+    exit 1
+  fi
   xml=$(dump)
   marks=$(python3 -c '
 import re, sys

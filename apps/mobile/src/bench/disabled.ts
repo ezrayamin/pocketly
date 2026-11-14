@@ -23,12 +23,13 @@ export const configureStreamBench: (value: string, trace?: boolean, profile?: bo
 export const useStreamBench: () => StreamBench | null = () => null;
 export const StreamBenchCommit: ComponentType<{ token: unknown }> | null = null;
 export const StreamBenchPanel: ComponentType | null = null;
+export const StreamBenchProbe: ComponentType<{ screen: string }> | null = null;
 export const benchHistory: (symbol: string, range: PriceRange) => PriceCandle[] | undefined = () => undefined;
 export const streamTap: (kind: TapKind) => void = () => {};
 /** BM-05's diagnostic trace markers (benchTrace.ts): nothing outside perf bundles. */
 export const traceBegin: (name: string) => void = () => {};
 export const traceEnd: () => void = () => {};
 export const useTraceRender: (name: string) => void = () => {};
-/** BM-05's rendering before/after (renderOpt.ts): always the shipped rendering outside perf bundles. */
+/** The per-batch rendering (renderOpt.ts, ADR-0021): always the lighter one outside perf bundles. */
 export const configureRenderOpt: (value: boolean) => void = () => {};
-export const renderOptOn: () => boolean = () => false;
+export const renderOptOn: () => boolean = () => true;

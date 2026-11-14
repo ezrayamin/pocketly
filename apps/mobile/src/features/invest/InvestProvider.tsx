@@ -96,15 +96,13 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
           for (const t of batch.ticks) prices[t.symbol] = t.price;
           return { ...s, prices, connection: batch.connection, updatedAt: Date.now() };
         });
-      // BM-05 rendering before/after (renderOpt=on, perf builds only): prices go to priceStore,
-      // whose subscribers (rows, chips, the detail) re-render alone, as a transition that React
-      // renders in slices a tap's handler can run between; this state changes only with the
-      // connection. Off: prices in this state, as shipped.
+      // ADR-0021: prices go to priceStore, whose subscribers (rows, chips, the detail) re-render
+      // alone, as transitions in one lane that React renders in slices a tap's handler can run
+      // between; this state changes only with the connection. renderOpt=off (perf builds only):
+      // prices in this state, the rendering before ADR-0021.
       if (renderOptOn()) {
-        startTransition(() => {
-          priceStore.apply(batch);
-          setState((s) => (s.connection === batch.connection ? s : { ...s, connection: batch.connection }));
-        });
+        priceStore.apply(batch);
+        startTransition(() => setState((s) => (s.connection === batch.connection ? s : { ...s, connection: batch.connection })));
       } else apply();
       traceEnd();
     };
@@ -161,7 +159,7 @@ export function InvestProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** BM-05's commit probe with renderOpt=on: one entry per batch, from the store's batch count. */
+/** BM-05's commit probe (perf builds): one entry per batch with prices, from the store's batch count. */
 function PriceStoreBenchCommit() {
   const version = usePriceVersion(true);
   return StreamBenchCommit && <StreamBenchCommit token={version} />;

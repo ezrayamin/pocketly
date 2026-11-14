@@ -128,7 +128,7 @@ const PastCandles = memo(function PastCandles({ candles, width, height, count, l
 
 /**
  * The same chart as `CandleChart` with the newest candle at the live `price`, drawn so that a batch
- * redraws only that candle (BM-05 rendering before/after, `renderOpt=on`). `candles` is the loaded
+ * redraws only that candle (ADR-0021). `candles` is the loaded
  * history, unchanged between batches. The scales are those of the history with the live candle in
  * it, as in `CandleChart`; they change, and the past candles with them, only when the live price
  * leaves the history's range.

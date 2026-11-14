@@ -8,3 +8,4 @@
 
 - slow taps off / on: 45 of 420 / 14 of 420, Fisher p = 3.55e-05
 - **pass**: the gate is met
+- robustness (not the rule): slow taps per iteration, off vs on, median 1 vs 0 (mean 1.50 vs 0.47); Mann-Whitney U = 681.5, z = 3.63, two-sided p = 0.00029

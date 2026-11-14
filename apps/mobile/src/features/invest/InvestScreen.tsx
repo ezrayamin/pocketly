@@ -47,7 +47,7 @@ function RowIdentity({ code, name, index, stale }: { code: string; name: string;
     </>
   );
 }
-/** BM-05 rendering before/after (renderOpt=on): the identity skips the batch's re-render. */
+/** The lighter rendering (ADR-0021): the identity skips the batch's re-render. */
 const MemoRowIdentity = memo(RowIdentity);
 
 const MarketRow = memo(function MarketRow({
@@ -98,7 +98,7 @@ const MarketRow = memo(function MarketRow({
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, styles.flash, { backgroundColor: up.current ? colors.primaryDim : colors.dangerDim, opacity: flash }]}
       />
-      {/* renderOpt off calls RowIdentity as a function: the same elements, inline, as shipped. */}
+      {/* renderOpt=off (perf only, the rendering before ADR-0021) calls RowIdentity as a function: the same elements, inline, as shipped. */}
       {renderOptOn() ? <MemoRowIdentity code={code} name={name} index={index} stale={stale} /> : RowIdentity({ code, name, index, stale })}
       <Sparkline closes={spark ?? []} live={price} up={positive} />
       <View style={styles.prices}>
@@ -118,7 +118,7 @@ const MarketRow = memo(function MarketRow({
 });
 
 /**
- * BM-05 rendering before/after (renderOpt=on): a row that reads its own market from priceStore, so
+ * The lighter rendering (ADR-0021): a row that reads its own market from priceStore, so
  * a batch re-renders the rows whose price changed and not the screen; paused while the screen is
  * covered (the asset detail on top), so nothing under the detail renders.
  */
@@ -152,7 +152,7 @@ export function InvestScreen() {
   const { state, start, reloadInfo } = useInvest();
   useEffect(start, [start]);
   const stale = state.connection !== 'LIVE';
-  const opt = renderOptOn(); // BM-05 rendering before/after (perf builds): rows and chips read priceStore
+  const opt = renderOptOn(); // ADR-0021: rows and chips read priceStore; renderOpt=off (perf only) as before
   const updatedAt = opt ? priceStore.updatedAt() : state.updatedAt;
   const open = React.useCallback(
     (code: string) => {

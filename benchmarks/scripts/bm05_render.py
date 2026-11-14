@@ -162,7 +162,33 @@ def confirm(session: Path) -> str:
     print(f"- slow taps off / on: {off['slow']} of {off['taps']} / {on['slow']} of {on['taps']}, "
           f"Fisher p = {p:.3g}")
     print(f'- **{outcome}**' + (': the gate is met' if outcome == 'pass' else ': the gate stays unmet'))
+    # Robustness, not the rule: taps in one iteration share its conditions, so compare iterations.
+    per = lambda c: [sum(d > SLOW_MS for d in i['open'] + i['back']) for i in c['iters']]
+    a, b = per(off), per(on)
+    u, z, pu = mann_whitney(a, b)
+    print(f'- robustness (not the rule): slow taps per iteration, off vs on, median {st.median(a):g} vs '
+          f'{st.median(b):g} (mean {st.mean(a):.2f} vs {st.mean(b):.2f}); Mann-Whitney U = {u:g}, z = {z:.2f}, '
+          f'two-sided p = {pu:.2g}')
     return outcome
+
+
+def mann_whitney(a: list[float], b: list[float]) -> tuple[float, float, float]:
+    """Mann-Whitney U of a vs b, two-sided, normal approximation with tie and continuity corrections."""
+    pooled = sorted(a + b)
+    rank: dict[float, float] = {}
+    i = 0
+    while i < len(pooled):
+        j = i
+        while j < len(pooled) and pooled[j] == pooled[i]:
+            j += 1
+        rank[pooled[i]] = (i + j + 1) / 2  # average of ranks i+1..j
+        i = j
+    n1, n2, n = len(a), len(b), len(a) + len(b)
+    u = sum(rank[x] for x in a) - n1 * (n1 + 1) / 2
+    ties = sum(c ** 3 - c for c in (pooled.count(v) for v in set(pooled)))
+    sigma = math.sqrt(n1 * n2 / 12 * ((n + 1) - ties / (n * (n - 1))))
+    z = (abs(u - n1 * n2 / 2) - 0.5) / sigma if sigma else 0.0
+    return u, z, math.erfc(z / math.sqrt(2))
 
 
 def main() -> None:

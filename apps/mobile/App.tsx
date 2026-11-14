@@ -210,7 +210,7 @@ function App({ launchArgs }: { launchArgs?: Record<string, string> }) {
       const args = parseLaunchArgs(launchArgs);
       // BM-05: replay points the core at the replay server, staged stages its feed, before the tab opens.
       if (args.stream) configureStreamBench(args.stream, args.trace === true, args.profile === true);
-      configureRenderOpt(args.renderOpt === true); // BM-05 rendering before/after (perf builds only)
+      configureRenderOpt(args.renderOpt !== false); // ADR-0021: on unless renderOpt=off (perf builds only)
       return { args };
     } catch (e) {
       return { error: String(e) };

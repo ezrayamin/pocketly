@@ -26,7 +26,7 @@ import { applyNetworkParams } from './features/devmenu/devLinks';
  *                                                            tab waits for its bench Start button
  *   trace                  true | false (default false)       with stream: BM-05's diagnostic trace
  *   profile                true | false (default false)       with stream: Hermes's sampling profiler around the run
- *   renderOpt              on | off (default off)             BM-05's rendering before/after: the lighter per-batch rendering
+ *   renderOpt              on | off (default on)              off: the Invest rendering before ADR-0021 (BM-05 before/after)
  *                                                            markers (bench/benchTrace.ts)
  *   skipLock               true | false (default false)       open the app without the PIN gate
  *                                                            (FR-LOCK-01), so BM-01/BM-02 reach
@@ -46,7 +46,7 @@ export interface LaunchArgs {
   trace?: boolean;
   /** BM-05 profiling: Hermes's sampling profiler around the stream run (bench/benchTrace.ts); only with `stream`. */
   profile?: boolean;
-  /** BM-05's rendering before/after (bench/renderOpt.ts): the lighter per-batch rendering. */
+  /** The per-batch rendering (bench/renderOpt.ts, ADR-0021): false is the rendering before it, for BM-05's before/after. */
   renderOpt?: boolean;
   dataset?: DatasetConfig;
   network?: Record<string, string>;

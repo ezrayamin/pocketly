@@ -1,0 +1,16 @@
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-14_diag-05/jsCore/coords-com.pocketly.js.txt
+✓ run 1/25: 14 cycles, every tap marked (total 14)
+✓ run 2/25: 14 cycles, every tap marked (total 28)
+✓ run 3/25: 14 cycles, every tap marked (total 42)
+✓ run 4/25: 15 cycles, every tap marked (total 57)
+✓ run 5/25: 14 cycles, every tap marked (total 71)
+✓ run 6/25: 15 cycles, every tap marked (total 86)
+✓ run 7/25: 14 cycles, every tap marked (total 100)
+✓ run 8/25: 14 cycles, every tap marked (total 114)
+✓ run 9/25: 14 cycles, every tap marked (total 128)
+✓ run 10/25: 14 cycles, every tap marked (total 142)
+✗ run 11 failed (see benchmarks/results/2026-11-14_diag-05/jsCore/stress.log and benchmarks/results/2026-11-14_diag-05/jsCore/probe/failures/)
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20289 gapMax=318.0 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20286 gapMax=343.2 
+✗ com.pocketly.js replay-20: replay server: 2 connections (kept in the raw results)
+exit 1

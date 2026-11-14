@@ -8,6 +8,8 @@ import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import { PRICE_MARKETS } from '@pocketly/core-contract';
 import { core } from '../src/core';
+import { formatUsdt } from '../src/features/invest/format';
+import { priceStore } from '../src/features/invest/priceStore';
 
 type Tree = ReactTestRenderer.ReactTestRenderer;
 
@@ -109,8 +111,8 @@ describe('Invest (F10, jsCore)', () => {
     }
   }, 10_000);
 
-  it('renderOpt=on: rows stream from the price store, pause under the detail and catch up on Back', async () => {
-    const tree = await renderApp({ skipLock: 'true', renderOpt: 'on' });
+  it('by default (ADR-0021) rows stream from the price store, pause under the detail and catch up on Back', async () => {
+    const tree = await renderApp({ skipLock: 'true' });
     await press(tree, 'tab-invest');
     await wait(600);
     for (const m of PRICE_MARKETS) expect(text(byId(tree, `invest-price-${m.code}`))).toMatch(/^\d{1,3}(,\d{3})*\.\d{2}$/);
@@ -126,7 +128,41 @@ describe('Invest (F10, jsCore)', () => {
     ReactTestRenderer.act(() => tree.unmount());
   });
 
-  // renderOpt=on: BM-05's rendering before/after (perf builds only); the detail must work the same.
+  // The confirmatory test's attempt 1 ended with the detail still open (benchmarking.md §6): open and
+  // Back while batches arrive and rows resume mid-navigation must still end on the tab, caught up.
+  it('rapid open/Back while batches stream ends on the Invest tab with every row caught up', async () => {
+    const tree = await renderApp({ skipLock: 'true' });
+    await press(tree, 'tab-invest');
+    await wait(400);
+    const codes = PRICE_MARKETS.map((m) => m.code);
+    for (let i = 0; i < 12; i++) {
+      await press(tree, `invest-row-${codes[i % codes.length]}`);
+      await wait(i % 3 === 0 ? 0 : 40 + 25 * (i % 4)); // Back before, during and after a batch
+      expect(has(tree, 'asset-detail')).toBe(true);
+      await press(tree, 'asset-back');
+      expect(has(tree, 'asset-detail')).toBe(false);
+      await wait(i % 2 === 0 ? 0 : 60);
+    }
+    const caughtUp = () => {
+      for (const code of codes) {
+        const latest = priceStore.get(code);
+        expect(latest).toBeDefined();
+        expect(text(byId(tree, `invest-price-${code}`))).toBe(formatUsdt(latest as number));
+      }
+    };
+    await press(tree, 'invest-row-BTC');
+    await wait(600); // batches arrive under the detail: the rows don't follow them
+    await press(tree, 'asset-back');
+    caughtUp(); // at once, before the next batch: the resume itself caught up
+    await press(tree, 'invest-row-ETH');
+    await press(tree, 'asset-back'); // in the same tick as the open
+    await wait(300); // and with at least one more batch
+    expect(has(tree, 'asset-detail')).toBe(false);
+    caughtUp();
+    ReactTestRenderer.act(() => tree.unmount());
+  }, 15_000);
+
+  // renderOpt=off: the rendering before ADR-0021 (perf builds only); the detail must work the same.
   it.each(['off', 'on'])('a market opens its detail: candles, 24h statistics, disabled trading, Back (renderOpt=%s)', async (renderOpt) => {
     const tree = await renderApp({ skipLock: 'true', renderOpt });
     await press(tree, 'tab-invest');

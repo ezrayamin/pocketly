@@ -8,4 +8,4 @@ export { BenchScreen } from './BenchScreen';
 export { FlowMarksProbe, flowMark } from './flowMarks';
 export { traceBegin, traceEnd, useTraceRender } from './benchTrace';
 export { configureRenderOpt, renderOptOn } from './renderOpt';
-export { STREAM_RUNS, StreamBenchCommit, StreamBenchPanel, benchHistory, configureStreamBench, streamTap, useStreamBench } from './streamBench';
+export { STREAM_RUNS, StreamBenchCommit, StreamBenchPanel, StreamBenchProbe, benchHistory, configureStreamBench, streamTap, useStreamBench } from './streamBench';

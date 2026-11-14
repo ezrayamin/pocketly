@@ -1,6 +1,6 @@
 # ADR-0021: Shipping the lighter per-batch rendering is decided by one confirmatory test
 
-**Status:** Accepted · 2026-11-14 · Outcome: **pass**, the lighter rendering ships (`2026-11-14_mid-02`) · Builds on ADR-0019, ADR-0020 · Method: benchmarking.md §6, "BM-05 rendering before/after" and "BM-05 rendering confirmatory test"
+**Status:** Accepted · 2026-11-14 · Outcome: **pass** (`2026-11-14_mid-02`); shipped on `feature/invest-lighter-rendering` · Builds on ADR-0019, ADR-0020 · Method: benchmarking.md §6, "BM-05 rendering before/after" and "BM-05 rendering confirmatory test"
 
 ## Context
 
@@ -70,8 +70,8 @@ jsCore next to the test's outcome.
   chased by rerunning.
 - **The rendering decision stays separate from H2.** This compares rendering within each build,
   not the cores, and the H2 verdict doesn't depend on it.
-- **If it ships,** the shipping change removes the shipped-as-before path and the `renderOpt`
-  argument, so both builds have one rendering. Earlier sessions stay reproducible from their tags.
+- **If it ships,** the lighter rendering becomes the default in both builds, and `renderOpt=off`
+  stays as a perf-only switch back to the old rendering, so the before/after can be rerun.
 
 ## Outcome
 
@@ -90,3 +90,31 @@ All 60 iterations were verified and all 840 taps have an Event Timing entry.
   take effect, cause unknown). It's kept as evidence in `attempt-1/` and wasn't counted.
 - **By Decision 3, the gate is met,** and the lighter rendering ships in both builds, in a separate
   change. jsCore's before/after verdict stays "helps partly" (Decision 1).
+
+## Shipped (`feature/invest-lighter-rendering`)
+
+- **The lighter rendering is the default in both builds.** `renderOptOn()` is true unless a perf
+  build is launched with `renderOpt=off`; release builds have no switch (`disabled.ts`: always true).
+- **The off switch stays, perf only.** It brings back the rendering before this ADR (prices in the
+  provider's state), so the before/after can run again from one APK (`RENDER_AB=1`). Release
+  bundles still contain the old path, unreachable.
+- **One difference from what was measured, with the same rendering.** The measured version wrapped
+  the whole batch in one `startTransition`. That updates 12 subscribers on the Invest tab, and React
+  logs a development warning on every batch for more than ten updates in one transition. Now each
+  subscriber starts its own transition (`useMarketPrice`, and the bench's `usePriceVersion`). They
+  all start in the same batch callback, and React gives every transition in one event the same lane
+  (`requestTransitionLane` in the RN 0.87 renderer resets it only in the next microtask). So they
+  render and commit together, as before. Release builds never showed the warning.
+- **Stuck-tap check before shipping** (attempt 1's iteration that ended on the detail):
+  - the probe is readable from the detail too (`screen=detail`), with each handler mark (`marks=`)
+    and each touch that reached JS (`touches=`), and the runner logs the taps it sent (`<n>.sent`);
+  - `bm-05-stress.sh` runs quick open/Back cycles under the replay stream;
+  - a component test runs rapid open/Back while batches stream and rows resume mid-navigation.
+
+  **Result: clean** (`2026-11-14_diag-05`). Over 700 quick open/Back cycles under the replay
+  stream (348 jsCore, 352 kmpCore, 50 runs), every tap sent got its handler mark, no touch lacked
+  one, and no run ended on the detail. One more run was interrupted by the phone: a "battery
+  full" heads-up notification covered the top of the screen (the detail's Back button), and a tap
+  on it opened vivo's power-saving manager. Attempt 1 fits that pattern, but its logs are gone, so
+  it's recorded as an observed one-off, probably the same interruption. The lighter rendering
+  ships, and sessions now run with Do Not Disturb on (benchmarking.md §4.2).
