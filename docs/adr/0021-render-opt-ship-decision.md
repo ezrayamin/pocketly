@@ -1,6 +1,6 @@
 # ADR-0021: Shipping the lighter per-batch rendering is decided by one confirmatory test
 
-**Status:** Accepted · 2026-11-14 · Outcome pending (filled in after the test) · Builds on ADR-0019, ADR-0020 · Method: benchmarking.md §6, "BM-05 rendering before/after" and "BM-05 rendering confirmatory test"
+**Status:** Accepted · 2026-11-14 · Outcome: **pass**, the lighter rendering ships (`2026-11-14_mid-02`) · Builds on ADR-0019, ADR-0020 · Method: benchmarking.md §6, "BM-05 rendering before/after" and "BM-05 rendering confirmatory test"
 
 ## Context
 
@@ -75,4 +75,18 @@ jsCore next to the test's outcome.
 
 ## Outcome
 
-_Pending: the confirmatory session hasn't run._
+**Pass** (`2026-11-14_mid-02`, 2026-11-14 11:41–12:15). With renderOpt on, jsCore's slow taps at
+200 messages a second went from 45 of 420 to 14 of 420 (Fisher two-sided p = 3.6 × 10⁻⁵).
+All 60 iterations were verified and all 840 taps have an Event Timing entry.
+
+| session | slow taps, off → on | Fisher p | by its rule |
+|---|---:|---:|---|
+| `2026-11-13_mid-02` (before/after 1) | 15 → 6 of 140 | 0.067 | not better (the miss) |
+| `2026-11-14_mid-01` (before/after 2) | 19 → 2 of 140 | 0.0001 | better |
+| `2026-11-14_mid-02` (this test) | 45 → 14 of 420 | 3.6 × 10⁻⁵ | pass |
+
+- **It took two attempts.** Attempt 1 was stopped in its first block, as §6 requires, when one
+  renderOpt=on iteration ended on the asset detail instead of the Invest tab (a tap that didn't
+  take effect, cause unknown). It's kept as evidence in `attempt-1/` and wasn't counted.
+- **By Decision 3, the gate is met,** and the lighter rendering ships in both builds, in a separate
+  change. jsCore's before/after verdict stays "helps partly" (Decision 1).

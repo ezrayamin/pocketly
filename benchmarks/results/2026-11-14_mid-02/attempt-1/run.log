@@ -1,0 +1,60 @@
+wrote benchmarks/results/2026-11-14_mid-02/device.json
+▸ replay-20: calibration + warm-up (not recorded)
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/coords-jsCore.txt
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20284 gapMax=306.9 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20291 gapMax=292.9 
+▸ replay-20 block 1/10 jsCore renderOpt=off × 3
+  battery 38.7 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:24:44] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:24:44] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:24:45] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20304 gapMax=324.3 
+
+[11:25:16] ✅  Finished iteration 1/3 in 22007.746208906174ms (0 retry so far)
+[11:25:16] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20278 gapMax=390.6 
+
+[11:25:47] ✅  Finished iteration 2/3 in 21980.286124944687ms (0 retry so far)
+[11:25:47] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20277 gapMax=308.8 
+
+[11:26:19] ✅  Finished iteration 3/3 in 21986.601042032242ms (0 retry so far)
+[11:26:19] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/01-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/01-jsCore-off.json
+▸ replay-20 block 1/10 jsCore renderOpt=on × 3
+  battery 38.1 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:26:19] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:26:20] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:26:20] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20275 gapMax=297.7 
+
+[11:26:51] ✅  Finished iteration 1/3 in 21961.562124967575ms (0 retry so far)
+[11:26:51] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20299 gapMax=338.4 
+
+[11:27:22] ✅  Finished iteration 2/3 in 21987.419208049774ms (0 retry so far)
+[11:27:22] ℹ️  Running iteration 3/3
+✗ com.pocketly.js replay-20: no probe after the stream
+
+  evidence in benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/probe/01-jsCore-on/failures/112913
+
+[11:29:18] 🚨  Iteration 3/3 failed: Error when running "/Users/ezrayamin/Dev/Personal/pocketly/benchmarks/scripts/bm-05-stream.sh com.pocketly.js replay-20 verify": exited with code 1
+[11:29:18] 🚨  Ignoring measure and retrying... (retry 1/3)
+[11:29:18] ℹ️  Running iteration 3/3
+exit 143

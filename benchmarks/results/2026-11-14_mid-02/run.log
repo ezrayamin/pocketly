@@ -1,0 +1,547 @@
+wrote benchmarks/results/2026-11-14_mid-02/device.json
+▸ replay-20: calibration + warm-up (not recorded)
+✓ com.pocketly.js: calibrated 9 controls → benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/coords-jsCore.txt
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20294 gapMax=323.1 
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20297 gapMax=306.1 
+▸ replay-20 block 1/10 jsCore renderOpt=off × 3
+  battery 38.2 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:43:17] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:43:17] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:43:18] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20300 gapMax=315.9 
+
+[11:43:49] ✅  Finished iteration 1/3 in 22003.299541950226ms (0 retry so far)
+[11:43:49] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20296 gapMax=312.9 
+
+[11:44:20] ✅  Finished iteration 2/3 in 21976.85554099083ms (0 retry so far)
+[11:44:20] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20296 gapMax=323.6 
+
+[11:44:51] ✅  Finished iteration 3/3 in 21979.6875ms (0 retry so far)
+[11:44:51] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/01-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/01-jsCore-off.json
+▸ replay-20 block 1/10 jsCore renderOpt=on × 3
+  battery 38.1 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:44:52] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:44:53] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:44:53] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20289 gapMax=294.1 
+
+[11:45:25] ✅  Finished iteration 1/3 in 21991.40020799637ms (0 retry so far)
+[11:45:25] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20285 gapMax=287.6 
+
+[11:45:56] ✅  Finished iteration 2/3 in 21990.54983305931ms (0 retry so far)
+[11:45:56] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20287 gapMax=299.5 
+
+[11:46:28] ✅  Finished iteration 3/3 in 22021.140084028244ms (0 retry so far)
+[11:46:28] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/01-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/01-jsCore-on.json
+▸ replay-20 block 2/10 jsCore renderOpt=on × 3
+  battery 38.6 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:46:29] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:46:29] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:46:29] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20285 gapMax=324.4 
+
+[11:47:00] ✅  Finished iteration 1/3 in 21964.828584074974ms (0 retry so far)
+[11:47:00] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20286 gapMax=299.1 
+
+[11:47:32] ✅  Finished iteration 2/3 in 22043.602833986282ms (0 retry so far)
+[11:47:32] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20286 gapMax=292.9 
+
+[11:48:09] ✅  Finished iteration 3/3 in 21992.5458329916ms (0 retry so far)
+[11:48:09] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/02-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/02-jsCore-on.json
+▸ replay-20 block 2/10 jsCore renderOpt=off × 3
+  battery 38.6 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:48:10] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:48:10] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:48:10] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20296 gapMax=316.2 
+
+[11:48:42] ✅  Finished iteration 1/3 in 21987.67408299446ms (0 retry so far)
+[11:48:42] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20306 gapMax=309.7 
+
+[11:49:14] ✅  Finished iteration 2/3 in 21996.44274997711ms (0 retry so far)
+[11:49:14] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20290 gapMax=317.3 
+
+[11:49:45] ✅  Finished iteration 3/3 in 22017.554624915123ms (0 retry so far)
+[11:49:45] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/02-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/02-jsCore-off.json
+▸ replay-20 block 3/10 jsCore renderOpt=off × 3
+  battery 38.6 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:49:46] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:49:46] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:49:46] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20284 gapMax=315.5 
+
+[11:50:17] ✅  Finished iteration 1/3 in 21961.473791003227ms (0 retry so far)
+[11:50:17] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20302 gapMax=340.0 
+
+[11:50:48] ✅  Finished iteration 2/3 in 21964.615916967392ms (0 retry so far)
+[11:50:48] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20297 gapMax=318.6 
+
+[11:51:20] ✅  Finished iteration 3/3 in 21989.109750032425ms (0 retry so far)
+[11:51:20] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/03-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/03-jsCore-off.json
+▸ replay-20 block 3/10 jsCore renderOpt=on × 3
+  battery 39.1 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:51:21] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:51:21] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:51:21] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20297 gapMax=294.9 
+
+[11:51:52] ✅  Finished iteration 1/3 in 21965.09475004673ms (0 retry so far)
+[11:51:52] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20284 gapMax=323.5 
+
+[11:52:23] ✅  Finished iteration 2/3 in 21977.197375059128ms (0 retry so far)
+[11:52:23] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20286 gapMax=300.6 
+
+[11:52:54] ✅  Finished iteration 3/3 in 21979.989165902138ms (0 retry so far)
+[11:52:54] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/03-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/03-jsCore-on.json
+▸ replay-20 block 4/10 jsCore renderOpt=on × 3
+  battery 39.1 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:52:55] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:52:56] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:52:56] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20283 gapMax=362.7 
+
+[11:53:27] ✅  Finished iteration 1/3 in 21975.787415981293ms (0 retry so far)
+[11:53:27] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20286 gapMax=331.0 
+
+[11:53:58] ✅  Finished iteration 2/3 in 21981.79612505436ms (0 retry so far)
+[11:53:58] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20299 gapMax=300.9 
+
+[11:54:35] ✅  Finished iteration 3/3 in 22015.59254205227ms (0 retry so far)
+[11:54:35] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/04-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/04-jsCore-on.json
+▸ replay-20 block 4/10 jsCore renderOpt=off × 3
+  battery 38.9 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:54:36] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:54:36] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:54:37] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20297 gapMax=318.2 
+
+[11:55:08] ✅  Finished iteration 1/3 in 21957.431874990463ms (0 retry so far)
+[11:55:08] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20300 gapMax=320.7 
+
+[11:55:39] ✅  Finished iteration 2/3 in 21980.824291944504ms (0 retry so far)
+[11:55:39] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20309 gapMax=327.5 
+
+[11:56:10] ✅  Finished iteration 3/3 in 22007.86116707325ms (0 retry so far)
+[11:56:10] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/04-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/04-jsCore-off.json
+▸ replay-20 block 5/10 jsCore renderOpt=off × 3
+  battery 39.0 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:56:11] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:56:11] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:56:11] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20300 gapMax=329.7 
+
+[11:56:43] ✅  Finished iteration 1/3 in 21962.145583987236ms (0 retry so far)
+[11:56:43] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20289 gapMax=314.0 
+
+[11:57:14] ✅  Finished iteration 2/3 in 22050.91720890999ms (0 retry so far)
+[11:57:14] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20304 gapMax=326.9 
+
+[11:57:45] ✅  Finished iteration 3/3 in 21977.55945801735ms (0 retry so far)
+[11:57:45] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/05-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/05-jsCore-off.json
+▸ replay-20 block 5/10 jsCore renderOpt=on × 3
+  battery 39.3 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:57:46] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:57:47] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:57:47] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20298 gapMax=327.5 
+
+[11:58:18] ✅  Finished iteration 1/3 in 21951.06654202938ms (0 retry so far)
+[11:58:18] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20276 gapMax=309.5 
+
+[11:58:49] ✅  Finished iteration 2/3 in 21978.075415968895ms (0 retry so far)
+[11:58:49] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20289 gapMax=294.0 
+
+[11:59:20] ✅  Finished iteration 3/3 in 22009.596583008766ms (0 retry so far)
+[11:59:20] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/05-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/05-jsCore-on.json
+▸ replay-20 block 6/10 jsCore renderOpt=on × 3
+  battery 39.5 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:59:21] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:59:22] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:59:22] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20288 gapMax=300.6 
+
+[11:59:53] ✅  Finished iteration 1/3 in 21975.74604201317ms (0 retry so far)
+[11:59:53] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20290 gapMax=290.9 
+
+[12:00:24] ✅  Finished iteration 2/3 in 21986.261457920074ms (0 retry so far)
+[12:00:24] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20288 gapMax=301.5 
+
+[12:00:56] ✅  Finished iteration 3/3 in 21994.679625034332ms (0 retry so far)
+[12:00:56] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/06-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/06-jsCore-on.json
+▸ replay-20 block 6/10 jsCore renderOpt=off × 3
+  battery 39.6 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[12:00:57] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[12:00:57] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[12:00:57] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20274 gapMax=317.8 
+
+[12:01:28] ✅  Finished iteration 1/3 in 21982.93629205227ms (0 retry so far)
+[12:01:28] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20289 gapMax=323.0 
+
+[12:02:00] ✅  Finished iteration 2/3 in 22078.498082995415ms (0 retry so far)
+[12:02:00] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20298 gapMax=323.5 
+
+[12:02:32] ✅  Finished iteration 3/3 in 22021.45566701889ms (0 retry so far)
+[12:02:32] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/06-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/06-jsCore-off.json
+▸ replay-20 block 7/10 jsCore renderOpt=off × 3
+  battery 39.6 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[12:02:33] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[12:02:33] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[12:02:33] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20296 gapMax=315.4 
+
+[12:03:04] ✅  Finished iteration 1/3 in 21972.083333015442ms (0 retry so far)
+[12:03:04] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20299 gapMax=313.6 
+
+[12:03:35] ✅  Finished iteration 2/3 in 21966.08308303356ms (0 retry so far)
+[12:03:35] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20302 gapMax=325.3 
+
+[12:04:06] ✅  Finished iteration 3/3 in 21982.438666939735ms (0 retry so far)
+[12:04:06] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/07-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/07-jsCore-off.json
+▸ replay-20 block 7/10 jsCore renderOpt=on × 3
+  battery 39.6 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[12:04:07] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[12:04:07] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[12:04:08] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20285 gapMax=283.0 
+
+[12:04:39] ✅  Finished iteration 1/3 in 21987.01608300209ms (0 retry so far)
+[12:04:39] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20287 gapMax=321.1 
+
+[12:05:10] ✅  Finished iteration 2/3 in 22007.18649995327ms (0 retry so far)
+[12:05:10] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20294 gapMax=303.9 
+
+[12:05:41] ✅  Finished iteration 3/3 in 22008.261292099953ms (0 retry so far)
+[12:05:41] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/07-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/07-jsCore-on.json
+▸ replay-20 block 8/10 jsCore renderOpt=on × 3
+  battery 39.7 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[12:05:42] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[12:05:42] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[12:05:43] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20291 gapMax=314.6 
+
+[12:06:14] ✅  Finished iteration 1/3 in 21959.486500024796ms (0 retry so far)
+[12:06:14] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20272 gapMax=346.3 
+
+[12:06:45] ✅  Finished iteration 2/3 in 21999.36316692829ms (0 retry so far)
+[12:06:45] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20294 gapMax=291.8 
+
+[12:07:16] ✅  Finished iteration 3/3 in 21992.921999931335ms (0 retry so far)
+[12:07:16] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/08-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/08-jsCore-on.json
+▸ replay-20 block 8/10 jsCore renderOpt=off × 3
+  battery 39.8 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[12:07:17] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[12:07:17] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[12:07:18] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20299 gapMax=331.9 
+
+[12:07:49] ✅  Finished iteration 1/3 in 21979.54695904255ms (0 retry so far)
+[12:07:49] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20296 gapMax=312.2 
+
+[12:08:20] ✅  Finished iteration 2/3 in 21982.833874940872ms (0 retry so far)
+[12:08:20] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20299 gapMax=322.6 
+
+[12:08:51] ✅  Finished iteration 3/3 in 22008.31120800972ms (0 retry so far)
+[12:08:51] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/08-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/08-jsCore-off.json
+▸ replay-20 block 9/10 jsCore renderOpt=off × 3
+  battery 39.8 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[12:08:52] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[12:08:52] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[12:08:52] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20329 gapMax=317.7 
+
+[12:09:23] ✅  Finished iteration 1/3 in 21973.74066710472ms (0 retry so far)
+[12:09:23] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20286 gapMax=315.9 
+
+[12:09:55] ✅  Finished iteration 2/3 in 21975.939291000366ms (0 retry so far)
+[12:09:55] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20277 gapMax=340.6 
+
+[12:10:26] ✅  Finished iteration 3/3 in 22009.949791908264ms (0 retry so far)
+[12:10:26] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/09-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/09-jsCore-off.json
+▸ replay-20 block 9/10 jsCore renderOpt=on × 3
+  battery 39.9 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[12:10:27] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[12:10:27] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[12:10:28] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20287 gapMax=294.6 
+
+[12:10:59] ✅  Finished iteration 1/3 in 21965.579499959946ms (0 retry so far)
+[12:10:59] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20289 gapMax=327.3 
+
+[12:11:30] ✅  Finished iteration 2/3 in 21998.246332883835ms (0 retry so far)
+[12:11:30] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20287 gapMax=291.7 
+
+[12:12:01] ✅  Finished iteration 3/3 in 21993.021000027657ms (0 retry so far)
+[12:12:01] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/09-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/09-jsCore-on.json
+▸ replay-20 block 10/10 jsCore renderOpt=on × 3
+  battery 39.9 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[12:12:02] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[12:12:02] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[12:12:02] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20291 gapMax=292.7 
+
+[12:12:33] ✅  Finished iteration 1/3 in 21982.73287498951ms (0 retry so far)
+[12:12:33] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20288 gapMax=289.0 
+
+[12:13:04] ✅  Finished iteration 2/3 in 21975.017583966255ms (0 retry so far)
+[12:13:04] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20273 gapMax=361.8 
+
+[12:13:35] ✅  Finished iteration 3/3 in 21983.45212495327ms (0 retry so far)
+[12:13:35] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/10-jsCore-on.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/10-jsCore-on.json
+▸ replay-20 block 10/10 jsCore renderOpt=off × 3
+  battery 39.9 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[12:13:37] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[12:13:37] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[12:13:37] ℹ️  Running iteration 1/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20300 gapMax=323.3 
+
+[12:14:08] ✅  Finished iteration 1/3 in 21968.163332939148ms (0 retry so far)
+[12:14:08] ℹ️  Running iteration 2/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20293 gapMax=314.2 
+
+[12:14:39] ✅  Finished iteration 2/3 in 21986.42487502098ms (0 retry so far)
+[12:14:39] ℹ️  Running iteration 3/3
+✓ com.pocketly.js replay-20: expected=4000 parsed=3983 rejected=17 endAt=20301 gapMax=312.9 
+
+[12:15:10] ✅  Finished iteration 3/3 in 21986.977625012398ms (0 retry so far)
+[12:15:10] ✅  Results written to benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/10-jsCore-off.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-14_mid-02/bm-05-replay-20/10-jsCore-off.json
+▸ raw results in benchmarks/results/2026-11-14_mid-02/bm-05-replay-20
+exit 0
