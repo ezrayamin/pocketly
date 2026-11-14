@@ -1,6 +1,6 @@
 # Pocketly — Benchmarking Plan
 
-**Status:** In use (sessions since 2026-10-04; changes are dated where they are made) · **Related:** `product.md`, `requirements.md`, `performance-report.md`, ADR-0009, ADR-0020 · **Last updated:** 2026-11-13
+**Status:** In use (sessions since 2026-10-04; changes are dated where they are made) · **Related:** `product.md`, `requirements.md`, `performance-report.md`, ADR-0009, ADR-0020, ADR-0021 · **Last updated:** 2026-11-14
 **Primary platform:** Android (most target users). iOS results are optional and reported separately.
 
 ---
@@ -763,6 +763,49 @@ iOS has no equivalent yet.
     - **No effect or worse:** the change stays off and is reported as tried.
 
     In every case the H2 verdict is untouched: this compares rendering, not cores.
+- **BM-05 rendering confirmatory test** (decided 2026-11-14, after both rendering sessions and
+  their verdict, before any run; the decision is ADR-0021). **A follow-up added after the gate
+  failed,** on the one criterion that failed it.
+  - **Why:** by the rule above, jsCore's verdict is "helps partly", so "helps, in both builds" isn't
+    met. Its one missing finding is the slow taps at 200 messages a second. They fell in both
+    sessions (15 → 6 and 19 → 2 of 140), but session 1's drop missed p < 0.05 (p = 0.067).
+    Resampling session 1's own iterations, a session of 10 per condition passes about 40% of the
+    time at that effect, so the miss looks like too few taps. This test checks that, once.
+  - **jsCore's verdict stays "helps partly", as recorded.** The test doesn't rewrite the rule's
+    result, and the two sessions aren't reanalysed.
+  - **The test:** jsCore only, replay at 200 messages a second (`replay-20`), `renderOpt` off
+    against on, from the same perf APKs as the two sessions (built from `10cf4ed`), with the fitted
+    history and taps jittered over 0–250 ms. One session:
+    `BUILDS=jsCore RENDER_AB=1 TAP_JITTER_MS=250 bm-05-run.sh <dir> 10 3 replay-20`. That's one
+    calibration and one warm-up per condition, then 10 blocks with off then on in odd blocks and
+    on then off in even ones, 3 iterations each: **n = 30 per condition (420 taps)**. Under
+    Flashlight, with the 40 °C gate and the checklist, as in every session. About 50 minutes.
+  - **Metric and rule:** slow taps (input delay over 33.4 ms) of all taps with an Event Timing
+    entry, per condition. **Pass** if on has fewer slow taps than off and Fisher's exact test
+    (two-sided) gives p < 0.05. Anything else is a **fail**, including more slow taps with
+    renderOpt on. No other metric decides it. `bm05_render.py --confirm` applies the rule.
+  - **Size: 30 per condition** (`bm05_power.py`). Resampling whole iterations (each keeps its 14
+    taps, so the clustering Fisher's test ignores is counted), the test passes 92% of the time at 20
+    per condition and 99% at 30 at session 1's effect (15 → 6), the smaller of the two; at
+    session 2's, 100% either way. 30 costs about 15 minutes more than 20.
+  - **A session that doesn't finish isn't a test.** If an iteration fails verify or the phone drops
+    off adb, the attempt is stopped and kept under `attempt-<k>/` as evidence, and its slow taps
+    aren't counted. The session starts again from the checklist. There are at most three attempts;
+    if none finishes, the test is reported as not run, which counts as a fail. Only a session with
+    exactly 30 iterations per condition is the test.
+  - **Binding (ADR-0021):**
+    - **Pass:** the gate is met. The lighter rendering ships as the app's rendering in both
+      builds, in a separate change, and the report says so.
+    - **Fail:** it doesn't ship. `renderOpt` stays a perf-only argument and the report has the
+      change as tried. This criterion isn't tested again.
+  - **Also reported, no rule:** the Back taps' p90 and its interval, row taps' p90, cadence,
+    JS-thread lag and CPU, as in the sessions.
+  - **What a second chance costs:** if renderOpt did nothing for jsCore's slow taps, this test
+    would pass at most ~2.5% of the time (fewer on, p < 0.05). A second chance raises the odds of
+    passing the gate by luck on this criterion by that much at most.
+  - **Reporting:** the report gives all three sessions for this criterion, session 1's miss
+    included. It says that this test was added after the gate failed, and keeps the rule's
+    "helps partly" for jsCore next to the test's outcome.
 - **BM-09** is reported as extra rows ("jsCore + profile", "kmpCore + profile"), not mixed into BM-01.
 
 ## 7. Results Storage

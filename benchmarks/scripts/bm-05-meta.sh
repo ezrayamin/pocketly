@@ -29,7 +29,7 @@ stress=false
 
 cat >"$RAW/meta.json" <<JSON
 { "scenario": "BM-05-$RUN", "warmup": 1, "blocks": $BLOCKS, "iterationsPerBlock": $PER_BLOCK,
-  "order": "alternating blocks js,kmp", "coolDownToC": $COOL_C,
+  "builds": "${BUILDS:-jsCore kmpCore}", "order": "alternating blocks: ${BUILDS:-jsCore kmpCore}", "coolDownToC": $COOL_C,
   "tool": "Flashlight test (--skipRestart, prepare/verify outside the measured command) + adb input at fixed times (bm-05-stream.sh); taps, cadence and lag from the Invest tab's bench probe",
   "measured": "Start → 7 × (row → detail at +1.5 s + 2.5 s·k, Back 1.25 s later) → until +22 s; the 20 s stream ends inside it",
   "feed": { "kind": "$feed", "source": "$source", "transport": "$transport",

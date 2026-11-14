@@ -3,6 +3,7 @@
 rendering before/after").
 
     python3 benchmarks/scripts/bm05_render.py <session-dir> [<session-dir>]
+    python3 benchmarks/scripts/bm05_render.py --confirm <session-dir>
 
 Reads <session-dir>/bm-05-<run>/probe/<block>-<build>-<off|on>/<n>.txt (bm-05-stream.sh verify) and
 the Flashlight files <block>-<build>-<off|on>.json. Per session, build and run, prints:
@@ -12,6 +13,11 @@ the Flashlight files <block>-<build>-<off|on>.json. Per session, build and run, 
 - the guards and descriptive numbers (no rule): row taps' p90, batch cadence (gap p95), JS-thread
   lag p95 and max (per-iteration medians), JS-thread CPU (Flashlight, per-iteration mean);
 - with two sessions, each build's verdict by the rule.
+
+--confirm applies the confirmatory test instead (docs/benchmarking.md §6, "BM-05 rendering
+confirmatory test"; ADR-0021): jsCore, replay-20 only, CONFIRM_N iterations per condition. It
+passes if renderOpt=on has fewer slow taps than off and Fisher's two-sided p < 0.05. A session
+with any other iteration count isn't a test: it prints "not a test" and no outcome.
 """
 import json
 import math
@@ -29,6 +35,7 @@ BUILDS = ('jsCore', 'kmpCore')
 RUNS = ('idle', 'replay-20', 'replay-100')
 LEVELS = ('replay-20', 'replay-100')  # the rule's levels: 200 and 1,000 messages/s
 DRAWS = 10_000
+CONFIRM_N = 30  # iterations per condition, fixed in the pre-registration
 
 
 def p90(values: list[float]) -> float:
@@ -141,7 +148,27 @@ def verdict(results: list[dict]) -> None:
                     print(f'  - ⚠ session {r}, {run}: batch cadence p95 {g:+.1f} ms with renderOpt=on (a cost, reported)')
 
 
+def confirm(session: Path) -> str:
+    """The confirmatory test's outcome: 'pass', 'fail' or 'not a test'."""
+    session_results(session)
+    off, on = load(session, 'replay-20', 'jsCore', 'off'), load(session, 'replay-20', 'jsCore', 'on')
+    print('## Confirmatory test (jsCore, replay-20, slow taps)\n')
+    if not off or not on or off['n'] != CONFIRM_N or on['n'] != CONFIRM_N:
+        got = f"{off['n'] if off else 0} / {on['n'] if on else 0}"
+        print(f'- **not a test:** {got} iterations off / on, the pre-registration fixes {CONFIRM_N} each')
+        return 'not a test'
+    p = fisher(on['slow'], on['taps'] - on['slow'], off['slow'], off['taps'] - off['slow'])
+    outcome = 'pass' if on['slow'] < off['slow'] and p < 0.05 else 'fail'
+    print(f"- slow taps off / on: {off['slow']} of {off['taps']} / {on['slow']} of {on['taps']}, "
+          f"Fisher p = {p:.3g}")
+    print(f'- **{outcome}**' + (': the gate is met' if outcome == 'pass' else ': the gate stays unmet'))
+    return outcome
+
+
 def main() -> None:
+    if sys.argv[1:2] == ['--confirm']:
+        confirm(Path(sys.argv[2]))
+        return
     sessions = [Path(a) for a in sys.argv[1:]]
     results = [session_results(s) for s in sessions]
     if len(results) == 2:

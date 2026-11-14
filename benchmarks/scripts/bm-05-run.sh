@@ -29,6 +29,8 @@
 # - RENDER_AB=1 (the rendering before/after, §6): every build runs as two conditions from the same
 #   APK, renderOpt=off and renderOpt=on, alternating inside each block (off, on in odd blocks; on,
 #   off in even ones), each with its own warm-up; raw files are <block>-<build>-<off|on>.
+# - BUILDS (default "jsCore kmpCore"): the builds each block runs, in order. The rendering
+#   confirmatory test (§6) runs BUILDS=jsCore only.
 set -euo pipefail
 
 OUT_DIR="${1:?usage: bm-05-run.sh <results-dir> [blocks] [iterations-per-block] [runs]}"
@@ -36,6 +38,7 @@ BLOCKS="${2:-5}"
 PER_BLOCK="${3:-2}"
 RUNS="${4:-idle replay-20 replay-100 replay-400 staged-20 staged-100 staged-400 idle-end}"
 COOL_C="${COOL_C:-40}"
+BUILDS="${BUILDS:-jsCore kmpCore}"
 PORT="${PORT:-8765}"
 FLASHLIGHT="${FLASHLIGHT:-$HOME/.flashlight/bin/flashlight}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -103,7 +106,7 @@ for run in $RUNS; do
   [ "$feed" = replay ] && start_server "$rate" "$raw/replay-server.log"
 
   echo "▸ $run: calibration + warm-up (not recorded)"
-  for build in jsCore kmpCore; do
+  for build in $BUILDS; do
     pkg=$(pkg_of $build)
     COORDS="$raw/coords-$build.txt" PORT="$PORT" "$STREAM" "$pkg" "$run" calibrate
     for opt in $(conditions 1); do
@@ -113,7 +116,7 @@ for run in $RUNS; do
   done
 
   for block in $(seq 1 "$BLOCKS"); do
-    for build in jsCore kmpCore; do
+    for build in $BUILDS; do
       pkg=$(pkg_of $build)
       for opt in $(conditions "$block"); do
         [ "$opt" = none ] && opt=""
@@ -134,6 +137,6 @@ for run in $RUNS; do
   done
   stop_server
 
-  "$HERE/bm-05-meta.sh" "$raw" "$run" "$BLOCKS" "$PER_BLOCK" "$COOL_C" "$PORT"
+  BUILDS="$BUILDS" "$HERE/bm-05-meta.sh" "$raw" "$run" "$BLOCKS" "$PER_BLOCK" "$COOL_C" "$PORT"
   echo "▸ raw results in $raw"
 done
