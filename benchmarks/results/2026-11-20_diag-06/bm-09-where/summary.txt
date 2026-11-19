@@ -1,0 +1,8 @@
+jsCore verify 1              samples= 2393  base.odex=  0.0%  libart (interpreter)= 32.3%  jit= 0.0%
+jsCore verify 2              samples= 2215  base.odex=  0.0%  libart (interpreter)= 32.0%  jit= 0.0%
+jsCore speed-profile 1       samples= 2022  base.odex=  4.0%  libart (interpreter)= 18.4%  jit= 0.0%
+jsCore speed-profile 2       samples= 1956  base.odex=  4.0%  libart (interpreter)= 18.6%  jit= 0.0%
+kmpCore verify 1             samples= 2431  base.odex=  0.0%  libart (interpreter)= 33.4%  jit= 0.0%
+kmpCore verify 2             samples= 2272  base.odex=  0.0%  libart (interpreter)= 33.0%  jit= 0.0%
+kmpCore speed-profile 1      samples= 1945  base.odex=  4.2%  libart (interpreter)= 18.4%  jit= 0.0%
+kmpCore speed-profile 2      samples= 1914  base.odex=  4.0%  libart (interpreter)= 18.4%  jit= 0.0%

@@ -1,6 +1,6 @@
 # Pocketly — Benchmarking Plan
 
-**Status:** In use (sessions since 2026-10-04; changes are dated where they are made) · **Related:** `product.md`, `requirements.md`, `performance-report.md`, ADR-0009, ADR-0020, ADR-0021 · **Last updated:** 2026-11-14
+**Status:** In use (sessions since 2026-10-04; changes are dated where they are made) · **Related:** `product.md`, `requirements.md`, `performance-report.md`, ADR-0009, ADR-0020, ADR-0021, ADR-0022 · **Last updated:** 2026-11-20
 **Primary platform:** Android (most target users). iOS results are optional and reported separately.
 
 ---
@@ -261,7 +261,9 @@ The scripted scenarios, checked against the rule:
 > the same definitions as Android vitals. Compilation is set with `cmd package compile`
 > (`verify` = `CompilationMode.None`; `speed-profile` for BM-09). Page cache can't be dropped
 > without root, the same as Macrobenchmark on non-rooted devices. The Macrobenchmark module
-> stays in `benchmarks/macrobenchmark/` for devices where it works.
+> stays in `benchmarks/macrobenchmark/` for devices where it works. **The same goes for
+> `BaselineProfileRule`** (checked 2026-11-20, `2026-11-20_diag-06`): it hangs too, so BM-09's
+> profiles are recorded over adb by `bm-09-profile.sh` (ADR-0022).
 >
 > **Time to fully drawn** is reported natively in the draw pass of the first frame that
 > contains `<FullyDrawnMarker />` (rendered once Home has data). Calling `reportFullyDrawn()`
@@ -432,7 +434,7 @@ iOS has no equivalent yet.
 | **BM-06** | **Bridge stress**: 10,000 sequential tiny calls (e.g. `formatMoney`) and 1 batched call with 10,000 items | Total ms, ms per call | In-app harness | H3 |
 | **BM-07** | **Full transfer flow** (Home → Send → amount → review → PIN → result), fake latency fixed at 300 ms | Flow duration, FPS during transitions, CPU | Flashlight + Maestro | H4 |
 | **BM-08** | **App size** | APK size per ABI, download size, JS bundle size | APK Analyzer, bundletool | H5 |
-| **BM-09** | **Startup with Baseline Profile** (BM-01 rerun, compiled `speed-profile` from the APK's baseline profile, the equivalent of `CompilationMode.Partial(BaselineProfileMode.Require)`) | Same as BM-01 | Platform startup logs (`bm-01-startup.sh … baselineProfile`; §5, change of 2026-10-03) | H7 |
+| **BM-09** | **Startup with Baseline Profile** (BM-01 rerun, compiled `speed-profile` from the APK's baseline profile, the equivalent of `CompilationMode.Partial(BaselineProfileMode.Require)`). Each build's own profile, recorded by `bm-09-profile.sh` (ADR-0022); each session runs a BM-01 block on the same APKs (notes below) | Same as BM-01; per build, the profile's gain; Δgain (kmp − js) | Platform startup logs (`bm-01-startup.sh … baselineProfile`; §5, change of 2026-10-03) | H7 |
 | **BM-10** | **What-if: PBKDF2 without crypto libraries** (added 2026-10-16, ADR-0010 §8): `pbkdf2WhatIf` on the pin.json **60,000**-iteration vector, scaled ×10 to the PIN's 600,000 (notes below); pure JS (@noble/hashes, JS thread) vs pure Kotlin (KotlinCrypto HMAC, `Dispatchers.Default`). Never the PIN | Hash ms; longest JS-thread stall (4 ms timer probe); every run's hash checked | In-app harness | H1 (labelled what-if: the shipped PIN uses BM-11's libraries) |
 | **BM-11** | **PIN unlock** (added 2026-10-12): `verifyPin` with the right PIN, PBKDF2-HMAC-SHA256 × 600,000 (ADR-0010) | Unlock ms; longest JS-thread stall while hashing (4 ms timer probe) | In-app harness | — (platform crypto in both builds: a cost check, not a hypothesis test) |
 
@@ -821,6 +823,58 @@ iOS has no equivalent yet.
     `RENDER_AB=1` still runs the before/after. Robustness (not the rule): per iteration, Mann-Whitney
     p = 0.0003.
 - **BM-09** is reported as extra rows ("jsCore + profile", "kmpCore + profile"), not mixed into BM-01.
+- **BM-09: how the profile is made, and H7's rule** (decided 2026-11-20, before any BM-09
+  session; ADR-0022). Written and committed before the first measured run.
+  - **The gap it closes.** Until now the APKs' only profile was the 1,342 rules androidx's AARs
+    ship (mostly fragment and appcompat), and the profileinstaller androidx pulls in (1.3.1)
+    supports SDK 24–34 only: on the vivo (SDK 36) `INSTALL_PROFILE` fails, and the runner didn't
+    check. A BM-09 run would have been BM-01 under another name.
+  - **The profile.** Each build gets its own, `app/src/<flavor>/baselineProfiles/baseline-prof.txt`,
+    recorded once on the vivo, before session 1 (2026-11-20, `2026-11-20_diag-06`), by
+    `bm-09-profile.sh`: fresh install of the non-minified perf APK (`-PperfNoMinify`) with its
+    embedded profile removed (Android 16 seeds the reference profile from it; the script checks
+    the reference profile is empty), compile `verify`, **10 cold starts of BM-01's journey**
+    (`pocketly.skipLock=true`, to Fully drawn + 8 s), `SAVE_PROFILE` after each, then compile
+    `speed-profile` and dump the reference profile (`pm dump-profiles --dump-classes-and-methods`).
+    Committed sorted and unedited: kmpCore 9,411 methods, jsCore 7,568 (startup flags; this ROM
+    marks almost none hot and records no classes, and `speed-profile` compiles them anyway:
+    ADR-0022 §3). Both builds get the same procedure. AGP merges it with the libraries' rules and
+    R8 rewrites it for the minified APKs, which are the ones measured. profileinstaller is 1.4.1
+    (no SDK upper limit). `BaselineProfileRule` was tried first and **hangs** on the vivo like
+    Macrobenchmark (no progress after 3 s, app never launched, killed at 10 min; diag-06).
+    A first recording with library rules in it was discarded (ADR-0022 §3).
+  - **The comparison.** Same APKs (built once from this commit's profiles; SHA-256 in each
+    block's `compile-<build>.json`, the same in all four blocks), two compilations: `verify` (the BM-01 block) and
+    `speed-profile` from the APK's profile (the BM-09 block). Each block is a fresh install and
+    the usual 2 warm-up + 20 measured cold starts per build, alternating js, kmp (§4.3, §4.2),
+    `bm-01-startup.sh <dir> 20 2 none|baselineProfile`. 2 min between the blocks. **Order:**
+    session 1 runs BM-01 then BM-09, session 2 BM-09 then BM-01, so drift within a session can't
+    favour one compilation in both. §4.2 checklist before each session (restart, airplane mode,
+    Wi-Fi and Bluetooth off, DND with pop-ups hidden, battery > 50%).
+  - **Checks, or the block stops.** BM-09: `INSTALL_PROFILE` answers 1, the compiler filter reads
+    `speed-profile` (`pm art dump`), and the reference profile holds ≥ 90% of the method rules AGP
+    compiled into the APK. BM-01: the filter reads `verify`. Both: the filter is unchanged after
+    the last round (no background dexopt). A stopped block is rerun from the start; the stopped
+    attempt is kept (`attempt-<n>/`) and not counted.
+  - **Metrics.** Time to fully drawn (TTFD, Home with data) is primary; time to initial display
+    (TTID) is secondary and reported by the same computation, outside the rule. Per build, the
+    profile's **gain** = BM-01 median − BM-09 median. "The profile helps build X" uses §4.3 (>5%
+    and non-overlapping IQRs), within the build.
+  - **H7's statistic.** **Δgain = kmpCore's gain − jsCore's gain** (ms), with a percentile
+    bootstrap 95% CI: 10,000 resamples, seed 9, each of the four groups (build × compilation)
+    resampled on its own (`collect.ts`).
+  - **Each session's outcome (TTFD):** *kmpCore gains more* if Δgain ≥ one frame (16.7 ms) and the
+    CI's lower bound > 0; *jsCore gains more* if Δgain ≤ −16.7 ms and the CI's upper bound < 0;
+    *same* if the whole CI lies within ±16.7 ms; otherwise *inconclusive*. One frame, as in §4.3's
+    frame rule: the smallest change a user could see, about 3% of TTFD here.
+  - **H7's verdict.** **Confirmed** if both sessions give *kmpCore gains more*. **Rejected** if both
+    give *same* ("the profile helps both builds about equally") or both give *jsCore gains more*.
+    Anything else is **not confirmed (open)**, reported with both sessions' numbers. No third
+    session, unless it is pre-registered separately first.
+  - **Also reported, outside the rule:** each build's gain in ms and %, TTID's Δgain, BM-01's
+    kmp − js in these sessions (H6 context on the shipped app; the final pass decides H6 there),
+    each profile's size (rules, and bytes in the APK), and what a Play or sideloaded install
+    gets (ADR-0022).
 
 ## 7. Results Storage
 

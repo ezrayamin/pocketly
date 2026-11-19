@@ -1,0 +1,18 @@
+# Console output of the scratch scripts in this folder (2026-11-20, kmpCore minified perf APKs).
+# A = recorded profile (shipped), B = recorded profile with every rule hot + class rules,
+# C = androidx's rules only (no app profile). cmp.sh "<variant> <verify|profile>"; sp.sh per cold start.
+
+# mech.sh (compile time from dumpsys package "Compiler stats"; .oat mmap Pss/PrivateClean/Rss in KB)
+mode=verify installResult=- filter=verify compileMs=243 refMethods=4876 oat(Pss/PrivClean/Rss)= 288/0/17740 288/0/17740 290/0/17740
+mode=profile installResult=1 filter=speed-profile compileMs=597 refMethods=4876 oat(Pss/PrivClean/Rss)= 290/0/17740 292/0/17740 295/0/17740
+# (B) mode=profile installResult=1 filter=speed-profile compileMs=580 refMethods=4877 oat(Pss/PrivClean/Rss)= 287/0/17740 293/0/17740 314/0/17740
+
+# cmp.sh (simpleperf, samples by shared object)
+A verify: samples=2430 odex=0.0% libart=33.6% jit=0.0% boot.oat=12.4%
+A verify: samples=2379 odex=0.0% libart=32.6% jit=0.0% boot.oat=13.9%
+A profile: samples=2000 odex=3.8% libart=20.0% jit=0.0% boot.oat=14.7%
+A profile: samples=1854 odex=3.8% libart=22.1% jit=0.0% boot.oat=15.2%
+B profile: samples=1736 odex=4.4% libart=18.4% jit=0.0% boot.oat=16.4%
+B profile: samples=1846 odex=3.6% libart=17.0% jit=0.0% boot.oat=14.5%
+C profile: samples=2452 odex=0.2% libart=35.8% jit=0.0% boot.oat=12.4%
+C profile: samples=2501 odex=0.2% libart=34.7% jit=0.0% boot.oat=12.0%

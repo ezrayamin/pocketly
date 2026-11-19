@@ -1,0 +1,4 @@
+{ "build": "kmpCore", "package": "com.pocketly.kmp", "apk": "app-kmpCore-arm64-v8a-perf.apk", "apkSha256": "eb13c8d13cfef8de6373e90b53e74b9585e5fdf880e8bc8c7d1d6fe4e9ee7707",
+  "iterations": 10, "settleSecondsAfterFullyDrawn": 8, "launchArgs": { "pocketly.skipLock": "true" },
+  "embeddedProfileStripped": true, "referenceMethodsBefore": 0,
+  "classes": 0, "methods": 9411, "hotMethods": 8, "at": "2026-11-19T17:36:11Z" }

@@ -1,0 +1,3 @@
+{ "build": "jsCore", "package": "com.pocketly.js", "apk": "app-jsCore-arm64-v8a-perf.apk", "apkSha256": "9095ef7c9d5ae7bc8fc8006232318175f4016891352d4e55becf70c11121d38a",
+  "iterations": 10, "settleSecondsAfterFullyDrawn": 2, "launchArgs": { "pocketly.skipLock": "true" },
+  "classes": 200, "methods": 8555, "at": "2026-11-19T17:31:31Z" }
