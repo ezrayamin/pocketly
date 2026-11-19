@@ -875,6 +875,31 @@ iOS has no equivalent yet.
     kmp − js in these sessions (H6 context on the shipped app; the final pass decides H6 there),
     each profile's size (rules, and bytes in the APK), and what a Play or sideloaded install
     gets (ADR-0022).
+  - **Session 3, for §4.3's CV rule** (added 2026-11-20, after session 2, before session 3;
+    ADR-0022 §5). Session 2's BM-09 block had jsCore CVs over 10% (TTID 15.0%, TTFD 11.5%), and
+    §4.3 says a noisy environment is fixed and rerun. Per round, the first block after the restart
+    was slow for about 8 rounds (about 4 minutes after boot) in both sessions, more in session 2
+    (`2026-11-20_mid-02` NOTES). Session 3 is that rerun, written down before it runs:
+    - **Same as session 2:** the same APKs (jsCore `2ac9c520…`, kmpCore `c3929eb9…`, not rebuilt;
+      checked in `compile-<build>.json`), the same checks, the same order (**BM-09 block, then
+      BM-01**), so sessions 1 and 3 stay counterbalanced, and the §4.2 checklist.
+    - **The fix:** after the restart, the session waits until the phone has been up **10 minutes**,
+      then runs a **settle block**: a fresh install and 10 cold starts per build, alternating,
+      compiled like the first measured block, written to `settle/`, kept and never counted. Then
+      the usual 2 min cooldown and the two measured blocks.
+      `MIN_UPTIME_S=600 SETTLE_ROUNDS=10 bm-09-session.sh <dir> profile-first`. `/proc/loadavg`
+      is logged before every block (description only).
+    - **What it decides:** only whether the profile helps each build (TTFD, §4.3: >5% with
+      non-overlapping IQRs). **Session 3 replaces session 2 for this:** a build's gain is a
+      finding if it is meaningful in sessions 1 and 3; otherwise it stays open. Session 2 is
+      reported in full and not counted, as §4.3 does with a noisy session. Sessions aren't pooled.
+    - **What it doesn't decide:** **H7's verdict stays "not confirmed (open)"**. Session 1 was
+      inconclusive, so no later session can make both sessions agree. Session 3's Δgain and
+      outcome are reported next to the others as description, not a third try at H7.
+    - **If session 3's CV is over 10% in any TTFD or TTID row too:** no fourth session. The gains
+      stay open, reported with all three sessions, and the post-boot effect goes under
+      Limitations. A block stopped by a check is rerun from the start as above (`attempt-<n>/`);
+      that is not a new session.
 
 ## 7. Results Storage
 

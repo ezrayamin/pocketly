@@ -93,6 +93,17 @@ BM-09 measures those. `bm-09-where.sh` repeats the check for both builds on the 
 reference profile to hold at least 90% of the method rules AGP compiled into the APK. BM-01 blocks
 require `verify`. Both check at the end that background dexopt hasn't recompiled the app.
 
+### 5. A third session for §4.3's CV rule, not for H7 (added 2026-11-20, after session 2)
+
+Session 2's BM-09 block had jsCore CVs over 10%. In both sessions, the first block after the
+restart was slow for about 8 rounds. §4.3 says to fix the environment and rerun. Session 3 waits
+until the phone has been up 10 minutes and runs an uncounted settle block first. It replaces
+session 2 only for whether the profile helps each build. H7 stays "not confirmed (open)": session 1
+was inconclusive, so no third session can change it, and session 3's Δgain is description. If
+session 3 is noisy too, there is no fourth. The rule is in benchmarking.md §6 ("Session 3"). The
+cost: this gives the per-build gains a second chance after a session that weakened them; all three
+sessions are reported.
+
 ## Consequences
 
 - Release APKs carry the profile (`assets/dexopt/baseline.prof`, a few KB more per build; BM-08's
