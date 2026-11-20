@@ -1,0 +1,28 @@
+▸ fresh install (perf) + compilation=baselineProfile
+  jsCore: filter=speed-profile, profile methods on device=4098 (APK rules: 4098)
+  kmpCore: filter=speed-profile, profile methods on device=4876 (APK rules: 4876)
+  round 1/22 (warm-up) ✓
+  round 2/22 (warm-up) ✓
+  round 3/22 (measured) ✓
+  round 4/22 (measured) ✓
+  round 5/22 (measured) ✓
+  round 6/22 (measured) ✓
+  round 7/22 (measured) ✓
+  round 8/22 (measured) ✓
+  round 9/22 (measured) ✓
+  round 10/22 (measured) ✓
+  round 11/22 (measured) ✓
+  round 12/22 (measured) ✓
+  round 13/22 (measured) ✓
+  round 14/22 (measured) ✓
+  round 15/22 (measured) ✓
+  round 16/22 (measured) ✓
+  round 17/22 (measured) ✓
+  round 18/22 (measured) ✓
+  round 19/22 (measured) ✓
+  round 20/22 (measured) ✓
+  round 21/22 (measured) ✓
+  round 22/22 (measured) ✓
+  jsCore: filter at the end=speed-profile
+  kmpCore: filter at the end=speed-profile
+▸ raw results in benchmarks/results/2026-11-20_mid-03/bm-09
