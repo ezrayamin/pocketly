@@ -1,0 +1,3 @@
+{ "build": "kmpCore", "compilation": "none", "installProfileResult": null,
+  "filterAfterCompile": "verify", "referenceProfileMethods": 4876, "apkProfileMethodRules": 4876,
+  "apkSha256": "3b6ce74722ad04410b7c561ebb37c80f39597fdbe8ab2bbc83d4b5166e92a338" }

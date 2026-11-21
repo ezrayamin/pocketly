@@ -1,0 +1,245 @@
+▸ warm-up (not recorded)
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+▸ block 1/5 jsCore × 2
+  battery 36.5 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:26:11] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:26:12] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:26:12] ℹ️  Running iteration 1/2
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+
+[11:27:37] ✅  Finished iteration 1/2 in 76262.06345903873ms (0 retry so far)
+[11:27:37] ℹ️  Running iteration 2/2
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+
+[11:29:12] ✅  Finished iteration 2/2 in 76266.01295900345ms (0 retry so far)
+[11:29:12] ✅  Results written to benchmarks/results/2026-11-21_mid-02/bm-02/01-jsCore.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-21_mid-02/bm-02/01-jsCore.json
+▸ block 1/5 kmpCore × 2
+  battery 37.3 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:29:15] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:29:15] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:29:25] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+
+[11:30:49] ✅  Finished iteration 1/2 in 76453.10224997997ms (0 retry so far)
+[11:30:49] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+
+[11:32:22] ✅  Finished iteration 2/2 in 75969.51354199648ms (0 retry so far)
+[11:32:22] ✅  Results written to benchmarks/results/2026-11-21_mid-02/bm-02/01-kmpCore.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-21_mid-02/bm-02/01-kmpCore.json
+▸ block 2/5 jsCore × 2
+  battery 38.0 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:32:24] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:32:24] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:32:35] ℹ️  Running iteration 1/2
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+
+[11:33:58] ✅  Finished iteration 1/2 in 75826.54154199362ms (0 retry so far)
+[11:33:58] ℹ️  Running iteration 2/2
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+
+[11:35:35] ✅  Finished iteration 2/2 in 76529.92466700077ms (0 retry so far)
+[11:35:35] ✅  Results written to benchmarks/results/2026-11-21_mid-02/bm-02/02-jsCore.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-21_mid-02/bm-02/02-jsCore.json
+▸ block 2/5 kmpCore × 2
+  battery 38.5 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:35:37] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:35:38] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:35:48] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+
+[11:37:12] ✅  Finished iteration 1/2 in 75575.12041705847ms (0 retry so far)
+[11:37:12] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+
+[11:38:45] ✅  Finished iteration 2/2 in 76037.05837500095ms (0 retry so far)
+[11:38:45] ✅  Results written to benchmarks/results/2026-11-21_mid-02/bm-02/02-kmpCore.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-21_mid-02/bm-02/02-kmpCore.json
+▸ block 3/5 jsCore × 2
+  battery 39.5 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:38:47] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:38:47] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:38:58] ℹ️  Running iteration 1/2
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+
+[11:40:22] ✅  Finished iteration 1/2 in 75515.33912497759ms (0 retry so far)
+[11:40:22] ℹ️  Running iteration 2/2
+Error: Could not parse ATrace line "CPU:5 [LOST 1589 EVENTS]"
+    at parseLine (/snapshot/flashlight-cloud/flashlight-open-source/packages/platforms/android/dist/src/commands/atrace/pollFpsUsage.js:11:19)
+    at FrameTimeParser.getFrameTimes (/snapshot/flashlight-cloud/flashlight-open-source/packages/platforms/android/dist/src/commands/atrace/pollFpsUsage.js:75:45)
+    at /snapshot/flashlight-cloud/flashlight-open-source/packages/platforms/android/dist/src/commands/platforms/UnixProfiler.js:139:42
+    at /snapshot/flashlight-cloud/flashlight-open-source/packages/platforms/android/dist/src/commands/platforms/UnixProfiler.js:42:17
+    at /snapshot/flashlight-cloud/flashlight-open-source/packages/platforms/android/dist/src/commands/shell.js:85:13
+    at Array.forEach (<anonymous>)
+    at Socket.<anonymous> (/snapshot/flashlight-cloud/flashlight-open-source/packages/platforms/android/dist/src/commands/shell.js:84:33)
+    at Socket.emit (node:events:537:28)
+    at addChunk (node:internal/streams/readable:324:12)
+    at readableAddChunk (node:internal/streams/readable:297:9)
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+
+[11:41:58] ✅  Finished iteration 2/2 in 76520.31870800257ms (0 retry so far)
+[11:41:58] ✅  Results written to benchmarks/results/2026-11-21_mid-02/bm-02/03-jsCore.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-21_mid-02/bm-02/03-jsCore.json
+▸ block 3/5 kmpCore × 2
+  battery 39.9 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:42:00] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:42:00] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:42:11] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+
+[11:43:35] ✅  Finished iteration 1/2 in 76061.4167919755ms (0 retry so far)
+[11:43:35] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+
+[11:45:16] ✅  Finished iteration 2/2 in 81896.84045797586ms (0 retry so far)
+[11:45:16] ✅  Results written to benchmarks/results/2026-11-21_mid-02/bm-02/03-kmpCore.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-21_mid-02/bm-02/03-kmpCore.json
+▸ block 4/5 jsCore × 2
+  battery 39.6 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:45:19] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:45:19] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:45:29] ℹ️  Running iteration 1/2
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+
+[11:46:53] ✅  Finished iteration 1/2 in 75821.68608295918ms (0 retry so far)
+[11:46:53] ℹ️  Running iteration 2/2
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+
+[11:48:27] ✅  Finished iteration 2/2 in 76063.2316250205ms (0 retry so far)
+[11:48:27] ✅  Results written to benchmarks/results/2026-11-21_mid-02/bm-02/04-jsCore.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-21_mid-02/bm-02/04-jsCore.json
+▸ block 4/5 kmpCore × 2
+  battery 39.4 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:48:28] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:48:28] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:48:39] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+
+[11:50:01] ✅  Finished iteration 1/2 in 75222.05075001717ms (0 retry so far)
+[11:50:01] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+
+[11:51:36] ✅  Finished iteration 2/2 in 76269.4776250124ms (0 retry so far)
+[11:51:36] ✅  Results written to benchmarks/results/2026-11-21_mid-02/bm-02/04-kmpCore.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-21_mid-02/bm-02/04-kmpCore.json
+▸ block 5/5 jsCore × 2
+  battery 39.4 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:51:38] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:51:38] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:51:49] ℹ️  Running iteration 1/2
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+
+[11:53:14] ✅  Finished iteration 1/2 in 76077.3597919941ms (0 retry so far)
+[11:53:14] ℹ️  Running iteration 2/2
+✓ com.pocketly.js: 3 passes × 96 swipes, end reached
+
+[11:54:48] ✅  Finished iteration 2/2 in 76061.4180830121ms (0 retry so far)
+[11:54:48] ✅  Results written to benchmarks/results/2026-11-21_mid-02/bm-02/05-jsCore.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-21_mid-02/bm-02/05-jsCore.json
+▸ block 5/5 kmpCore × 2
+  battery 39.6 °C
+╭────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                │
+│  A new version of the Flashlight CLI is available (v0.21.0). Upgrade command:  │
+│  curl -Ls "https://get.flashlight.dev" | bash                                  │
+│                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯
+
+[11:54:51] ℹ️  Installing C++ profiler for arm64-v8a architecture
+[11:54:51] ✅  C++ Profiler installed in /data/local/tmp/BAMPerfProfiler
+[11:55:02] ℹ️  Running iteration 1/2
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+
+[11:56:25] ✅  Finished iteration 1/2 in 75524.84470796585ms (0 retry so far)
+[11:56:25] ℹ️  Running iteration 2/2
+✓ com.pocketly.kmp: 3 passes × 96 swipes, end reached
+
+[11:58:01] ✅  Finished iteration 2/2 in 77368.78045803308ms (0 retry so far)
+[11:58:01] ✅  Results written to benchmarks/results/2026-11-21_mid-02/bm-02/05-kmpCore.json.
+To open the web report, run:
+
+flashlight report benchmarks/results/2026-11-21_mid-02/bm-02/05-kmpCore.json
+▸ raw results in benchmarks/results/2026-11-21_mid-02/bm-02
