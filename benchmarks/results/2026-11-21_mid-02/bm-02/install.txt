@@ -1,0 +1,2 @@
+  jsCore:     arm64: [status=speed-profile] [reason=install] [primary-abi] sha=bb06651198bb
+  kmpCore:     arm64: [status=speed-profile] [reason=install] [primary-abi] sha=3b6ce74722ad

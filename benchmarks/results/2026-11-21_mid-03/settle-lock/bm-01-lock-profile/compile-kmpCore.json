@@ -1,0 +1,3 @@
+{ "build": "kmpCore", "compilation": "baselineProfile", "installProfileResult": 1,
+  "filterAfterCompile": "speed-profile", "referenceProfileMethods": 4857, "apkProfileMethodRules": 4857,
+  "apkSha256": "3e7c94d07efec0ffba87e7040884e5f3ae7afeaba90b74a54d399bc706f34a08" }
