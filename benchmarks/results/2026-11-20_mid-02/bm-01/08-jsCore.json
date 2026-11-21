@@ -1,0 +1,4 @@
+{ "round": 8, "build": "jsCore", "package": "com.pocketly.js", "launchState": "COLD",
+  "timeToInitialDisplayMs": 243, "timeToFullDisplayMs": 526,
+  "amTotalTimeMs": 243, "batteryTenthsCelsius": 351, "batteryPct": 86,
+  "at": "2026-11-19T18:43:08Z" }

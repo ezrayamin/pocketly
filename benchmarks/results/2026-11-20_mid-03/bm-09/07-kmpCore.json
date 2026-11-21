@@ -1,0 +1,4 @@
+{ "round": 7, "build": "kmpCore", "package": "com.pocketly.kmp", "launchState": "COLD",
+  "timeToInitialDisplayMs": 230, "timeToFullDisplayMs": 470,
+  "amTotalTimeMs": 230, "batteryTenthsCelsius": 304, "batteryPct": 100,
+  "at": "2026-11-20T00:01:42Z" }

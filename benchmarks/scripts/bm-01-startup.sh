@@ -16,6 +16,10 @@
 #   pocketly.skipLock=true, or the PIN gate (FR-LOCK-01) would keep Home from drawing.
 # - compilation=none: `cmd package compile -f -m verify` (no AOT, = Macrobenchmark CompilationMode.None)
 #   compilation=baselineProfile: speed-profile from the APK's baseline profile → BM-09
+#   (= CompilationMode.Partial(BaselineProfileMode.Require)): profileinstaller's INSTALL_PROFILE
+#   broadcast must answer 1 (installed), the compiler filter must then read speed-profile, and the
+#   reference profile must hold ≥ MIN_PROFILE_SHARE of the method rules AGP compiled into the APK.
+#   Any miss stops the run. Both modes record compile-<build>.json (benchmarking.md §6, BM-09 note).
 # - Alternates js, kmp, js, kmp… (§4.2). Warm-up runs are recorded; collect.ts drops them.
 # - Page cache is NOT dropped between runs (needs root); identical for both builds.
 #
@@ -76,6 +80,23 @@ install_apk() { # <apk> [extra adb install flags]
   exit 1
 }
 
+# ART Service (Android 14+): `pm art dump` prints "arm64: [status=<filter>] [reason=…]" per APK.
+compiler_filter() { # <pkg>
+  adb shell pm art dump "$1" | tr -d '\r' | sed -nE 's/.*arm64: \[status=([^]]+)\].*/\1/p' | head -1
+}
+# Method rules in the package's reference profile (what speed-profile compiled from).
+profile_methods() { # <pkg>
+  adb shell pm dump-profiles --dump-classes-and-methods "$1" >/dev/null 2>&1 || { echo 0; return; }
+  adb shell cat "/data/misc/profman/$1-primary.prof.txt" 2>/dev/null | tr -d '\r' | grep -c -- '->' || true
+}
+# Method rules AGP put in the APK's profile (libraries' + ours, after R8), from the build that made it.
+apk_profile_rules() { # <build>
+  local f
+  f=$(ls "$ROOT"/apps/mobile/android/app/build/intermediates/r8_art_profile/"$1"Perf/*/baseline-prof.txt 2>/dev/null | grep -v expand | head -1)
+  [ -n "$f" ] && grep -c -- '->' "$f" || echo null
+}
+MIN_PROFILE_SHARE="${MIN_PROFILE_SHARE:-0.9}"
+
 echo "▸ $([ "$TARGET" = lock ] && echo "install over the onboarded app" || echo "fresh install") ($BUILD_TYPE) + compilation=$COMPILATION"
 for build in jsCore kmpCore; do
   pkg=$(pkg_of $build)
@@ -85,13 +106,35 @@ for build in jsCore kmpCore; do
     adb uninstall "$pkg" >/dev/null 2>&1 || true
     install_apk "$APK_DIR/$build/$BUILD_TYPE/app-$build-arm64-v8a-$BUILD_TYPE.apk"
   fi
+  install_result=null
   case "$COMPILATION" in
-    none) adb shell cmd package compile -f -m verify "$pkg" >/dev/null ;;
+    none)
+      adb shell cmd package compile -f -m verify "$pkg" >/dev/null
+      expected=verify ;;
     baselineProfile)
-      adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE "$pkg/androidx.profileinstaller.ProfileInstallReceiver" >/dev/null
-      adb shell cmd package compile -f -m speed-profile "$pkg" >/dev/null ;;
+      # profileinstaller's result codes: 1 = installed (ProfileInstaller.RESULT_INSTALL_SUCCESS).
+      install_result=$(adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE \
+        "$pkg/androidx.profileinstaller.ProfileInstallReceiver" | tr -d '\r' | sed -nE 's/.*result=(-?[0-9]+).*/\1/p')
+      [ "$install_result" = 1 ] || { echo "✗ $build: INSTALL_PROFILE returned '$install_result', expected 1" >&2; exit 1; }
+      adb shell cmd package compile -f -m speed-profile "$pkg" >/dev/null
+      expected=speed-profile ;;
     *) echo "compilation must be none|baselineProfile" >&2; exit 1 ;;
   esac
+  filter=$(compiler_filter "$pkg")
+  [ "$filter" = "$expected" ] || { echo "✗ $build: compiler filter '$filter', expected $expected" >&2; exit 1; }
+  methods=$(profile_methods "$pkg")
+  rules=$([ "$TARGET" = lock ] && echo null || apk_profile_rules "$build")
+  if [ "$COMPILATION" = baselineProfile ]; then
+    [ "$rules" != null ] || { echo "✗ $build: no AGP profile output to compare with (build the perf APKs here)" >&2; exit 1; }
+    awk -v m="$methods" -v r="$rules" -v s="$MIN_PROFILE_SHARE" 'BEGIN { exit !(m >= s * r) }' ||
+      { echo "✗ $build: reference profile has $methods methods, < $MIN_PROFILE_SHARE × $rules in the APK" >&2; exit 1; }
+  fi
+  echo "  $build: filter=$filter, profile methods on device=$methods (APK rules: $rules)"
+  cat > "$RAW/compile-$build.json" <<JSON
+{ "build": "$build", "compilation": "$COMPILATION", "installProfileResult": $install_result,
+  "filterAfterCompile": "$filter", "referenceProfileMethods": $methods, "apkProfileMethodRules": $rules,
+  "apkSha256": "$(shasum -a 256 "$APK_DIR/$build/$BUILD_TYPE/app-$build-arm64-v8a-$BUILD_TYPE.apk" | cut -d' ' -f1)" }
+JSON
 done
 
 # "+432ms" or "+1s234ms" → milliseconds
@@ -157,6 +200,15 @@ for round in $(seq 1 "$TOTAL"); do
   run_one "$round" kmpCore
   label=$([ "$round" -le "$WARMUP" ] && echo "warm-up" || echo "measured")
   echo "  round $round/$TOTAL ($label) ✓"
+done
+
+# Background dexopt must not have recompiled anything during the run.
+for build in jsCore kmpCore; do
+  pkg=$(pkg_of $build)
+  filter=$(compiler_filter "$pkg")
+  echo "  $build: filter at the end=$filter"
+  grep -q "\"filterAfterCompile\": \"$filter\"" "$RAW/compile-$build.json" ||
+    { echo "✗ $build: compiler filter changed during the run (now '$filter')" >&2; exit 1; }
 done
 
 cat > "$RAW/meta.json" <<JSON

@@ -155,6 +155,10 @@ android {
             // src/perf: trace markers for BM-05's diagnostic (docs/benchmarking.md §6), both flavors.
             buildConfigField "String", "TRACE_PACKAGE", "\"com.pocketly.benchtrace.PocketlyBenchTracePackage\""
             proguardFile "proguard-perf.pro"
+            // BM-09 (benchmarking.md §6): -PperfNoMinify builds perf without R8, only to record the
+            // baseline profiles (bm-09-profile.sh), so their rules carry source names. AGP's R8
+            // step then rewrites them for the minified APKs, which are the ones measured and shipped.
+            if (project.hasProperty("perfNoMinify")) minifyEnabled false
         }
     }
 }
@@ -174,6 +178,12 @@ dependencies {
     // RN 0.88 bumps it. reactwg/react-native-releases#1426, issuetracker.google.com/352560465.
     // Remove once React Native is ≥ 0.88.
     implementation("androidx.collection:collection:1.4.4")
+
+    // BM-09 / ADR-0022: installs each build's baseline profile (src/<flavor>/baselineProfiles) on
+    // sideloaded installs, and answers the benchmark's INSTALL_PROFILE broadcast. androidx pulls in
+    // 1.3.1, which supports Android 7–14 only (SDK 24–34): on Android 15+ it gives up. 1.4.x has no
+    // upper limit.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 
     // jsCore ships with no Kotlin core code (H5 / BM-08).
     kmpCoreImplementation project(":pocketly_core-kmp")

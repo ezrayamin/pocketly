@@ -119,9 +119,11 @@ interface Comparison {
 }
 const comparisons: Comparison[] = [];
 
-function collectStartup(dir: string, scenario: string, rows: Row[], verdicts: string[]) {
+type StartupValues = Record<string, Record<Build, number[]>>;
+
+function collectStartup(dir: string, scenario: string, rows: Row[], verdicts: string[]): StartupValues | undefined {
   const raw = join(dir, scenario.toLowerCase());
-  if (!existsSync(join(raw, 'meta.json'))) return;
+  if (!existsSync(join(raw, 'meta.json'))) return undefined;
   const meta = JSON.parse(readFileSync(join(raw, 'meta.json'), 'utf8'));
   const values: Record<string, Record<Build, number[]>> = {};
 
@@ -141,6 +143,93 @@ function collectStartup(dir: string, scenario: string, rows: Row[], verdicts: st
   }
 
   for (const [metric, byBuild] of Object.entries(values)) compare(scenario, metric, 'ms', byBuild, rows, verdicts);
+  return values;
+}
+
+/** Seeded PRNG (mulberry32), so a summary's bootstrap CIs are the same on every run. */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const medianOf = (v: number[]) => percentile([...v].sort((a, b) => a - b), 0.5);
+
+/** BM-09 / H7 decision rule (benchmarking.md §6, BM-09 note): one frame at the app's 60 Hz. */
+const H7_MIN_MS = 1000 / 60; // = FRAME_MS (defined further down)
+const H7_PRIMARY = 'timeToFullDisplayMs';
+const BOOTSTRAP_RESAMPLES = 10_000;
+const BOOTSTRAP_SEED = 9;
+
+/**
+ * BM-09 vs BM-01 in the same session (same APKs; only the compilation differs). Per build: the
+ * profile's gain = BM-01 median − BM-09 median, with the Hodges–Lehmann shift, its CI and the §4.3
+ * rule. Then H7's statistic: Δgain = kmpCore's gain − jsCore's gain (ms), with a percentile
+ * bootstrap 95% CI (each of the four groups resampled on its own).
+ */
+function collectProfileEffect(bm01: StartupValues, bm09: StartupValues, verdicts: string[], extra: string[]) {
+  const f = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
+  extra.push(
+    '',
+    '### BM-09: baseline profile vs none (same session, same APKs)',
+    '',
+    'Gain = BM-01 median − BM-09 median (positive = faster with the profile). Shift = Hodges–Lehmann (BM-09 − BM-01) with its 95% CI.',
+    '',
+    '| Metric | Build | BM-01 median | BM-09 median | Gain | Gain % | Shift | 95% CI | p | Meaningful (§4.3)? |',
+    '|---|---|---:|---:|---:|---:|---:|---|---:|---|',
+  );
+  const deltas: string[] = [];
+  const rand = mulberry32(BOOTSTRAP_SEED);
+  const resampleMedian = (v: number[]) => medianOf(Array.from(v, () => v[Math.floor(rand() * v.length)]));
+  for (const metric of Object.keys(bm01).filter((m) => bm09[m])) {
+    const gain = {} as Record<Build, number>;
+    for (const build of BUILDS) {
+      const before = bm01[metric][build];
+      const after = bm09[metric][build];
+      const a = stats(before);
+      const b = stats(after);
+      gain[build] = a.median - b.median;
+      const hl = hodgesLehmann(before, after);
+      const overlap = a.p25 <= b.p75 && b.p25 <= a.p75;
+      const meaningful = Math.abs(gain[build] / a.median) > 0.05 && !overlap;
+      extra.push(
+        `| ${metric} | ${build} | ${a.median.toFixed(1)} ms | ${b.median.toFixed(1)} ms | ${f(gain[build])} ms | ${f((gain[build] / a.median) * 100)}% | ` +
+          `${f(hl.shift)} ms | ${f(hl.low)} to ${f(hl.high)} ms | ${mannWhitney(before, after).toFixed(3)} | ${meaningful ? 'yes' : 'no'} |`,
+      );
+      verdicts.push(
+        `BM-09 ${metric} ${build}: profile gain ${f(gain[build])} ms (${f((gain[build] / a.median) * 100)}%), ` +
+          `${meaningful ? 'meaningful' : 'not meaningful'} (>5% and non-overlapping IQRs)`,
+      );
+    }
+    const delta = gain.kmpCore - gain.jsCore;
+    const boot: number[] = [];
+    for (let i = 0; i < BOOTSTRAP_RESAMPLES; i++) {
+      const g = (build: Build) => resampleMedian(bm01[metric][build]) - resampleMedian(bm09[metric][build]);
+      boot.push(g('kmpCore') - g('jsCore'));
+    }
+    boot.sort((a, b) => a - b);
+    const low = percentile(boot, 0.025);
+    const high = percentile(boot, 0.975);
+    const outcome =
+      delta >= H7_MIN_MS && low > 0
+        ? 'kmpCore gains more'
+        : delta <= -H7_MIN_MS && high < 0
+          ? 'jsCore gains more'
+          : low > -H7_MIN_MS && high < H7_MIN_MS
+            ? 'same (CI within ± one frame)'
+            : 'inconclusive';
+    verdicts.push(
+      `BM-09 ${metric} Δgain (kmpCore − jsCore): ${f(delta)} ms, bootstrap 95% CI ${f(low)} to ${f(high)} ms → ` +
+        `${outcome}${metric === H7_PRIMARY ? ' (H7 primary metric)' : ' (secondary, not in the H7 rule)'}`,
+    );
+    deltas.push('', `**Δgain ${metric}** (kmpCore − jsCore): ${f(delta)} ms, bootstrap 95% CI ${f(low)} to ${f(high)} ms (${BOOTSTRAP_RESAMPLES.toLocaleString('en')} resamples, seed ${BOOTSTRAP_SEED}) → **${outcome}**.`);
+  }
+  extra.push(...deltas);
 }
 
 /** §4.3: rates under 5% are judged in points; this many make a difference. */
@@ -776,8 +865,9 @@ function main() {
   const rows: Row[] = [];
   const verdicts: string[] = [];
   const extra: string[] = [];
-  collectStartup(dir, 'BM-01', rows, verdicts);
-  collectStartup(dir, 'BM-09', rows, verdicts);
+  const bm01 = collectStartup(dir, 'BM-01', rows, verdicts);
+  const bm09 = collectStartup(dir, 'BM-09', rows, verdicts);
+  if (bm01 && bm09) collectProfileEffect(bm01, bm09, verdicts, extra);
   collectStartup(dir, 'BM-01-lock', rows, verdicts);
   collectFlashlight(dir, 'BM-02', rows, verdicts);
   collectFlashlight(dir, 'BM-07', rows, verdicts);
