@@ -1,6 +1,6 @@
 # Pocketly — Benchmarking Plan
 
-**Status:** In use (sessions since 2026-10-04; changes are dated where they are made) · **Related:** `product.md`, `requirements.md`, `performance-report.md`, ADR-0009, ADR-0020, ADR-0021, ADR-0022 · **Last updated:** 2026-11-20
+**Status:** In use (sessions since 2026-10-04; changes are dated where they are made) · **Related:** `product.md`, `requirements.md`, `performance-report.md`, ADR-0009, ADR-0020, ADR-0021, ADR-0022 · **Last updated:** 2026-11-21
 **Primary platform:** Android (most target users). iOS results are optional and reported separately.
 
 ---
@@ -900,6 +900,77 @@ iOS has no equivalent yet.
       stay open, reported with all three sessions, and the post-boot effect goes under
       Limitations. A block stopped by a check is rerun from the start as above (`attempt-<n>/`);
       that is not a new session.
+- **Final pass: H6 on the shipped app, with BM-08 and the BM-02 control** (decided 2026-11-21,
+  before any final-pass session; committed and pushed before the first measured run).
+  - **What is measured.** The app as merged on `main` (`67a9c71`, BM-09 merged): the lighter
+    Invest rendering (ADR-0021) and each build's baseline profile (ADR-0022). Its app code is the
+    same as `9ab2efb`, which the BM-09 sessions ran (`git diff 9ab2efb 67a9c71 -- apps packages
+    shared` is empty). APKs are built **once**, from the commit with this note: perf, arm64,
+    `-PsplitApksByAbi` (BM-01/BM-09, BM-02), and release split APKs and bundles (BM-08,
+    `check-release-clean.sh release`). The same perf APKs in every block of both sessions (SHA-256 in
+    each block's `compile-<build>.json`). perf is release plus launch arguments (§5.3).
+  - **Sessions, in this order.**
+    1. **BM-08** (host only, no phone): `apk-size.ts` and `bm-08-download-size.sh` on the release
+       builds, `collect.ts`. Sizes are deterministic, so one run.
+    2. **Startup session 1, then BM-02,** after the §4.2 checklist (restart, airplane mode, Wi-Fi and
+       Bluetooth off, DND with pop-ups hidden, battery > 50%) checked over adb and
+       `EXPECTED_HZ=120 device-info.sh`:
+       `MIN_UPTIME_S=600 SETTLE_ROUNDS=10 bm-09-session.sh <dir> none-first`. That waits until the
+       phone has been up 10 minutes, runs an uncounted settle block (fresh install, 10 cold starts
+       per build, alternating, compiled `verify` like the first measured block, written to
+       `settle/`, kept and never counted), then the BM-01 block (`verify`) and the BM-09 block
+       (`speed-profile` from the APK's profile), 2 min apart: each a fresh install and 2 warm-up +
+       20 measured cold starts per build, alternating js, kmp, with the checks of the BM-09 note.
+       Then 2 min cooldown, a fresh install of both perf APKs (`adb uninstall`, `adb install`; the
+       compiler filter Android applies at install is recorded from `pm art dump`) and **BM-02**:
+       `bm-02-run.sh <dir> 5 2` (1 unrecorded warm-up per build, 5 alternating blocks × 2 per
+       build, n = 10, the 40 °C gate before every block).
+    3. **Startup session 2,** on another day or after another restart, the same checklist:
+       `MIN_UPTIME_S=600 SETTLE_ROUNDS=10 bm-09-session.sh <dir> profile-first` (settle block
+       compiled `speed-profile`, then BM-09, then BM-01), so the two sessions are counterbalanced.
+       BM-02 runs here only under the control rule below.
+  - **Why the settle block from the start.** The first block after a restart runs slow for about
+    8 rounds on the vivo (`2026-11-20_mid-02` NOTES); BM-09's session 3 showed the wait and the
+    settle block remove it.
+  - **H6's statistic.** Per session, compilation (`verify` = BM-01, `speed-profile` = BM-09) and
+    metric (time to fully drawn, time to initial display): **ρ = kmpCore median / jsCore median
+    − 1**, with a percentile bootstrap 95% CI (10,000 resamples, seed 6, each build resampled on
+    its own; `collect.ts`). Four cells per session.
+  - **Each cell:** *within 10%* if the whole CI lies inside ±10%; *outside 10%* if it lies wholly
+    at or beyond +10% or at or beyond −10%; otherwise *inconclusive*. **Each session:** *within* if
+    all four cells are within; *outside* if any cell is outside; otherwise *inconclusive*.
+  - **H6's verdict.** **Confirmed** if both sessions are *within*. **Rejected** if both are
+    *outside*. Anything else is **not confirmed (open)**, reported with both sessions' numbers.
+    The ±10% bound is H6's own text (§2), not chosen from data.
+  - **The headline cell** is `speed-profile` time to fully drawn: what users get. Android 16
+    compiles the APK's profile at install (`[reason=install]`, `2026-11-20_diag-06`), and a Play
+    install gets the profile too. `verify` is the worst case (no profile compiled) and is in the
+    rule as well.
+  - **Direction (H6's "expected winner": tie / slight jsCore), outside the verdict.** Per cell, the
+    §4.3 rule (> 5% and non-overlapping IQRs) on kmpCore − jsCore. A direction is a finding if it
+    is meaningful the same way in both final-pass sessions, else open (§4.3).
+  - **Known before writing this.** The three BM-09 sessions measured both compilations on the same
+    app code: time to fully drawn kmp − js −2.2% to −5.8% (`verify`) and −4.7% to −5.2%
+    (`speed-profile`). While writing `collect.ts`'s H6 section, its rule was run on them as a
+    check of the code: *within*, *inconclusive* (session 2, the noisy one: `speed-profile` TTFD CI
+    −10.9% to −2.3%) and *within*. They are reported next to the final pass as context, not
+    counted: their APKs were built from `9ab2efb`, and only session 3 had the settle block.
+  - **Noise.** A session with CV > 10% in any BM-01 or BM-09 row (§4.3) is reported in full and not
+    counted for H6, and **one** replacement session runs with the same protocol and order. If that
+    one is noisy too, H6 stays open, with every session reported. A block stopped by a check is
+    rerun from the start (`attempt-<n>/`, kept, not counted); that is not a new session.
+  - **BM-02 (the control).** The metrics of `2026-10-11_mid-01`: frame rate, janky frames, frame
+    time p90/p99, CPU (whole app, JS, UI, RenderThread), peak RAM. **The control holds** if no
+    metric is meaningful (§4.3). If any is, BM-02 runs again in startup session 2, after its two
+    blocks, the same way; a difference meaningful in both is reported as a control failure that
+    qualifies every other comparison, and a difference in one only is reported as open.
+  - **BM-08.** arm64: bundletool download size (max), APK file size, and `collect.ts`'s split
+    (storage choice, PIN crypto choice, secure-storage library, KMP architecture). H5's rule is
+    unchanged: confirmed for the architecture if its APK cost is positive. Reported as the current
+    numbers, with slice 4's table moved into the history.
+  - **No rerunning for results.** Nothing else is rerun. At most one binding confirmatory test
+    follows, only if it is pre-registered first with an ADR.
+  - **Each session** ends with its NOTES, `collect.ts` and a tag `bench/<session>`.
 
 ## 7. Results Storage
 
