@@ -66,8 +66,8 @@
   each build's own profile compiled, Home with data draws 7–10% sooner (~40 ms) in both,
   replicated in two sessions; the first frame doesn't move. kmpCore doesn't gain measurably more
   (Δgain +11.5, +7.0, −5.0 ms in three sessions, all inconclusive), so **H7 is not confirmed
-  (open)**. Before ADR-0022 the app effectively had no useful profile: androidx's rules alone do
-  almost nothing, and the profileinstaller it pulled in couldn't install one on Android 15+.
+  (open)**. Before ADR-0022 the APKs had no app-specific profile, only androidx's library rules,
+  which barely change startup when compiled.
 - **Scrolling is the same in both builds (BM-02, the control).** Flinging through 1,000 History
   entries, in two sessions: frame rate, CPU per thread, peak RAM and now janky frames (0.8% vs
   0.9%) all within the noise, none meaningful. The setup is fair, so differences found in other
@@ -243,10 +243,10 @@ BM-09:
 - **The mechanism was checked, not assumed.** This ROM never marks startup methods hot, only
   startup (`S`). simpleperf shows `speed-profile` compiles them anyway: the interpreter's share drops
   from ~33% to ~18%. Marking everything hot added little, within two starts' spread.
-- **Before ADR-0022 the app effectively had no useful profile.** Compiled from androidx's library
-  rules alone, the interpreter's share stays at ~35%, with 0.2% of samples in compiled app code.
-  The profileinstaller androidx pulled in (1.3.1) couldn't install the profile on Android 15+
-  anyway (see Found by benchmarking).
+- **Before ADR-0022 the APKs had no app-specific profile.** Their only rules were the 1,342
+  androidx's libraries ship, and Android 16 does install those at install time. Compiled, they
+  barely change startup: the interpreter's share stays at ~35%, with 0.2% of samples in compiled
+  app code (variant C). See Found by benchmarking.
 
 **Next to the startup numbers:**
 - **Install cost.** dex2oat took 597 ms with the profile vs 243 ms for `verify` (kmpCore, one
@@ -834,9 +834,11 @@ See BM-08 above.
 - BM-05's rendering before/after measures the change as a whole (store, paused rows, transition,
   live-candle chart, memoized parts); it doesn't say which part did most. It ran at 200 and 1,000
   messages a second, not at 4,000, so it doesn't speak to kmpCore's longer stalls there.
-- BM-09's profiles were recorded on one phone from one journey (cold start to Home), and the
-  sessions ran on that phone. Another device or journey could gain differently. The profiles need
-  re-recording when startup code changes (ADR-0022).
+- BM-09's profiles were recorded on one phone from one journey (cold start to Home, with
+  `pocketly.skipLock=true`), and the sessions ran on that phone. Another device or journey could
+  gain differently. The profiles don't cover the lock screen, which is the first screen real users
+  see. They need re-recording when startup code changes (ADR-0022), and that recording should
+  include the lock screen.
 - BM-09's install cost (dex2oat) was measured once, for kmpCore only. Cloud profiles from Play
   weren't measured; `verify` and the shipped profile bracket them.
 - BM-09: the first block after a restart ran slow for about 8 rounds in sessions 1 and 2. That
@@ -870,13 +872,21 @@ vivo, none in jsCore. It now uses `select { onReceive; onTimeout }`, which can't
 `LivePriceFeedTest` reproduces the loss on the old code with every CPU core busy. The parity check
 (both builds must parse the same totals) is what caught it.
 
-Setting up BM-09 found that **the app's baseline profile was never installed on this phone**. The
-only profile in the APKs was the 1,342 rules androidx's libraries ship, and the profileinstaller
-androidx pulled in (1.3.1) supports SDK 24–34: on Android 16 its install broadcast fails, and the
-startup runner didn't check. Compiled, those rules barely change startup anyway (`diag-06`). The
-app now declares profileinstaller 1.4.1 and ships a profile recorded from its own startup, per
-build (ADR-0022). BM-09's runner stops unless the profile is installed and applied. Both builds
-had the gap.
+Setting up BM-09 found two separate gaps, in both builds:
+- **The APKs had no app-specific baseline profile.** Their only rules were the 1,342 that
+  androidx's libraries ship (mostly fragment and appcompat). Android 16 copies the APK's embedded
+  profile into the reference profile at install (`pm art dump`: `[status=speed-profile]
+  [reason=install]`), so those rules were installed, by the OS. But compiled, they barely change
+  startup: the interpreter's share stays at ~35% (`diag-06` §3, variant C). This was the real
+  gap.
+- **profileinstaller 1.3.1, which androidx pulled in, couldn't install a profile here.** Its
+  `DeviceProfileWriter.desiredVersion()` returns no profile version outside SDK 24–34 (read from
+  1.3.1's bytecode). On this phone (Android 16, SDK 36) its install broadcast answered
+  "unsupported ART version", and the startup runner didn't check the answer. That matters for
+  sideloaded installs on OS versions that don't seed the profile at install.
+
+The app now declares profileinstaller 1.4.1 and ships a profile recorded from its own startup, per
+build (ADR-0022). BM-09's runner stops unless the profile is installed and applied.
 
 ## Not part of the comparison
 The ~170 ms of UI-thread work after the first frame (mounting SVG icons, the gradient, the
@@ -909,6 +919,6 @@ the app's default (ADR-0021).
 
 For startup (BM-09), ship a baseline profile recorded from the app's own startup, whichever the
 architecture. It cut time to fully drawn by 7–10% in both builds, and KMP didn't gain measurably
-more, so it's no reason to pick or avoid KMP. Check it is really installed: here, the libraries'
-profile and an old profileinstaller had left the app effectively without one. The cost is a
+more, so it's no reason to pick or avoid KMP. Check what the APK's profile holds and that it is
+applied: here it held only the libraries' rules, which do almost nothing for this app. The cost is a
 longer compile at install or update (~0.6 s vs ~0.25 s on this phone), not at launch.

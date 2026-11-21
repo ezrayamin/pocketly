@@ -16,8 +16,10 @@ app had no profile of its own, and BM-09 could not have measured what it claims:
   profileinstaller 1.3.1, whose `DeviceProfileWriter.desiredVersion()` returns `null` above SDK 34.
   On the vivo V2538 (Android 16, SDK 36), the `INSTALL_PROFILE` broadcast that
   `bm-01-startup.sh … baselineProfile` sent answers "unsupported ART version". The runner ignored
-  the answer, so `speed-profile` would have compiled from an empty profile: a BM-01 rerun under
-  another name.
+  the answer. (Corrected 2026-11-21: this said `speed-profile` would have compiled from an empty
+  profile. Android 16 seeds the reference profile from the APK's embedded profile at install, so
+  it would have compiled androidx's rules, which barely change startup; `2026-11-20_diag-06` §2
+  and §3, variant C. Still a BM-01 rerun under another name, in effect.)
 - **Macrobenchmark hangs on this ROM** (benchmarking.md §5, change of 2026-10-03), and the
   usual generator, `BaselineProfileRule`, is part of the same library.
 
