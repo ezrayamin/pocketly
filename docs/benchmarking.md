@@ -1006,6 +1006,10 @@ iOS has no equivalent yet.
       lock part is reported as not run, and the startup part goes ahead as pre-registered. A lock
       row with CV > 10% makes the lock outcome *noisy*: reported, not used to qualify H6, no rerun.
       The lock part doesn't affect whether session 2 counts for the Home rule.
+  - **Outcome (2026-11-21):** session 1 (`2026-11-21_mid-02`) and session 2 (`2026-11-21_mid-03`)
+    both *within* → **H6 confirmed** (Home). Lock screen (session 2): *outside* (kmpCore −16.5% /
+    −18.8% to the drawn lock screen) → H6 holds for Home, not for the lock screen. BM-02: the
+    control holds (no metric meaningful), so it ran once. BM-08: `2026-11-21_mid-01`.
 
 ## 7. Results Storage
 
