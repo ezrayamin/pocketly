@@ -971,6 +971,41 @@ iOS has no equivalent yet.
   - **No rerunning for results.** Nothing else is rerun. At most one binding confirmatory test
     follows, only if it is pre-registered first with an ADR.
   - **Each session** ends with its NOTES, `collect.ts` and a tag `bench/<session>`.
+  - **Amended 2026-11-21, after startup session 1 (`2026-11-21_mid-02`) and before session 2:
+    the lock screen (BM-01-lock) joins session 2.** Why: every real cold start opens on the lock
+    screen, and the one BM-01-lock session (`2026-10-17_mid-01`, slice 5) found kmpCore 17.9%
+    faster there, outside H6's 10% (jsCore's secure-storage library: 22 more Keystore calls). The
+    rules above decide H6 on Home only and are unchanged; session 1 isn't reanalysed.
+    - **Builds:** the release APKs built from `4b7d343` (the same build as BM-08), installed with
+      `adb install -r` over both apps, **onboarded** before the restart (phone, OTP `123456`, the
+      in-app test PIN, biometrics skipped), as BM-01-lock requires. Onboarding persists across the
+      restart.
+    - **Session 2's order:** the §4.2 checklist and restart as before; wait until uptime ≥ 10
+      minutes; a **lock settle block** (10 cold starts per build, alternating, `speed-profile`,
+      written to `settle-lock/`, kept and never counted); 2 min; **BM-01-lock-profile**
+      (`TARGET=lock bm-01-startup.sh <dir> 20 2 baselineProfile`: the release APK's profile
+      compiled, with BM-09's checks; `bm-01-lock-profile/`); 2 min; **BM-01-lock**
+      (`TARGET=lock … 20 2 none`, `verify`; `bm-01-lock/`); 2 min; then the startup part exactly as
+      above (`MIN_UPTIME_S=600 SETTLE_ROUNDS=10 bm-09-session.sh <dir> profile-first`: its own
+      settle block, BM-09, BM-01; its fresh installs end the onboarded state, which is why the lock
+      blocks come first). So session 2's startup blocks run ~20 minutes later after boot than
+      session 1's, after their own settle block as before.
+    - **Statistic and cells:** as for Home (ρ, bootstrap CI, seed 6; `collect.ts`, "H6, lock
+      screen"): time to the lock screen fully drawn (its `<FullyDrawnMarker />`) and to initial
+      display, under `speed-profile` and `verify`, four cells; *within* / *outside* /
+      *inconclusive* as above.
+    - **What it decides:** one session, so by §4.3 it is not a verdict of its own. **H6's verdict
+      stays the Home rule's.** The lock-screen outcome is reported next to it, with the slice-5
+      session quoted, not pooled: *outside* → the report says H6 holds for Home but not for the
+      lock screen, with the cause as measured in slice 5 (not re-traced); *within* → H6 holds
+      for both screens, the lock screen from one session; *inconclusive* → reported as such. No
+      second lock session.
+    - **Checks:** as BM-01-lock and BM-09: COLD launches, `INSTALL_PROFILE` = 1, filter and ≥ 90%
+      of the APK's rules for the profile block, filter unchanged at the end. A stopped block is
+      rerun from the start (`attempt-<n>/`). If a lock block can't run (e.g. onboarding lost), the
+      lock part is reported as not run, and the startup part goes ahead as pre-registered. A lock
+      row with CV > 10% makes the lock outcome *noisy*: reported, not used to qualify H6, no rerun.
+      The lock part doesn't affect whether session 2 counts for the Home rule.
 
 ## 7. Results Storage
 

@@ -243,13 +243,13 @@ const H6_SEED = 6;
  * wholly beyond +10% or −10%, else "inconclusive". The session is "within" if every cell is,
  * "outside" if any cell is, else "inconclusive".
  */
-function collectH6(byCompilation: [string, StartupValues | undefined][], verdicts: string[], extra: string[]) {
+function collectH6(target: string, byCompilation: [string, StartupValues | undefined][], verdicts: string[], extra: string[]) {
   const present = byCompilation.filter((e): e is [string, StartupValues] => e[1] !== undefined);
   if (!present.length) return;
   const pct = (v: number) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
   extra.push(
     '',
-    '### H6: kmpCore vs jsCore cold start, within 10%? (final pass rule)',
+    `### H6, ${target}: kmpCore vs jsCore cold start, within 10%? (final pass rule)`,
     '',
     `ρ = kmpCore median / jsCore median − 1; percentile bootstrap 95% CI (${BOOTSTRAP_RESAMPLES.toLocaleString('en')} resamples, seed ${H6_SEED}, each build resampled on its own).`,
     '',
@@ -273,7 +273,7 @@ function collectH6(byCompilation: [string, StartupValues | undefined][], verdict
         low > -H6_BOUND && high < H6_BOUND ? 'within 10%' : low >= H6_BOUND || high <= -H6_BOUND ? 'outside 10%' : 'inconclusive';
       cells.push(cell);
       extra.push(`| ${label} | ${metric} | ${medianOf(js).toFixed(1)} ms | ${medianOf(kmp).toFixed(1)} ms | ${pct(rho)} | ${pct(low)} to ${pct(high)} | ${cell} |`);
-      verdicts.push(`H6 ${label} ${metric}: kmpCore/jsCore ${pct(rho)}, bootstrap 95% CI ${pct(low)} to ${pct(high)} → ${cell}`);
+      verdicts.push(`H6 ${target}, ${label} ${metric}: kmpCore/jsCore ${pct(rho)}, bootstrap 95% CI ${pct(low)} to ${pct(high)} → ${cell}`);
     }
   }
   const session = cells.every((c) => c === 'within 10%')
@@ -282,8 +282,8 @@ function collectH6(byCompilation: [string, StartupValues | undefined][], verdict
       ? 'outside'
       : 'inconclusive';
   const complete = cells.length === 4 ? '' : ` (only ${cells.length} of 4 cells: not a final-pass session)`;
-  extra.push('', `**H6 session outcome: ${session}**${complete}.`);
-  verdicts.push(`H6 session outcome: ${session}${complete}`);
+  extra.push('', `**H6 session outcome, ${target}: ${session}**${complete}.`);
+  verdicts.push(`H6 session outcome, ${target}: ${session}${complete}`);
 }
 
 /** §4.3: rates under 5% are judged in points; this many make a difference. */
@@ -922,8 +922,10 @@ function main() {
   const bm01 = collectStartup(dir, 'BM-01', rows, verdicts);
   const bm09 = collectStartup(dir, 'BM-09', rows, verdicts);
   if (bm01 && bm09) collectProfileEffect(bm01, bm09, verdicts, extra);
-  collectH6([['BM-01 (verify)', bm01], ['BM-09 (speed-profile)', bm09]], verdicts, extra);
-  collectStartup(dir, 'BM-01-lock', rows, verdicts);
+  collectH6('Home', [['BM-01 (verify)', bm01], ['BM-09 (speed-profile)', bm09]], verdicts, extra);
+  const lock = collectStartup(dir, 'BM-01-lock', rows, verdicts);
+  const lockProfile = collectStartup(dir, 'BM-01-lock-profile', rows, verdicts);
+  collectH6('lock screen', [['BM-01-lock (verify)', lock], ['BM-01-lock-profile (speed-profile)', lockProfile]], verdicts, extra);
   collectFlashlight(dir, 'BM-02', rows, verdicts);
   collectFlashlight(dir, 'BM-07', rows, verdicts);
   for (const scenario of BM05_SCENARIOS) collectFlashlight(dir, scenario, rows, verdicts);

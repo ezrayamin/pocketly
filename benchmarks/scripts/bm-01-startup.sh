@@ -27,6 +27,8 @@
 # BM-01-lock). Release ignores launch arguments, so the lock screen shows, and it is the same
 # screen in both builds. Needs both builds already onboarded (PIN set, biometrics off): the
 # release APKs are installed over them (`adb install -r`, same ids and key), never uninstalled.
+# TARGET=lock with compilation=baselineProfile compiles the release APK's profile (speed-profile,
+# with the same checks as BM-09) and writes to bm-01-lock-profile/ (final pass, benchmarking.md §6).
 set -euo pipefail
 
 OUT_DIR="${1:?usage: bm-01-startup.sh <results-dir> [measured] [warmup] [compilation]}"
@@ -38,8 +40,9 @@ SCENARIO=$([ "$COMPILATION" = "none" ] && echo "bm-01" || echo "bm-09")
 BUILD_TYPE=perf
 LAUNCH_ARGS=(-e pocketly.skipLock true)
 if [ "$TARGET" = lock ]; then
-  [ "$COMPILATION" = none ] || { echo "TARGET=lock runs with compilation=none only" >&2; exit 1; }
-  SCENARIO=bm-01-lock
+  # compilation=baselineProfile: the lock screen with the shipped profile compiled (final pass,
+  # benchmarking.md §6), written to bm-01-lock-profile/.
+  SCENARIO=$([ "$COMPILATION" = none ] && echo bm-01-lock || echo bm-01-lock-profile)
   BUILD_TYPE=release
   LAUNCH_ARGS=()
 elif [ "$TARGET" != home ]; then
@@ -91,8 +94,9 @@ profile_methods() { # <pkg>
 }
 # Method rules AGP put in the APK's profile (libraries' + ours, after R8), from the build that made it.
 apk_profile_rules() { # <build>
-  local f
-  f=$(ls "$ROOT"/apps/mobile/android/app/build/intermediates/r8_art_profile/"$1"Perf/*/baseline-prof.txt 2>/dev/null | grep -v expand | head -1)
+  local f variant
+  variant=$([ "$BUILD_TYPE" = release ] && echo Release || echo Perf)
+  f=$(ls "$ROOT"/apps/mobile/android/app/build/intermediates/r8_art_profile/"$1$variant"/*/baseline-prof.txt 2>/dev/null | grep -v expand | head -1)
   [ -n "$f" ] && grep -c -- '->' "$f" || echo null
 }
 MIN_PROFILE_SHARE="${MIN_PROFILE_SHARE:-0.9}"
@@ -123,9 +127,9 @@ for build in jsCore kmpCore; do
   filter=$(compiler_filter "$pkg")
   [ "$filter" = "$expected" ] || { echo "✗ $build: compiler filter '$filter', expected $expected" >&2; exit 1; }
   methods=$(profile_methods "$pkg")
-  rules=$([ "$TARGET" = lock ] && echo null || apk_profile_rules "$build")
+  rules=$([ "$TARGET" = lock ] && [ "$COMPILATION" = none ] && echo null || apk_profile_rules "$build")
   if [ "$COMPILATION" = baselineProfile ]; then
-    [ "$rules" != null ] || { echo "✗ $build: no AGP profile output to compare with (build the perf APKs here)" >&2; exit 1; }
+    [ "$rules" != null ] || { echo "✗ $build: no AGP profile output to compare with (build the $BUILD_TYPE APKs here)" >&2; exit 1; }
     awk -v m="$methods" -v r="$rules" -v s="$MIN_PROFILE_SHARE" 'BEGIN { exit !(m >= s * r) }' ||
       { echo "✗ $build: reference profile has $methods methods, < $MIN_PROFILE_SHARE × $rules in the APK" >&2; exit 1; }
   fi
