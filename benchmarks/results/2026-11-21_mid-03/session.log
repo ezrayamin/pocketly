@@ -1,0 +1,174 @@
+▸ uptime 70s
+▸ idle 530s
+▸ uptime 600s
+▸ lock settle block (not counted) at 07:20:41Z
+  loadavg: 1.58 6.48 6.21 1/8300 18560
+▸ install over the onboarded app (release) + compilation=baselineProfile
+  jsCore: filter=speed-profile, profile methods on device=4096 (APK rules: 4096)
+  kmpCore: filter=speed-profile, profile methods on device=4857 (APK rules: 4857)
+  round 1/10 (measured) ✓
+  round 2/10 (measured) ✓
+  round 3/10 (measured) ✓
+  round 4/10 (measured) ✓
+  round 5/10 (measured) ✓
+  round 6/10 (measured) ✓
+  round 7/10 (measured) ✓
+  round 8/10 (measured) ✓
+  round 9/10 (measured) ✓
+  round 10/10 (measured) ✓
+  jsCore: filter at the end=speed-profile
+  kmpCore: filter at the end=speed-profile
+▸ raw results in benchmarks/results/2026-11-21_mid-03/settle-lock/bm-01-lock-profile
+(eval):6: parse error: condition expected: =
+✗ lock settle stopped
+▸ cooldown 120s
+▸ lock block 1/2: bm-01-lock-profile at 07:24:02Z
+  loadavg: 2.49 5.60 6.02 1/5392 22592
+▸ install over the onboarded app (release) + compilation=baselineProfile
+  jsCore: filter=speed-profile, profile methods on device=4096 (APK rules: 4096)
+  kmpCore: filter=speed-profile, profile methods on device=4857 (APK rules: 4857)
+  round 1/22 (warm-up) ✓
+  round 2/22 (warm-up) ✓
+  round 3/22 (measured) ✓
+  round 4/22 (measured) ✓
+  round 5/22 (measured) ✓
+  round 6/22 (measured) ✓
+  round 7/22 (measured) ✓
+  round 8/22 (measured) ✓
+  round 9/22 (measured) ✓
+  round 10/22 (measured) ✓
+  round 11/22 (measured) ✓
+  round 12/22 (measured) ✓
+  round 13/22 (measured) ✓
+  round 14/22 (measured) ✓
+  round 15/22 (measured) ✓
+  round 16/22 (measured) ✓
+  round 17/22 (measured) ✓
+  round 18/22 (measured) ✓
+  round 19/22 (measured) ✓
+  round 20/22 (measured) ✓
+  round 21/22 (measured) ✓
+  round 22/22 (measured) ✓
+  jsCore: filter at the end=speed-profile
+  kmpCore: filter at the end=speed-profile
+▸ raw results in benchmarks/results/2026-11-21_mid-03/bm-01-lock-profile
+(eval):10: parse error: condition expected: =
+✗ lock block 1 stopped
+▸ cooldown 120s
+▸ lock block 2/2: bm-01-lock at 07:28:47Z
+  loadavg: 2.56 4.61 5.57 1/5714 29953
+▸ install over the onboarded app (release) + compilation=none
+  jsCore: filter=verify, profile methods on device=4096 (APK rules: null)
+  kmpCore: filter=verify, profile methods on device=4857 (APK rules: null)
+  round 1/22 (warm-up) ✓
+  round 2/22 (warm-up) ✓
+  round 3/22 (measured) ✓
+  round 4/22 (measured) ✓
+  round 5/22 (measured) ✓
+  round 6/22 (measured) ✓
+  round 7/22 (measured) ✓
+  round 8/22 (measured) ✓
+  round 9/22 (measured) ✓
+  round 10/22 (measured) ✓
+  round 11/22 (measured) ✓
+  round 12/22 (measured) ✓
+  round 13/22 (measured) ✓
+  round 14/22 (measured) ✓
+  round 15/22 (measured) ✓
+  round 16/22 (measured) ✓
+  round 17/22 (measured) ✓
+  round 18/22 (measured) ✓
+  round 19/22 (measured) ✓
+  round 20/22 (measured) ✓
+  round 21/22 (measured) ✓
+  round 22/22 (measured) ✓
+  jsCore: filter at the end=verify
+  kmpCore: filter at the end=verify
+▸ raw results in benchmarks/results/2026-11-21_mid-03/bm-01-lock
+(eval):14: parse error: condition expected: =
+✗ lock block 2 stopped
+▸ cooldown 120s
+▸ startup part at 07:33:32Z
+▸ uptime 1371s
+▸ settle block (not counted): baselineProfile, 10 rounds at 07:33:32Z
+  loadavg: 1.87 3.89 5.10 1/5715 8389
+▸ fresh install (perf) + compilation=baselineProfile
+  jsCore: filter=speed-profile, profile methods on device=4098 (APK rules: 4098)
+  kmpCore: filter=speed-profile, profile methods on device=4876 (APK rules: 4876)
+  round 1/10 (measured) ✓
+  round 2/10 (measured) ✓
+  round 3/10 (measured) ✓
+  round 4/10 (measured) ✓
+  round 5/10 (measured) ✓
+  round 6/10 (measured) ✓
+  round 7/10 (measured) ✓
+  round 8/10 (measured) ✓
+  round 9/10 (measured) ✓
+  round 10/10 (measured) ✓
+  jsCore: filter at the end=speed-profile
+  kmpCore: filter at the end=speed-profile
+▸ raw results in benchmarks/results/2026-11-21_mid-03/settle/bm-09
+▸ cooldown 120s
+▸ block 1/2: bm-09 (baselineProfile) at 07:36:55Z
+  loadavg: 2.90 5.32 5.63 1/6060 13867
+▸ fresh install (perf) + compilation=baselineProfile
+  jsCore: filter=speed-profile, profile methods on device=4098 (APK rules: 4098)
+  kmpCore: filter=speed-profile, profile methods on device=4876 (APK rules: 4876)
+  round 1/22 (warm-up) ✓
+  round 2/22 (warm-up) ✓
+  round 3/22 (measured) ✓
+  round 4/22 (measured) ✓
+  round 5/22 (measured) ✓
+  round 6/22 (measured) ✓
+  round 7/22 (measured) ✓
+  round 8/22 (measured) ✓
+  round 9/22 (measured) ✓
+  round 10/22 (measured) ✓
+  round 11/22 (measured) ✓
+  round 12/22 (measured) ✓
+  round 13/22 (measured) ✓
+  round 14/22 (measured) ✓
+  round 15/22 (measured) ✓
+  round 16/22 (measured) ✓
+  round 17/22 (measured) ✓
+  round 18/22 (measured) ✓
+  round 19/22 (measured) ✓
+  round 20/22 (measured) ✓
+  round 21/22 (measured) ✓
+  round 22/22 (measured) ✓
+  jsCore: filter at the end=speed-profile
+  kmpCore: filter at the end=speed-profile
+▸ raw results in benchmarks/results/2026-11-21_mid-03/bm-09
+▸ cooldown 120s
+▸ block 2/2: bm-01 (none) at 07:41:43Z
+  loadavg: 1.84 4.33 5.26 1/5867 20975
+▸ fresh install (perf) + compilation=none
+  jsCore: filter=verify, profile methods on device=4098 (APK rules: 4098)
+  kmpCore: filter=verify, profile methods on device=4876 (APK rules: 4876)
+  round 1/22 (warm-up) ✓
+  round 2/22 (warm-up) ✓
+  round 3/22 (measured) ✓
+  round 4/22 (measured) ✓
+  round 5/22 (measured) ✓
+  round 6/22 (measured) ✓
+  round 7/22 (measured) ✓
+  round 8/22 (measured) ✓
+  round 9/22 (measured) ✓
+  round 10/22 (measured) ✓
+  round 11/22 (measured) ✓
+  round 12/22 (measured) ✓
+  round 13/22 (measured) ✓
+  round 14/22 (measured) ✓
+  round 15/22 (measured) ✓
+  round 16/22 (measured) ✓
+  round 17/22 (measured) ✓
+  round 18/22 (measured) ✓
+  round 19/22 (measured) ✓
+  round 20/22 (measured) ✓
+  round 21/22 (measured) ✓
+  round 22/22 (measured) ✓
+  jsCore: filter at the end=verify
+  kmpCore: filter at the end=verify
+▸ raw results in benchmarks/results/2026-11-21_mid-03/bm-01
+▸ session done: npx tsx benchmarks/scripts/collect.ts benchmarks/results/2026-11-21_mid-03
+▸ all done at 07:44:30Z

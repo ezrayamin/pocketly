@@ -1,0 +1,3 @@
+{ "build": "jsCore", "compilation": "none", "installProfileResult": null,
+  "filterAfterCompile": "verify", "referenceProfileMethods": 4096, "apkProfileMethodRules": null,
+  "apkSha256": "f348a473578bab67766a72a54c81a9b01bab776c867dbb7f2debb20920beebe2" }

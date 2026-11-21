@@ -66,11 +66,11 @@ Shift = Hodges–Lehmann estimate (median of all pairwise differences); 95% CI i
 - BM-09 timeToFullDisplayMs jsCore: profile gain +40.5 ms (+7.6%), meaningful (>5% and non-overlapping IQRs)
 - BM-09 timeToFullDisplayMs kmpCore: profile gain +40.5 ms (+7.9%), meaningful (>5% and non-overlapping IQRs)
 - BM-09 timeToFullDisplayMs Δgain (kmpCore − jsCore): +0.0 ms, bootstrap 95% CI -15.5 to +15.0 ms → same (CI within ± one frame) (H7 primary metric)
-- H6 BM-01 (verify) timeToFullDisplayMs: kmpCore/jsCore -3.6%, bootstrap 95% CI -6.8% to -1.5% → within 10%
-- H6 BM-01 (verify) timeToInitialDisplayMs: kmpCore/jsCore +0.2%, bootstrap 95% CI -3.6% to +3.3% → within 10%
-- H6 BM-09 (speed-profile) timeToFullDisplayMs: kmpCore/jsCore -3.9%, bootstrap 95% CI -5.4% to -3.4% → within 10%
-- H6 BM-09 (speed-profile) timeToInitialDisplayMs: kmpCore/jsCore -1.0%, bootstrap 95% CI -2.4% to +1.0% → within 10%
-- H6 session outcome: within
+- H6 Home, BM-01 (verify) timeToFullDisplayMs: kmpCore/jsCore -3.6%, bootstrap 95% CI -6.8% to -1.5% → within 10%
+- H6 Home, BM-01 (verify) timeToInitialDisplayMs: kmpCore/jsCore +0.2%, bootstrap 95% CI -3.6% to +3.3% → within 10%
+- H6 Home, BM-09 (speed-profile) timeToFullDisplayMs: kmpCore/jsCore -3.9%, bootstrap 95% CI -5.4% to -3.4% → within 10%
+- H6 Home, BM-09 (speed-profile) timeToInitialDisplayMs: kmpCore/jsCore -1.0%, bootstrap 95% CI -2.4% to +1.0% → within 10%
+- H6 session outcome, Home: within
 - BM-02 fps: kmpCore vs jsCore median -0.0%, shift -0.1 fps (95% CI -0.4 to +0.2 fps), IQRs overlap, Mann-Whitney p=0.521 → no meaningful difference (rule: >5% and non-overlapping IQRs)
 - BM-02 cpuTotal: kmpCore vs jsCore median +0.4%, shift +0.5 % (95% CI -3.1 to +3.4 %), IQRs overlap, Mann-Whitney p=0.734 → no meaningful difference (rule: >5% and non-overlapping IQRs)
 - BM-02 cpuJsThread: kmpCore vs jsCore median -0.2%, shift -0.5 % (95% CI -3.5 to +1.1 %), IQRs overlap, Mann-Whitney p=0.623 → no meaningful difference (rule: >5% and non-overlapping IQRs)
@@ -99,7 +99,7 @@ Gain = BM-01 median − BM-09 median (positive = faster with the profile). Shift
 
 **Δgain timeToFullDisplayMs** (kmpCore − jsCore): +0.0 ms, bootstrap 95% CI -15.5 to +15.0 ms (10,000 resamples, seed 9) → **same (CI within ± one frame)**.
 
-### H6: kmpCore vs jsCore cold start, within 10%? (final pass rule)
+### H6, Home: kmpCore vs jsCore cold start, within 10%? (final pass rule)
 
 ρ = kmpCore median / jsCore median − 1; percentile bootstrap 95% CI (10,000 resamples, seed 6, each build resampled on its own).
 
@@ -110,4 +110,4 @@ Gain = BM-01 median − BM-09 median (positive = faster with the profile). Shift
 | BM-09 (speed-profile) | timeToFullDisplayMs | 494.0 ms | 474.5 ms | -3.9% | -5.4% to -3.4% | within 10% |
 | BM-09 (speed-profile) | timeToInitialDisplayMs | 244.5 ms | 242.0 ms | -1.0% | -2.4% to +1.0% | within 10% |
 
-**H6 session outcome: within**.
+**H6 session outcome, Home: within**.

@@ -1,0 +1,16 @@
+▸ install over the onboarded app (release) + compilation=baselineProfile
+  jsCore: filter=speed-profile, profile methods on device=4096 (APK rules: 4096)
+  kmpCore: filter=speed-profile, profile methods on device=4857 (APK rules: 4857)
+  round 1/10 (measured) ✓
+  round 2/10 (measured) ✓
+  round 3/10 (measured) ✓
+  round 4/10 (measured) ✓
+  round 5/10 (measured) ✓
+  round 6/10 (measured) ✓
+  round 7/10 (measured) ✓
+  round 8/10 (measured) ✓
+  round 9/10 (measured) ✓
+  round 10/10 (measured) ✓
+  jsCore: filter at the end=speed-profile
+  kmpCore: filter at the end=speed-profile
+▸ raw results in benchmarks/results/2026-11-21_mid-03/settle-lock/bm-01-lock-profile
