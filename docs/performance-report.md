@@ -89,7 +89,7 @@
 | H3 | Many tiny calls are slower in `kmpCore` | A call that does nothing costs ~0.42 µs through Nitro vs ~0.12 µs in JS (10,000 × `echo`: 4.2 vs 1.2 ms), ~3.5× slower. With real work behind it, Kotlin's speed wins: formatting costs ~0.22 µs in Kotlin vs ~1.1 µs in JS, so 10,000 `formatMoney` calls take 10.6 vs 13.3 ms (−20%). Moving a function pays off when it saves more than ~0.3 µs per call | **Confirmed for trivial calls, rejected for realistic ones** |
 | H4 | Scrolling and animation are the same (control) | BM-02 scrolling in three sessions, the last on the shipped app (`2026-11-21_mid-02`): frame rate −0.1 fps, janky frames −0.1 pp, every CPU and memory metric within the noise, nothing meaningful in any session. BM-07 transfer flow (screen transitions): 58.4 fps in both, UI and Render thread CPU the same | **Confirmed** |
 | H5 | `kmpCore` is slightly larger | The shipped app (`2026-11-21_mid-01`): the architecture alone costs +877 KB of APK (arm64), ≈ +240 KB of download, growing with the bridged surface (~13 KB of APK, ~3 KB of download, per bridged method or type). With the libraries each build uses, kmpCore is 3.9 MB *smaller* to download (−3,900 KB, −29.6%): jsCore ships its own SQLite, PIN crypto (OpenSSL) and secure-storage library (ADR-0009, ADR-0010 §8) | **Confirmed for the architecture** |
-| H6 | Cold start differs by < 10% | The shipped app, final pass (two pre-registered sessions), cold start to Home: kmpCore / jsCore − 1 for time to fully drawn −3.9% / −3.7% with the shipped profile compiled and −3.6% / −5.3% without it; time to initial display within ±2%; every 95% CI inside ±9%. kmpCore draws Home ~20–30 ms sooner, under the 5% threshold, as in every session since slice 4 (−17 ms in Oct). **The lock screen**, where real cold starts land (one session, added by amendment before session 2): kmpCore 16.5–18.8% faster to the drawn lock screen, outside 10%, as in slice 5 (−17.9%); a secure-storage library effect (jsCore's library makes 22 more Keystore calls first) | **Confirmed for Home** (pre-registered rule); **not on the lock screen**, because of a library choice |
+| H6 | Cold start differs by < 10% | The shipped app, final pass (two pre-registered sessions), cold start to Home: kmpCore / jsCore − 1 for time to fully drawn −3.9% / −3.7% with the shipped profile compiled and −3.6% / −5.3% without it; time to initial display within ±2%; every 95% CI inside ±9%. kmpCore draws Home ~20–30 ms sooner, under the 5% threshold, as in every session since slice 4 (−17 ms in Oct). **The lock screen**, where real cold starts land (one session, added by amendment before session 2): kmpCore 16.5–18.8% faster to the drawn lock screen, outside 10%, as in slice 5 (−17.9%); a secure-storage library effect (jsCore's library makes 22 more Keystore calls first) | **Confirmed for Home** (pre-registered rule). The lock screen (one session, added by amendment): kmpCore 16–19% faster, outside 10%, consistent with slice 5; a secure-storage library effect |
 | H7 | A Baseline Profile helps `kmpCore` more | BM-09, the same APKs with and without their profiles: the profile cuts time to fully drawn by 7–10% in **both** builds (sessions 1 and 3: jsCore +38.5 / +42.5 ms, kmpCore +50.0 / +37.5 ms), not time to initial display. kmpCore's extra gain (Δgain) was +11.5, +7.0 and −5.0 ms in three sessions, all inconclusive (CIs from −27 to +40 ms); the rule needed two sessions agreeing at ≥ one frame or within ± one frame. Session 3 was a pre-registered §4.3 rerun, added after session 2 was noisy, and decides only the per-build gains | **Not confirmed (open)** (pre-registered rule) |
 
 **Note under H6.** One Perfetto trace per build (`2026-10-04_mid-01`, the Home slice) shows where
@@ -139,7 +139,7 @@ the replica and reads wallet, recent transactions and the monthly summary from S
 that in Kotlin on its own threads, and jsCore does it on the JS thread (plus op-sqlite's native
 calls).
 
-**The lock screen is where real cold starts land, and there H6 doesn't hold.** Since slice 5 every
+**The lock screen is where real cold starts land, and there kmpCore is 16–19% faster.** Since slice 5 every
 real cold start opens on the lock screen (BM-01-lock: release builds, onboarded installs,
 biometrics off). After session 1, before session 2, the pre-registration was amended to run it in
 session 2 (`686952e`): one session, which can't decide H6 on its own, so H6's verdict stays the Home
@@ -824,7 +824,8 @@ not.
 See BM-08 above.
 
 ## Limitations
-- One mid-range device; the low-end phone was dropped from the plan (benchmarking.md §4.1), and differences there are expected to be larger, not smaller. Android only.
+- One mid-range device; the low-end phone was dropped from the plan (benchmarking.md §4.1).
+  Results on a low-end device could differ in either direction; not measured. Android only.
 - In-process fake backend, persisted in SQLite like the replica (ADR-0009). Numbers measured before slice 4 used in-memory storage and are not comparable with later runs.
 - BM-01 uses platform startup logs instead of Macrobenchmark, which is unreliable on this ROM
   (benchmarking.md §5); page cache isn't dropped between runs (no root), the same for both builds.
