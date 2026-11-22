@@ -1,4 +1,4 @@
-import type { TransferEvent, TransferState } from '@pocketly/core-contract';
+import { CoreError, type TransferEvent, type TransferState } from '@pocketly/core-contract';
 
 /**
  * requirements §3.2. The only place allowed transitions are defined (NFR-MONEY-04).
@@ -14,12 +14,17 @@ const TRANSITIONS: Readonly<Record<TransferState, Partial<Record<TransferEvent, 
   REVERSED: {},
 };
 
-export class InvalidTransitionError extends Error {
+/**
+ * NFR-MONEY-04: an invalid transition is rejected with a typed error in every build: a
+ * `CoreError` (SERVER_ERROR), which the app shows as "Something went wrong". Mirrors Kotlin's
+ * `InvalidTransitionException`. `PaymentFlow` checks state first, so no public call should get here.
+ */
+export class InvalidTransitionError extends CoreError {
   constructor(
     readonly from: TransferState,
     readonly event: TransferEvent,
   ) {
-    super(`Invalid transfer transition: ${from} --${event}-->`);
+    super('SERVER_ERROR', `Invalid transfer transition: ${from} --${event}-->`);
     this.name = 'InvalidTransitionError';
   }
 }

@@ -25,5 +25,8 @@ enum class ErrorCode(val retryable: Boolean) {
 /**
  * The only exception the core throws on purpose (NFR-REL-02). The `[CODE]` message
  * prefix is how the code survives the JS bridge: core-contract's `toCoreError()` parses it.
+ * Open for `InvalidTransitionException`. The bridge's `@Throws(CoreException::class)` covers
+ * subclasses, which matters on iOS: Kotlin/Native ends the process on an exception that Swift
+ * wasn't told about.
  */
-class CoreException(val code: ErrorCode, detail: String) : Exception("[${code.name}] $detail")
+open class CoreException(val code: ErrorCode, detail: String) : Exception("[${code.name}] $detail")

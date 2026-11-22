@@ -15,8 +15,14 @@ enum class TransferEvent {
     SERVER_REVERSAL,
 }
 
+/**
+ * NFR-MONEY-04: an invalid transition is rejected with a typed error in every build. As a
+ * `CoreException` (SERVER_ERROR) it reaches the app as "Something went wrong" through the bridge,
+ * on Android and on iOS, instead of crashing. `PaymentFlow` checks state first, so no public call
+ * should get here.
+ */
 class InvalidTransitionException(val from: TransferState, val event: TransferEvent) :
-    IllegalStateException("Invalid transfer transition: $from --$event-->")
+    CoreException(ErrorCode.SERVER_ERROR, "Invalid transfer transition: $from --$event-->")
 
 /**
  * requirements §3.2. The only place allowed transitions are defined (NFR-MONEY-04);

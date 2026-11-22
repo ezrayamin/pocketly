@@ -3,6 +3,7 @@ package com.pocketly.shared.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 /** NFR-TEST-03. The JSON-fixture version of this lives in jvmTest/ContractFixturesTest. */
@@ -27,7 +28,11 @@ class TransferStateMachineTest {
                 val expected = allowed[state to event]
                 assertEquals(expected, TransferStateMachine.next(state, event), "$state --$event-->")
                 if (expected == null) {
-                    assertFailsWith<InvalidTransitionException> { TransferStateMachine.transition(state, event) }
+                    val e = assertFailsWith<InvalidTransitionException> { TransferStateMachine.transition(state, event) }
+                    // NFR-MONEY-04: a typed error the bridge carries ("[SERVER_ERROR] …", toCoreError), not a crash.
+                    assertIs<CoreException>(e)
+                    assertEquals(ErrorCode.SERVER_ERROR, e.code)
+                    assertEquals("[SERVER_ERROR] Invalid transfer transition: $state --$event-->", e.message)
                 }
             }
         }

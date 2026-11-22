@@ -4,7 +4,7 @@
 
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
-import { LIVE_DATASET, NETWORK_NORMAL } from '@pocketly/core-contract';
+import { CoreError, LIVE_DATASET, NETWORK_NORMAL } from '@pocketly/core-contract';
 import { verifyTestPhone } from '@pocketly/core-contract/src/testing/onboarding';
 import App from '../App';
 import { core } from '../src/core';
@@ -119,6 +119,35 @@ describe('Send flow (F5, jsCore)', () => {
     await until(tree, () => has(tree, 'send-review') && !has(tree, 'send-pin'));
     expect((await core.getWallet()).balance).toBe(1_459_085);
     ReactTestRenderer.act(() => tree.unmount());
+  });
+
+  // NFR-MONEY-04: an invalid transition is rejected with a typed error and shown, not a crash. The
+  // cores check state first, so it's forced here: as jsCore throws it (InvalidTransitionError is a
+  // CoreError, core-js transferStateMachine.test), and as kmpCore's arrives over the bridge (a plain
+  // Error carrying "[SERVER_ERROR] …").
+  it.each([
+    ['jsCore', () => new CoreError('SERVER_ERROR', 'Invalid transfer transition: DRAFT --SUBMIT_OK-->')],
+    ['kmpCore', () => new Error('[SERVER_ERROR] Invalid transfer transition: DRAFT --SUBMIT_OK-->')],
+  ])('an invalid transition (%s) shows "Something went wrong" and sends nothing', async (_core, error) => {
+    const confirm = jest.spyOn(core, 'confirmTransfer').mockRejectedValueOnce(error());
+    try {
+      const tree = await launch();
+      await toReview(tree, '20');
+      await press(tree, 'review-confirm');
+      await enterPin(tree, PIN);
+      await until(
+        tree,
+        () =>
+          tree.root.findAll(
+            (n) => typeof n.props.children === 'string' && n.props.children === 'Something went wrong on our side. Please try again.',
+          ).length > 0,
+      );
+      expect(has(tree, 'send-pin')).toBe(true);
+      expect((await core.getWallet()).balance).toBe(1_459_085);
+      ReactTestRenderer.act(() => tree.unmount());
+    } finally {
+      confirm.mockRestore();
+    }
   });
 
   it("the keypad drops what can't be an amount, and offers the most it can send (FR-TRF-02/10)", async () => {
