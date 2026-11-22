@@ -3,18 +3,19 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Transaction } from '@pocketly/core-contract';
 import { Clock, type LucideIcon } from '../../../components/icons';
 import { core } from '../../../core';
-import { colors, radius, spacing } from '../../../theme/tokens';
+import { radius, spacing, type Palette } from '../../../theme/tokens';
 import { TYPE_ICON, TransactionLeading } from '../../home/components/TransactionRow';
 import { STATUS_LABEL, TYPE_LABEL, counterpartyName, formatTime, isIncoming } from '../../home/presentation';
+import { makeStyles, useTheme } from '../../../theme/theme';
 
 /** Small badge on the avatar: what kind of transaction this is (pending wins). */
-function badge(tx: Transaction): { Icon: LucideIcon; color: string; background: string } {
+function badge(tx: Transaction, colors: Palette): { Icon: LucideIcon; color: string; background: string } {
   if (tx.status === 'PENDING') return { Icon: Clock, color: colors.onPrimary, background: colors.tertiary };
   if (isIncoming(tx.type)) return { Icon: TYPE_ICON[tx.type], color: colors.onPrimary, background: colors.primary };
   return { Icon: TYPE_ICON[tx.type], color: colors.textPrimary, background: colors.surfaceRaised };
 }
 
-function statusColor(tx: Transaction): string {
+function statusColor(tx: Transaction, colors: Palette): string {
   switch (tx.status) {
     case 'PENDING':
       return colors.tertiary;
@@ -32,13 +33,15 @@ function statusColor(tx: Transaction): string {
  * when there's no note), amount, and the status in words (NFR-A11Y-03).
  */
 export function HistoryTransactionCard({ tx }: { tx: Transaction }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const incoming = isIncoming(tx.type);
   const amount = `${incoming ? '+' : '-'}${core.formatMoney(tx.amount)}`;
   const name = counterpartyName(tx);
   const time = formatTime(tx.createdAt);
   const detail = tx.note ?? TYPE_LABEL[tx.type];
   const status = STATUS_LABEL[tx.status];
-  const { Icon, color, background } = badge(tx);
+  const { Icon, color, background } = badge(tx, colors);
 
   return (
     <View
@@ -68,14 +71,14 @@ export function HistoryTransactionCard({ tx }: { tx: Transaction }) {
         </Text>
         <View style={styles.status}>
           {tx.status === 'PENDING' && <View style={[styles.dot, { backgroundColor: colors.tertiary }]} />}
-          <Text style={[styles.statusText, { color: statusColor(tx) }]}>{status}</Text>
+          <Text style={[styles.statusText, { color: statusColor(tx, colors) }]}>{status}</Text>
         </View>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -113,4 +116,4 @@ const styles = StyleSheet.create({
   status: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   dot: { width: 5, height: 5, borderRadius: 3 },
   statusText: { fontSize: 11, fontWeight: '700' },
-});
+}));

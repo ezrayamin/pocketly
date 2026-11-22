@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FlatList, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AppNotification } from '@pocketly/core-contract';
@@ -7,11 +7,12 @@ import { NoticeBanner } from '../../components/NoticeBanner';
 import { ArrowDownLeft, Bell, ChevronLeft, CircleCheck, CircleX } from '../../components/icons';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError, type UserError } from '../errors';
 import { relativeDay } from '../home/presentation';
 import { notificationText } from './notificationCopy';
 import { useNotifications } from './NotificationsProvider';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Notifications'>;
 
@@ -20,6 +21,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Notifications'>;
  * read; this visit still shows which were new. Tap one for its transaction.
  */
 export function NotificationsScreen({ navigation }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { version, markAllRead } = useNotifications();
   const [items, setItems] = useState<AppNotification[] | null>(null);
   const [error, setError] = useState<UserError | null>(null);
@@ -46,7 +49,7 @@ export function NotificationsScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID="notifications-screen">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View style={styles.header}>
         <Pressable
           onPress={() => navigation.goBack()}
@@ -109,6 +112,8 @@ function NotificationRow({
   now: number;
   onPress: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { title, body } = notificationText(n);
   const failed = n.kind === 'TRANSACTION_SETTLED' && n.transaction.status === 'FAILED';
   const Icon = n.kind === 'MONEY_RECEIVED' ? ArrowDownLeft : failed ? CircleX : CircleCheck;
@@ -138,7 +143,7 @@ function NotificationRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
@@ -177,4 +182,4 @@ const styles = StyleSheet.create({
   rowBody: { ...type.caption, color: colors.textSecondary, fontSize: 13 },
   rowTime: { ...type.caption, color: colors.textMuted },
   unread: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 6 },
-});
+}));

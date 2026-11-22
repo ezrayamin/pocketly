@@ -1,15 +1,16 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSecureScreen } from '@pocketly/native-secure-screen';
 import { PIN_LENGTH } from '@pocketly/core-contract';
 import { CircleCheck, CircleX, Grid3x3, LockKeyhole, ShieldCheck } from '../../components/icons';
 import { core } from '../../core';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { PinDots, PinPad } from './PinPad';
 import { PIN_MISMATCH, PIN_REJECTED } from './pinCopy';
 import { usePinEntry } from './usePinEntry';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type RuleState = 'pending' | 'ok' | 'failed';
 
@@ -27,6 +28,8 @@ export function CreatePinScreen({
   /** "Step 1 of 2" when biometrics will be offered next. */
   step?: { index: number; total: number };
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   useSecureScreen();
   const [stage, setStage] = useState<'choose' | 'confirm'>('choose');
   const [message, setMessage] = useState<string | null>(null);
@@ -85,7 +88,7 @@ export function CreatePinScreen({
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID="create-pin">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View style={styles.header}>
         {step && (
           <View style={styles.chip}>
@@ -141,6 +144,8 @@ export function CreatePinScreen({
 }
 
 function Rule({ state, icon, text, testID }: { state: RuleState | 'info'; icon: React.ReactNode; text: string; testID?: string }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.rule} testID={testID} accessibilityLabel={`${text}${state === 'ok' ? ', done' : state === 'failed' ? ', not met' : ''}`}>
       <View style={styles.ruleIcon}>{icon}</View>
@@ -151,7 +156,7 @@ function Rule({ state, icon, text, testID }: { state: RuleState | 'info'; icon: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
   header: { paddingTop: spacing.lg, gap: spacing.sm },
   chip: {
@@ -193,4 +198,4 @@ const styles = StyleSheet.create({
   },
   ruleIcon: { width: 24, alignItems: 'center' },
   ruleText: { ...type.caption, fontSize: 13, color: colors.textPrimary, flex: 1 },
-});
+}));

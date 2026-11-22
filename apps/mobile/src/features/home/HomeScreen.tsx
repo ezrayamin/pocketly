@@ -1,17 +1,18 @@
 import React, { useEffect, useRef } from 'react';
-import { RefreshControl, ScrollView, StatusBar, StyleSheet } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FullyDrawnMarker } from '../../FullyDrawnMarker';
 import { useFirstScreenReady, useMarkFirstScreenReady } from '../../firstScreen';
 import { AppHeader } from '../../components/AppHeader';
 import { NoticeBanner } from '../../components/NoticeBanner';
 import { TAB_BAR_HEIGHT } from '../../components/TabBar';
-import { colors, spacing } from '../../theme/tokens';
+import { spacing } from '../../theme/tokens';
 import { BalanceCard } from './components/BalanceCard';
 import { QuickActions } from './components/QuickActions';
 import { RecentActivity } from './components/RecentActivity';
 import { staleNotice } from '../errors';
 import { useHomeData } from './useHomeData';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 /**
  * Home (F3). Balance card, hide/show (FR-HOME-02), quick actions, recent transactions (FR-HOME-04),
@@ -20,6 +21,8 @@ import { useHomeData } from './useHomeData';
  * (product.md §7.1).
  */
 export function HomeScreen({ refreshToken = 0, onSeeAll }: { refreshToken?: number; onSeeAll?: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { data, error, refreshing, balanceHidden, refresh, toggleBalanceHidden } = useHomeData();
   // Home showing real data is the app's first screen ready: deferred work (notifications) starts then.
   useMarkFirstScreenReady(data !== null);
@@ -35,7 +38,7 @@ export function HomeScreen({ refreshToken = 0, onSeeAll }: { refreshToken?: numb
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={
@@ -78,7 +81,7 @@ export function HomeScreen({ refreshToken = 0, onSeeAll }: { refreshToken?: numb
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.xl, paddingBottom: TAB_BAR_HEIGHT + spacing.xl },
-});
+}));

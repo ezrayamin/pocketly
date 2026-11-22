@@ -4,9 +4,10 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Skeleton } from '../../../components/Skeleton';
 import { Eye, EyeOff, RefreshCw, TrendingUp } from '../../../components/icons';
 import { core } from '../../../core';
-import { colors, radius, spacing, type } from '../../../theme/tokens';
+import { radius, spacing, type } from '../../../theme/tokens';
 import { formatTime } from '../presentation';
 import type { HomeData } from '../useHomeData';
+import { makeStyles, useTheme } from '../../../theme/theme';
 
 const MASK = '••••••'; // FR-HOME-02
 
@@ -19,6 +20,8 @@ interface Props {
 }
 
 export function BalanceCard({ data, hidden, refreshing, onToggleHidden, onRefresh }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const wallet = data?.wallet;
   const net = data?.month.net;
   const usedRatio = wallet && wallet.dailyLimit > 0 ? Math.min(1, wallet.usedToday / wallet.dailyLimit) : 0;
@@ -30,8 +33,8 @@ export function BalanceCard({ data, hidden, refreshing, onToggleHidden, onRefres
       <Svg style={StyleSheet.absoluteFill} width={size.width} height={size.height}>
         <Defs>
           <LinearGradient id="balanceBg" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#1B2E2A" />
-            <Stop offset="1" stopColor="#111722" />
+            <Stop offset="0" stopColor={colors.balanceGradientStart} />
+            <Stop offset="1" stopColor={colors.balanceGradientEnd} />
           </LinearGradient>
         </Defs>
         <Rect width={size.width} height={size.height} fill="url(#balanceBg)" />
@@ -113,14 +116,14 @@ export function BalanceCard({ data, hidden, refreshing, onToggleHidden, onRefres
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     borderRadius: radius.xl,
     overflow: 'hidden',
     padding: spacing.xl,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: '#2A3B37',
-    backgroundColor: '#151F22', // shown until the gradient is measured
+    borderColor: colors.balanceCardBorder,
+    backgroundColor: colors.balanceCard, // shown until the gradient is measured
   },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -129,7 +132,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: colors.overlay,
     borderRadius: radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -159,6 +162,6 @@ const styles = StyleSheet.create({
   updated: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
   limitLabel: { ...type.overline, fontSize: 10, color: colors.primary },
-  track: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
+  track: { height: 4, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden' },
   fill: { height: 4, borderRadius: 2, backgroundColor: colors.primary },
-});
+}));

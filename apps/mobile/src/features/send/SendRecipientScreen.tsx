@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { flowMark } from '@pocketly/bench-app';
@@ -8,10 +8,11 @@ import { Avatar } from '../../components/Avatar';
 import { ChevronRight, Search, UserSearch, WifiOff, X } from '../../components/icons';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing } from '../../theme/tokens';
+import { radius, spacing } from '../../theme/tokens';
 import { formatPhone } from '../auth/phoneFormat';
 import { toUserError, type UserError } from '../errors';
-import { PrimaryButton, SendHeader, TextButton, sendStyles } from './components';
+import { PrimaryButton, SendHeader, TextButton, useSendStyles } from './components';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SendRecipient'>;
 
@@ -23,6 +24,9 @@ const SEARCH_DEBOUNCE_MS = 250;
  * (FR-TRF-11), balance and history stay available on Home.
  */
 export function SendRecipientScreen({ navigation }: Props) {
+  const sendStyles = useSendStyles();
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<ContactSearch | null>(null);
   const [error, setError] = useState<UserError | null>(null);
@@ -75,7 +79,7 @@ export function SendRecipientScreen({ navigation }: Props) {
   if (offline) {
     return (
       <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="send-offline">
-        <StatusBar barStyle="light-content" />
+        <ThemedStatusBar />
         <SendHeader onBack={() => navigation.goBack()} backLabel="Back to Home" />
         <View style={styles.blocked} accessibilityRole="alert">
           <View style={[styles.bigIcon, styles.warnIcon]}>
@@ -97,7 +101,7 @@ export function SendRecipientScreen({ navigation }: Props) {
   const searching = query.trim().length > 0;
   return (
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="send-recipient">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back to Home" />
       <View style={styles.searchBlock}>
         <Text style={styles.label} nativeID="recipient-search-label">
@@ -232,7 +236,7 @@ export function SendRecipientScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   searchBlock: { paddingHorizontal: spacing.lg, gap: spacing.sm },
   label: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
   search: {
@@ -285,4 +289,4 @@ const styles = StyleSheet.create({
   },
   blockedTitle: { color: colors.textPrimary, fontSize: 22, fontWeight: '700' },
   blockedText: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, textAlign: 'center' },
-});
+}));

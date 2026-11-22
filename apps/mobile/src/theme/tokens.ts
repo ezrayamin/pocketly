@@ -1,26 +1,94 @@
 /**
- * Design tokens from the Pocketly design system (dark theme).
- * Primary #00E599 · Secondary #10B981 · Tertiary #F59E0B · Neutral #090D16.
- * Light mode (NFR-A11Y-04) is not designed yet.
+ * Design tokens. Two palettes with the same keys (ADR-0023): `darkColors` from the Pocketly
+ * design system (Primary #00E599 · Secondary #10B981 · Tertiary #F59E0B · Neutral #090D16) and
+ * `lightColors`, derived from it for NFR-A11Y-04. Components get the current one from
+ * `useTheme()` / `makeStyles()` (theme/theme.tsx), never by importing a palette directly
+ * (bench screens excepted: they stay dark).
+ *
+ * Contrast (WCAG AA) is checked for both palettes by __tests__/Theme.test.tsx; a new color
+ * needs a pair there.
  */
-export const colors = {
+export interface Palette {
+  background: string;
+  surface: string;
+  surfaceRaised: string;
+  border: string;
+  textPrimary: string;
+  textSecondary: string;
+  textMuted: string;
+  primary: string;
+  primaryDim: string;
+  onPrimary: string;
+  secondary: string;
+  tertiary: string;
+  tertiaryDim: string;
+  danger: string;
+  dangerDim: string;
+  skeleton: string;
+  /** A faint fill over a surface: chips, neutral icon circles. */
+  overlay: string;
+  /** Progress-bar tracks. */
+  track: string;
+  /** Home's balance card: gradient stops, the fill shown before the gradient is measured, border. */
+  balanceGradientStart: string;
+  balanceGradientEnd: string;
+  balanceCard: string;
+  balanceCardBorder: string;
+}
+
+export type Scheme = 'dark' | 'light';
+
+export const darkColors: Palette = {
   background: '#090D16',
   surface: '#121824',
   surfaceRaised: '#1A2130',
   border: '#232B3A',
   textPrimary: '#F2F5F9',
   textSecondary: '#8B95A7',
-  textMuted: '#5E687A',
+  textMuted: '#808B9D', // was #5E687A: 2.9–3.5:1, under AA (M5 audit)
   primary: '#00E599',
   primaryDim: 'rgba(0, 229, 153, 0.14)',
   onPrimary: '#03140D',
   secondary: '#10B981',
   tertiary: '#F59E0B',
   tertiaryDim: 'rgba(245, 158, 11, 0.16)',
-  danger: '#F87171',
-  dangerDim: 'rgba(248, 113, 113, 0.16)',
+  danger: '#FA8A8A', // was #F87171: 4.1:1 on its pill over the balance card (M5)
+  dangerDim: 'rgba(250, 138, 138, 0.16)',
   skeleton: '#1C2433',
-} as const;
+  overlay: 'rgba(255, 255, 255, 0.06)',
+  track: 'rgba(255, 255, 255, 0.08)',
+  balanceGradientStart: '#1B2E2A',
+  balanceGradientEnd: '#111722',
+  balanceCard: '#151F22',
+  balanceCardBorder: '#2A3B37',
+};
+
+export const lightColors: Palette = {
+  background: '#F4F6F9',
+  surface: '#FFFFFF',
+  surfaceRaised: '#EAEEF3',
+  border: '#D5DCE5',
+  textPrimary: '#0E1420',
+  textSecondary: '#4A5566',
+  textMuted: '#5D6878',
+  primary: '#006E53',
+  primaryDim: 'rgba(0, 110, 83, 0.10)',
+  onPrimary: '#FFFFFF',
+  secondary: '#04785A',
+  tertiary: '#954808',
+  tertiaryDim: 'rgba(149, 72, 8, 0.10)',
+  danger: '#B42828',
+  dangerDim: 'rgba(180, 40, 40, 0.08)',
+  skeleton: '#E3E8EF',
+  overlay: 'rgba(14, 20, 32, 0.05)',
+  track: 'rgba(14, 20, 32, 0.10)',
+  balanceGradientStart: '#E3F4EE',
+  balanceGradientEnd: '#FFFFFF',
+  balanceCard: '#F1F8F5',
+  balanceCardBorder: '#C9E4DA',
+};
+
+export const palettes: Record<Scheme, Palette> = { dark: darkColors, light: lightColors };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 } as const;
 

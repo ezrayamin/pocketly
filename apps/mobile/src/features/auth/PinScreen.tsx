@@ -1,10 +1,11 @@
 import React from 'react';
-import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSecureScreen } from '@pocketly/native-secure-screen';
 import { Fingerprint, LockKeyhole, ShieldCheck, TriangleAlert } from '../../components/icons';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { PinDots, PinPad, type PinPadAction } from './PinPad';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 /**
  * What the screen tells the user. `info` is a quiet line under the dots ("Checking…"); `warning`
@@ -42,12 +43,14 @@ export function PinScreen(props: {
   biometricAction?: PinPadAction;
   testID: string;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   useSecureScreen();
   const { message } = props;
   const card = message !== null && message.tone !== 'info' ? message : null;
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID={props.testID}>
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View style={styles.top}>
         <View style={styles.tile}>
           <LockKeyhole color={colors.primary} size={30} />
@@ -93,6 +96,8 @@ export function PinScreen(props: {
 }
 
 function MessageCard({ message }: { message: PinMessage }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const accent = message.tone === 'error' ? colors.danger : colors.tertiary;
   const dim = message.tone === 'error' ? colors.dangerDim : colors.tertiaryDim;
   return (
@@ -123,7 +128,7 @@ function MessageCard({ message }: { message: PinMessage }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: {
     flex: 1,
     backgroundColor: colors.background,
@@ -173,4 +178,4 @@ const styles = StyleSheet.create({
   },
   biometricPressed: { opacity: 0.8 },
   biometricText: { ...type.body, color: colors.textPrimary },
-});
+}));

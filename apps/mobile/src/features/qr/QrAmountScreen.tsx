@@ -1,15 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AmountCheck } from '@pocketly/core-contract';
 import { CircleAlert, ShoppingBag } from '../../components/icons';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing } from '../../theme/tokens';
+import { radius, spacing } from '../../theme/tokens';
 import { toUserError } from '../errors';
-import { AmountKeypad, PrimaryButton, SendHeader, sendStyles } from '../send/components';
+import { AmountKeypad, PrimaryButton, SendHeader, useSendStyles } from '../send/components';
 import { amountMessage, canOfferMax } from '../send/sendCopy';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'QrAmount'>;
 
@@ -26,6 +27,9 @@ function check(text: string): AmountCheck {
  * the amount, and the core checks every key against the balance and today's limit (as FR-TRF-02).
  */
 export function QrAmountScreen({ navigation, route }: Props) {
+  const sendStyles = useSendStyles();
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { draft } = route.params;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,7 +60,7 @@ export function QrAmountScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="qr-amount">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Close" title="Pay" />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={styles.merchant} accessible accessibilityLabel={`Paying ${draft.merchant.name}`}>
@@ -115,7 +119,7 @@ export function QrAmountScreen({ navigation, route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   scroll: { flex: 1 },
   scrollContent: { paddingBottom: spacing.lg },
   merchant: {
@@ -167,4 +171,4 @@ const styles = StyleSheet.create({
   maxText: { color: colors.textPrimary, fontSize: 14, fontWeight: '600' },
   error: { color: colors.danger, fontSize: 13, textAlign: 'center' },
   footer: { paddingTop: spacing.md },
-});
+}));

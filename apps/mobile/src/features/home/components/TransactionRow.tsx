@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { Category, Transaction, TransactionType } from '@pocketly/core-contract';
 import { Avatar } from '../../../components/Avatar';
 import {
@@ -16,8 +16,9 @@ import {
   type LucideIcon,
 } from '../../../components/icons';
 import { core } from '../../../core';
-import { colors, radius } from '../../../theme/tokens';
+import { radius, type Palette } from '../../../theme/tokens';
 import { TYPE_LABEL, counterpartyName, isIncoming, relativeDay, statusBadge, type Tone } from '../presentation';
+import { makeStyles, useTheme } from '../../../theme/theme';
 
 const CATEGORY_ICON: Partial<Record<Category, LucideIcon>> = {
   FOOD: Coffee,
@@ -34,22 +35,24 @@ export const TYPE_ICON: Record<TransactionType, LucideIcon> = {
   TOP_UP: CirclePlus,
 };
 
-const TONE_COLOR: Record<Tone, string> = {
+const toneColors = (colors: Palette): Record<Tone, string> => ({
   neutral: colors.textSecondary,
   positive: colors.primary,
   warning: colors.tertiary,
   danger: colors.danger,
-};
+});
 
-const TONE_BG: Record<Tone, string> = {
-  neutral: 'rgba(255,255,255,0.08)',
+const toneBackgrounds = (colors: Palette): Record<Tone, string> => ({
+  neutral: colors.track,
   positive: colors.primaryDim,
   warning: colors.tertiaryDim,
   danger: colors.dangerDim,
-};
+});
 
 /** The counterparty's avatar, or an icon for merchants and payment methods. */
 export function TransactionLeading({ tx }: { tx: Transaction }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const cp = tx.counterparty;
   if (cp?.kind === 'USER') return <Avatar id={cp.id} name={cp.name} />;
   const Icon = tx.type === 'TOP_UP' ? Landmark : CATEGORY_ICON[tx.category] ?? ScanLine;
@@ -65,6 +68,10 @@ export function TransactionLeading({ tx }: { tx: Transaction }) {
  * `when` replaces the relative day, e.g. with just the time under a History day header.
  */
 export function TransactionRow({ tx, now, when: whenOverride }: { tx: Transaction; now: number; when?: string }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const TONE_COLOR = toneColors(colors);
+  const TONE_BG = toneBackgrounds(colors);
   const incoming = isIncoming(tx.type);
   const amount = `${incoming ? '+' : '-'}${core.formatMoney(tx.amount)}`;
   const badge = statusBadge(tx);
@@ -108,7 +115,7 @@ export function TransactionRow({ tx, now, when: whenOverride }: { tx: Transactio
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   iconCircle: {
     width: 44,
@@ -130,4 +137,4 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2 },
   pillDot: { width: 5, height: 5, borderRadius: 3 },
   pillText: { fontSize: 11, fontWeight: '700' },
-});
+}));

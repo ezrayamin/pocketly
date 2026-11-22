@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { flowMark } from '@pocketly/bench-app';
@@ -7,14 +7,15 @@ import type { BiometricStatus } from '@pocketly/core-contract';
 import { Avatar } from '../../components/Avatar';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing } from '../../theme/tokens';
+import { radius, spacing } from '../../theme/tokens';
 import { formatPhone } from '../auth/phoneFormat';
 import { toUserError } from '../errors';
-import { PrimaryButton, ProcessingView, SendHeader, Summary, TextButton, sendStyles } from './components';
+import { PrimaryButton, ProcessingView, SendHeader, Summary, TextButton, useSendStyles } from './components';
 import type { Payment } from './payment';
 import { paymentPrompt } from './payment';
 import { biometricFallbackNotice } from './sendCopy';
 import { useConfirmTransfer } from './useConfirmTransfer';
+import { ThemedStatusBar, makeStyles } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SendReview'>;
 
@@ -24,6 +25,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'SendReview'>;
  * Nothing is sent until one of them approves.
  */
 export function SendReviewScreen({ navigation, route }: Props) {
+  const sendStyles = useSendStyles();
+  const styles = useStyles();
   const { review } = route.params;
   const [biometrics, setBiometrics] = useState<BiometricStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +58,7 @@ export function SendReviewScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="send-review">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back to amount" />
 
       <View style={styles.hero} accessible accessibilityLabel={`You're sending ${amount} to ${review.recipient.name}`}>
@@ -97,7 +100,7 @@ export function SendReviewScreen({ navigation, route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   hero: {
     marginHorizontal: spacing.lg,
     marginTop: spacing.sm,
@@ -128,4 +131,4 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.xxl,
     marginBottom: spacing.md,
   },
-});
+}));

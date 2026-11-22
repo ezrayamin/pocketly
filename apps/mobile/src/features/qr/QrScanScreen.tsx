@@ -1,15 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { toCoreError } from '@pocketly/core-contract';
 import { CircleAlert, ScanLine } from '../../components/icons';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, spacing } from '../../theme/tokens';
-import { PrimaryButton, SendHeader, TextButton, sendStyles } from '../send/components';
+import { spacing } from '../../theme/tokens';
+import { PrimaryButton, SendHeader, TextButton, useSendStyles } from '../send/components';
 import { scanProblem } from './qrCopy';
 import { scanQr } from './scanQr';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'QrScan'>;
 
@@ -26,6 +27,9 @@ type Phase =
  * Anything wrong stays on this screen with "Scan again". Dev builds can hand a code in by link.
  */
 export function QrScanScreen({ navigation, route }: Props) {
+  const sendStyles = useSendStyles();
+  const styles = useStyles();
+  const { colors } = useTheme();
   const handedIn = route.params?.code;
   const [phase, setPhase] = useState<Phase>({ kind: handedIn !== undefined ? 'RESOLVING' : 'SCANNING' });
   const started = useRef(false);
@@ -89,7 +93,7 @@ export function QrScanScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="qr-scan">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Close" title="Pay" />
       <View style={styles.body}>
         {phase.kind === 'PROBLEM' ? (
@@ -130,9 +134,9 @@ export function QrScanScreen({ navigation, route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   body: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.xxl },
   center: { alignItems: 'center', gap: spacing.lg },
   hint: { color: colors.textSecondary, fontSize: 15, textAlign: 'center' },
   message: { color: colors.textPrimary, fontSize: 16, lineHeight: 24, textAlign: 'center' },
-});
+}));

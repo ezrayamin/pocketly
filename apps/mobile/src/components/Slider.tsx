@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { PanResponder, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { colors } from '../theme/tokens';
+import { PanResponder, View, type LayoutChangeEvent } from 'react-native';
+import { makeStyles } from '../theme/theme';
 
 interface Props {
   value: number;
@@ -19,6 +19,7 @@ interface Props {
  * (accessibilityRole "adjustable"), so it isn't touch-only.
  */
 export function Slider({ value, min, max, step, onChange, accessibilityLabel, valueText, testID }: Props) {
+  const styles = useStyles();
   const [width, setWidth] = useState(0);
   const widthRef = useRef(0);
   const onChangeRef = useRef(onChange);
@@ -68,7 +69,7 @@ export function Slider({ value, min, max, step, onChange, accessibilityLabel, va
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   hit: { height: 36, justifyContent: 'center' },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.surfaceRaised, overflow: 'hidden' },
   fill: { height: 6, backgroundColor: colors.primary },
@@ -81,4 +82,4 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.primary,
   },
-});
+}));

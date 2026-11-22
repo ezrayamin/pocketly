@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { TopUpReview, TransferResult } from '@pocketly/core-contract';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing } from '../../theme/tokens';
+import { radius, spacing } from '../../theme/tokens';
 import { toUserError } from '../errors';
-import { PrimaryButton, ProcessingView, SendHeader, Summary, TextButton, sendStyles } from '../send/components';
+import { PrimaryButton, ProcessingView, SendHeader, Summary, TextButton, useSendStyles } from '../send/components';
 import { METHOD_COPY } from './topUpCopy';
+import { ThemedStatusBar, makeStyles } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TopUpReview'>;
 
@@ -19,6 +20,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'TopUpReview'>;
  * replaces the flow in the back stack.
  */
 export function TopUpReviewScreen({ navigation, route }: Props) {
+  const sendStyles = useSendStyles();
+  const styles = useStyles();
   const { review } = route.params;
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +41,7 @@ export function TopUpReviewScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="topup-review">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back to payment method" title="Top up" />
 
       <View style={styles.hero} accessible accessibilityLabel={`You're adding ${amount} from ${method}`}>
@@ -86,7 +89,7 @@ export function showTopUpResult(
   navigation.reset({ index: 1, routes: [{ name: 'Tabs' }, { name: 'TopUpResult', params: { review, result } }] });
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   hero: {
     marginHorizontal: spacing.lg,
     marginTop: spacing.sm,
@@ -115,4 +118,4 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.xxl,
     marginBottom: spacing.md,
   },
-});
+}));

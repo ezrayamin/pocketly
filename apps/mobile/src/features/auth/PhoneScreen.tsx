@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PHONE_COUNTRY_CODE, PHONE_MAX_DIGITS } from '@pocketly/core-contract';
 import type { OtpSendResult, PhoneRejectReason } from '@pocketly/core-contract';
 import { ArrowRight, CircleX, LockKeyhole } from '../../components/icons';
 import { core } from '../../core';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { PinPad } from './PinPad';
 import { groupNational } from './phoneFormat';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 /** FR-AUTH-01: shown as soon as it's certain. TOO_SHORT only keeps the button off while typing. */
 const REJECTED: Partial<Record<PhoneRejectReason, string>> = {
@@ -22,6 +23,8 @@ const REJECTED: Partial<Record<PhoneRejectReason, string>> = {
  * The core decides what's valid (checkPhone); "Send verification code" stays off until it is.
  */
 export function PhoneScreen({ onSent }: { onSent: (phone: string, sent: OtpSendResult) => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [digits, setDigits] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +48,7 @@ export function PhoneScreen({ onSent }: { onSent: (phone: string, sent: OtpSendR
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID="onboarding-phone">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View style={styles.top}>
         <View style={styles.tile}>
           <LockKeyhole color={colors.primary} size={30} />
@@ -113,7 +116,7 @@ export function PhoneScreen({ onSent }: { onSent: (phone: string, sent: OtpSendR
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
   top: { alignItems: 'center', paddingTop: spacing.xl, gap: spacing.sm },
   tile: {
@@ -159,4 +162,4 @@ const styles = StyleSheet.create({
   },
   buttonOff: { opacity: 0.4 },
   buttonText: { ...type.body, color: colors.onPrimary },
-});
+}));

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSecureScreen } from '@pocketly/native-secure-screen';
 import { FAKE_OTP_CODE, OTP_LENGTH } from '@pocketly/core-contract';
@@ -7,12 +7,13 @@ import type { OtpSendResult } from '@pocketly/core-contract';
 import { CircleCheck, RefreshCw, Smartphone } from '../../components/icons';
 import { core } from '../../core';
 import { DEV_TOOLS_ENABLED } from '../../devtools';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { PinPad } from './PinPad';
 import { formatCountdown } from './pinCopy';
 import { formatPhone } from './phoneFormat';
 import { useCountdown } from './useCountdown';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Message = { tone: 'error' | 'info'; text: string };
 
@@ -32,6 +33,8 @@ export function OtpScreen({
   onVerified: () => void;
   onEditNumber: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   useSecureScreen();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -93,7 +96,7 @@ export function OtpScreen({
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID="onboarding-otp">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View style={styles.top}>
         <View style={styles.tile}>
           <Smartphone color={colors.primary} size={28} />
@@ -172,7 +175,7 @@ export function OtpScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
   top: { alignItems: 'center', paddingTop: spacing.xl, gap: spacing.xs },
   tile: {
@@ -218,4 +221,4 @@ const styles = StyleSheet.create({
   },
   buttonOff: { opacity: 0.4 },
   buttonText: { ...type.body, color: colors.onPrimary },
-});
+}));

@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useRef } from 'react';
-import { Animated, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -11,11 +11,12 @@ import { NoticeBanner } from '../../components/NoticeBanner';
 import { TAB_BAR_HEIGHT } from '../../components/TabBar';
 import { Bell, ShoppingBag, WifiOff, Zap } from '../../components/icons';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { ComingSoonButton, MarketAvatar, Sparkline } from './components';
 import { changeBps, formatBps, formatUsdt } from './format';
 import { useInvest } from './InvestProvider';
 import { priceStore, useMarketPrice } from './priceStore';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 /**
  * F10 Invest tab (FR-INV-01, FR-INV-03; design: "Live Market Stream"): the ten markets with a
@@ -32,6 +33,8 @@ export function formatClock(ms: number): string {
 
 /** A row's avatar, code, live dot and name: the part of a row that a price batch doesn't change. */
 function RowIdentity({ code, name, index, stale }: { code: string; name: string; index: number; stale: boolean }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <>
       <MarketAvatar code={code} index={index} />
@@ -69,6 +72,8 @@ const MarketRow = memo(function MarketRow({
   stale: boolean;
   onPress: (code: string) => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const flash = useRef(new Animated.Value(0)).current;
   const previous = useRef<number | undefined>(undefined);
   const up = useRef(true);
@@ -133,6 +138,8 @@ const LiveTickerChip = memo(function LiveTickerChip({ code, stats }: { code: str
 });
 
 function TickerChip({ code, price, stats }: { code: string; price?: number; stats?: PriceStats }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const shown = price ?? stats?.last;
   const change = stats && shown !== undefined ? changeBps(stats.open, shown) : undefined;
   const positive = (change ?? 0) >= 0;
@@ -147,6 +154,8 @@ function TickerChip({ code, price, stats }: { code: string; price?: number; stat
 }
 
 export function InvestScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   useTraceRender('investRender'); // BM-05 diagnostic trace (perf builds with trace=true; a no-op otherwise)
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { state, start, reloadInfo } = useInvest();
@@ -164,7 +173,7 @@ export function InvestScreen() {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <ScrollView contentContainerStyle={styles.content} testID="invest-screen">
         <AppHeader subtitle="Invest" />
 
@@ -247,7 +256,7 @@ export function InvestScreen() {
 
 const mono = { fontVariant: ['tabular-nums'] as const };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.xl, paddingBottom: TAB_BAR_HEIGHT + spacing.xl },
   reconnecting: {
@@ -325,4 +334,4 @@ const styles = StyleSheet.create({
   },
   tradeButtons: { flexDirection: 'row', gap: spacing.md },
   footer: { color: colors.textMuted, fontSize: 12, textAlign: 'center' },
-});
+}));

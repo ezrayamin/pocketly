@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { TopUpMethod } from '@pocketly/core-contract';
 import { CreditCard, Landmark, WifiOff, type LucideIcon } from '../../components/icons';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing } from '../../theme/tokens';
+import { radius, spacing } from '../../theme/tokens';
 import { toUserError, type UserError } from '../errors';
-import { PrimaryButton, SendHeader, sendStyles } from '../send/components';
+import { PrimaryButton, SendHeader, useSendStyles } from '../send/components';
 import { METHOD_COPY } from './topUpCopy';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TopUpMethod'>;
 
@@ -24,6 +25,9 @@ const METHODS: { method: TopUpMethod; Icon: LucideIcon }[] = [
  * with a clear message (as FR-TRF-11).
  */
 export function TopUpMethodScreen({ navigation, route }: Props) {
+  const sendStyles = useSendStyles();
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { amount } = route.params;
   const [method, setMethod] = useState<TopUpMethod>('BANK_TRANSFER');
   const [busy, setBusy] = useState(false);
@@ -44,7 +48,7 @@ export function TopUpMethodScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="topup-method">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back to amount" title="Top up" />
 
       <Text style={styles.lead} testID="topup-method-amount">
@@ -97,7 +101,7 @@ export function TopUpMethodScreen({ navigation, route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   lead: {
     color: colors.textSecondary,
     fontSize: 15,
@@ -154,4 +158,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerDim,
   },
   errorText: { color: colors.danger, fontSize: 14, lineHeight: 20, flexShrink: 1 },
-});
+}));

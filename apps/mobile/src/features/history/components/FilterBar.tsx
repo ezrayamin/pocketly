@@ -10,8 +10,9 @@ import {
   ScanLine,
   type LucideIcon,
 } from '../../../components/icons';
-import { colors, radius, spacing } from '../../../theme/tokens';
+import { radius, spacing } from '../../../theme/tokens';
 import { NO_FILTER, type HistoryFilter, type TypeGroup } from '../useHistory';
+import { makeStyles, useTheme } from '../../../theme/theme';
 
 const TYPES: { value: TypeGroup; label: string; Icon: LucideIcon }[] = [
   { value: 'TRANSFER', label: 'Transfers', Icon: ArrowLeftRight },
@@ -42,6 +43,8 @@ function Chip({
   onPress: () => void;
   testID: string;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable
       style={[styles.chip, selected && styles.chipSelected]}
@@ -73,6 +76,7 @@ export function FilterBar({
   filter: HistoryFilter;
   onChange: (filter: HistoryFilter) => void;
 }) {
+  const styles = useStyles();
   const all = filter.type === null && filter.status === null;
   return (
     <View style={styles.rows}>
@@ -129,7 +133,7 @@ export function FilterBar({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   rows: { gap: spacing.sm },
   row: { gap: spacing.sm, paddingHorizontal: spacing.lg, alignItems: 'center' },
   chip: {
@@ -149,4 +153,4 @@ const styles = StyleSheet.create({
   },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
   chipTextSelected: { color: colors.onPrimary, fontWeight: '700' },
-});
+}));

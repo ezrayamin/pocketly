@@ -3,9 +3,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Transaction } from '@pocketly/core-contract';
 import { Skeleton } from '../../../components/Skeleton';
 import { ChevronRight } from '../../../components/icons';
-import { colors, radius, type } from '../../../theme/tokens';
+import { radius, type } from '../../../theme/tokens';
 import { RECENT_COUNT } from '../useHomeData';
 import { TransactionRow } from './TransactionRow';
+import { makeStyles, useTheme } from '../../../theme/theme';
 
 /**
  * FR-HOME-04: last 5 transactions. Five fixed rows, so a plain View list, not a
@@ -20,6 +21,8 @@ export function RecentActivity({
   now: number;
   onSeeAll?: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View>
       <View style={styles.header}>
@@ -65,7 +68,7 @@ export function RecentActivity({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   title: { ...type.section, color: colors.textPrimary },
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
@@ -82,4 +85,4 @@ const styles = StyleSheet.create({
   skeletonText: { flex: 1, gap: 6 },
   round: { borderRadius: 22 },
   empty: { color: colors.textSecondary, padding: 20, textAlign: 'center' },
-});
+}));

@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, Share, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Share, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { TransferResult } from '@pocketly/core-contract';
 import { Clock, Copy, Share2 } from '../../components/icons';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, spacing } from '../../theme/tokens';
+import { spacing } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { receiptText } from '../history/receipt';
 import { formatDateTime } from '../home/presentation';
@@ -17,10 +17,11 @@ import {
   SecondaryButton,
   Summary,
   TextButton,
-  sendStyles,
+  useSendStyles,
 } from '../send/components';
 import { transferFinished } from '../send/sendEvents';
 import { METHOD_COPY, resultCopy } from './topUpCopy';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TopUpResult'>;
 
@@ -33,6 +34,9 @@ const STATUS_POLL_MS = 5_000;
  * (checks again every few seconds; a pending top-up isn't in the balance yet, ADR-0015 §3).
  */
 export function TopUpResultScreen({ navigation, route }: Props) {
+  const sendStyles = useSendStyles();
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { review, result } = route.params;
   const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +96,7 @@ export function TopUpResultScreen({ navigation, route }: Props) {
       edges={['top', 'bottom']}
       testID={`topup-result-${result.state.toLowerCase()}`}
     >
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View
         style={styles.top}
         accessible
@@ -203,7 +207,7 @@ export function TopUpResultScreen({ navigation, route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   top: { alignItems: 'center', gap: 10, paddingTop: 80, paddingHorizontal: 28 },
   title: { color: colors.textPrimary, fontSize: 22, fontWeight: '700', textAlign: 'center' },
   amount: {
@@ -235,4 +239,4 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.xxl,
     marginBottom: spacing.md,
   },
-});
+}));
