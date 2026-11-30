@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ADR-0023, dark theme: darkColors.background / darkColors.primary in src/theme/tokens.ts. -->
+<resources>
+    <color name="pocketly_background">#090D16</color>
+    <color name="pocketly_splash_mark">#00E599</color>
+</resources>
