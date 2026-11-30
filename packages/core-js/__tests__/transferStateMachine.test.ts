@@ -1,4 +1,4 @@
-import type { TransferEvent, TransferState } from '@pocketly/core-contract';
+import { CoreError, toCoreError, type TransferEvent, type TransferState } from '@pocketly/core-contract';
 import fixture from '@pocketly/core-contract/fixtures/state-machine.json';
 import { InvalidTransitionError, nextTransferState, transition } from '../src/domain/transferStateMachine';
 
@@ -13,6 +13,18 @@ describe('transfer state machine (NFR-TEST-03)', () => {
         expect(nextTransferState(from, event)).toBe(expected);
         if (expected === undefined) {
           expect(() => transition(from, event)).toThrow(InvalidTransitionError);
+          // NFR-MONEY-04: a typed error in every build, which the app shows as "Something went wrong".
+          const error = (() => {
+            try {
+              transition(from, event);
+            } catch (e) {
+              return e;
+            }
+          })();
+          expect(error).toBeInstanceOf(CoreError);
+          expect((error as CoreError).code).toBe('SERVER_ERROR');
+          // As kmpCore's error arrives over the bridge: a plain Error carrying "[CODE] message".
+          expect(toCoreError(new Error((error as Error).message)).code).toBe('SERVER_ERROR');
         } else {
           expect(transition(from, event)).toBe(expected);
         }
