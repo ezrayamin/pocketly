@@ -60,7 +60,7 @@ benchmarking found the kmpCore feed bug (performance-report.md, "Found by benchm
 
 ## Decisions after the audit (2026-11-22)
 
-The tables below stay as audited at `b355aa6`. What was decided since:
+The tables are as audited at `b355aa6`, except where a row points to Decisions. What was decided since:
 
 | ID | Decision | Done |
 |---|---|---|
@@ -143,7 +143,7 @@ run by the JVM tests. SQLDelight's generated code is excluded. `androidMain`/`io
 | FR-HIST-02 | Done | Today / Yesterday / dates; History.test | |
 | FR-HIST-03 | Done | `FilterBar`, type and status; History.test | |
 | FR-HIST-04 | Done | Replica plus offline banner; checked on the vivo with an offline cold start | |
-| FR-HIST-05 | Done | All fields; "copy ID" goes through the share sheet (it has Copy) plus selectable text | Deviation: no clipboard module. Amend the text or accept |
+| FR-HIST-05 | Done | All fields; "copy ID" goes through the share sheet (it has Copy) plus selectable text | Amended → see Decisions |
 
 ### F5 P2P Transfer (P0)
 | ID | Status | Evidence | Gap / M5 |
@@ -194,7 +194,7 @@ run by the JVM tests. SQLDelight's generated code is excluded. `androidMain`/`io
 ### F11 Developer Menu (P0)
 | ID | Status | Evidence | Gap / M5 |
 |---|---|---|---|
-| FR-DEV-01 | Done | Version tapped 7×; **in every build we produce** (ADR-0008 refines "debug/demo only"; store builds turn it off) | Amend the text to cite ADR-0008 |
+| FR-DEV-01 | Done | Version tapped 7×; **in every build we produce** (ADR-0008 refines "debug/demo only"; store builds turn it off) | Not amended yet: store builds first (Phase 4) → see Decisions |
 | FR-DEV-02 | Done | Normal / slow / fail / timeout / offline | |
 | FR-DEV-03 | Done | 0–100% failure rate | |
 | FR-DEV-04 | Done | "Trigger incoming transfer", `pocketly://dev/incoming` | |
@@ -203,7 +203,7 @@ run by the JVM tests. SQLDelight's generated code is excluded. `androidMain`/`io
 ### Offline Sync (P2)
 | ID | Status | Evidence | Gap / M5 |
 |---|---|---|---|
-| FR-SYNC-01 | Missing | Not built; MVP blocks offline transfers (FR-TRF-11) | P2 stretch. Out of M5 unless you want it |
+| FR-SYNC-01 | Missing | Not built; MVP blocks offline transfers (FR-TRF-11) | Out of M5 (P2) → see Decisions |
 
 ### Fake backend (§4.2)
 | ID | Status | Evidence |
@@ -223,16 +223,16 @@ run by the JVM tests. SQLDelight's generated code is excluded. `androidMain`/`io
 | NFR-ARCH-01 | Done | Screens import only `core-contract`; rules live in the cores (ADR-0001) | |
 | NFR-ARCH-02 | Done | `domain/ data/ sync/ security/ bridge/` in both cores; `domain/` imports none of the others (checked) | |
 | NFR-ARCH-03 | Done | `WalletApi` interface, DI in `CoreModule` | |
-| NFR-ARCH-04 | Partial | Streams for prices and notifications. Wallet and history are request/response calls (coarse methods, ADR-0002) | Amend the NFR to match, or leave it |
+| NFR-ARCH-04 | Partial | Streams for prices and notifications. Wallet and history are request/response calls (coarse methods, ADR-0002) | Amended → see Decisions |
 | NFR-ARCH-05 | Done | `core-contract/src/types.ts`; the Nitro spec imports them | |
 | NFR-MONEY-01 | Done | `Long` / integer minor units; contract types | |
 | NFR-MONEY-02 | Done | `MoneyFormatter` in both cores, money.json fixtures | |
 | NFR-MONEY-03 | Done | Event sync and contract suite | |
-| NFR-MONEY-04 | Partial | One transition table per core, exhaustive fixtures. Invalid transitions **throw in every build**; the text says "log in release" | Amend (throwing is stricter) or change |
+| NFR-MONEY-04 | Partial | One transition table per core, exhaustive fixtures. Invalid transitions **throw in every build**; the text says "log in release" | Amended; the check found an iOS crash path, now fixed → see Decisions and Found by the audit |
 | NFR-PERF-01 | Done | Cold start → lock screen fully drawn 436–544 ms (final pass, vivo, both builds) | |
-| NFR-PERF-02 | Partial | Never measured as one number. The PIN hash alone is ~200 ms (jsCore) / ~550 ms (kmpCore) (BM-11), so a kmpCore PIN unlock likely misses 500 ms. Biometric unlock skips the hash | Phase 4: measure once on the vivo (see Decisions); not a benchmark claim, so the report stays pinned |
+| NFR-PERF-02 | Partial | Never measured as one number. The PIN hash alone is ~200 ms (jsCore) / ~550 ms (kmpCore) (BM-11), so a kmpCore PIN unlock likely misses 500 ms. Biometric unlock skips the hash | Phase 4: measure once on the vivo; not a benchmark claim, so the report stays pinned → see Decisions |
 | NFR-PERF-03 | Partial | BM-02, 1,000 entries: janky frames 0.6–0.8%, no difference between builds. Averages 46.9 fps because each adb fling is a separate call, so not measured against 60 fps | Phase 5: say so under limitations |
-| NFR-PERF-04 | Done | Animations on the UI thread through `useNativeDriver` (not Reanimated); transitions 58.4 fps (BM-07) | Requirement amended to the native driver (see Decisions) |
+| NFR-PERF-04 | Done | Animations on the UI thread through `useNativeDriver` (not Reanimated); transitions 58.4 fps (BM-07) | Amended to the native driver → see Decisions |
 | NFR-PERF-05 | Partial | 4 batches/s × 10 markets; UI 54.7–55.9 fps at 200 msg/s (BM-05). "JS frame drops" not measured as such | Phase 5: say so under limitations |
 | NFR-SEC-01 | Done | Keychain / Keystore in both cores; ADR-0010 | Phase 2: Keychain accessibility classes |
 | NFR-SEC-02 | Done | Shipping logs: 2 `console.warn` (time zone, scanner) and the crypto `Log.i` lines, no user data; no crash reporting or analytics | |
@@ -245,7 +245,7 @@ run by the JVM tests. SQLDelight's generated code is excluded. `androidMain`/`io
 | NFR-A11Y-01 | Partial | 86 labels, 112 roles, PIN dots announce a count. **No spoken form for amounts**; never checked with TalkBack/VoiceOver | Phase 1 |
 | NFR-A11Y-02 | Partial | Never checked at 200%. `numberOfLines={1}` on rows and `adjustsFontSizeToFit` on amounts could clip or shrink | Phase 1 |
 | NFR-A11Y-03 | Partial | Contrast on `background`/`surface`/`surfaceRaised`: text and accent colors 5.3–17.8:1. **`textMuted` 3.5 / 3.2 / 2.9:1 fails AA** (30 uses); `border` 1.1–1.4:1. Price flash is color only | Phase 1 |
-| NFR-A11Y-04 | Missing | Dark tokens only (`theme/tokens.ts`: "Light mode is not designed yet") | Phase 1: build it (ADR-0023) |
+| NFR-A11Y-04 | Missing | Dark tokens only (`theme/tokens.ts`: "Light mode is not designed yet") | Phase 1: build it (ADR-0023) → see Decisions |
 | NFR-TEST-01 | Done | `domain/` 98.1% lines (table above) | Phase 3: report in CI |
 | NFR-TEST-02 | Done | Shared module 95.1% lines | Phase 3: report in CI |
 | NFR-TEST-03 | Done | State machine (state-machine.json, both cores), idempotency (transferServer, transfer/topup fixtures), money (money.json) | |
