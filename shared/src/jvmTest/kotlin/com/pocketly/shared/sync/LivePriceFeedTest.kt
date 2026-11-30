@@ -86,17 +86,26 @@ class LivePriceFeedTest {
         assertTrue(check(), what)
     }
 
+    /**
+     * ADR-0019 §5: on connect the core fetches a ticker snapshot and delivers it in the next batch;
+     * the first accepted trade turns the feed LIVE. On real time the snapshot's response and a trade
+     * can land in the same window or not, so this waits for the snapshot's batch before trading
+     * (the jsCore twin, on fake timers, checks both in one window).
+     */
     @Test
-    fun turnsLiveOnTheFirstTradeWithTheSnapshot() = runBlocking {
+    fun deliversTheSnapshotThenTurnsLiveOnTheFirstTrade() = runBlocking {
         feed()
         until("connected") { sockets.size == 1 }
-        until("snapshot fetched") { requests.any { it.startsWith("/api/v3/ticker/price") } }
-        delay(50)
+        until("the snapshot delivered") { batches.any { b -> b.ticks.any { it.symbol == "ETH" } } }
+        val snapshot = batches.first { b -> b.ticks.any { it.symbol == "ETH" } }
+        assertEquals(PriceConnection.RECONNECTING, snapshot.connection) // no trade yet
+        assertEquals(listOf(Triple("ETH", 200_000L, 0L)), snapshot.ticks.map { Triple(it.symbol, it.price.minor, it.tradeId) })
+
         sockets[0].send(trade("BTCUSDT", 10, "70000.12345678"))
         until("a LIVE batch") { batches.any { it.connection == PriceConnection.LIVE } }
-        val first = batches.first { it.connection == PriceConnection.LIVE }
-        assertEquals(listOf("BTC" to 7_000_012L, "ETH" to 200_000L), first.ticks.map { it.symbol to it.price.minor })
-        assertEquals(listOf(10L, 0L), first.ticks.map { it.tradeId })
+        val live = batches.first { it.connection == PriceConnection.LIVE }
+        assertTrue(batches.indexOf(snapshot) < batches.indexOf(live), "the snapshot comes before LIVE")
+        assertEquals(listOf(Triple("BTC", 7_000_012L, 10L)), live.ticks.map { Triple(it.symbol, it.price.minor, it.tradeId) })
     }
 
     @Test
