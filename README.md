@@ -109,6 +109,12 @@ yarn workspace @pocketly/mobile start:kmp                    # Metro :8082 for k
 yarn workspace @pocketly/mobile ios --port 8082
 ```
 
+A Release build bundles the core that the installed Pods link: the bundle build phase sources
+`apps/mobile/scripts/ios-core-impl.sh`, which reads `Pods/Manifest.lock`, so no `CORE_IMPL` is
+needed when building. A `CORE_IMPL` that disagrees with the Pods fails the build with a message
+saying which `pod install` to run. Before this check, it built an app that crashed at launch with
+"Base module not found".
+
 React Native's core is built from source on iOS (`RCT_USE_PREBUILT_RNCORE=0` in the
 Podfile): the prebuilt `React.xcframework` hides the C++ type info that react-native-svg's
 Fabric props need, and the app fails to link against it ([workaround 2](docs/workarounds.md)).
