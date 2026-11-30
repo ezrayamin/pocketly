@@ -46,7 +46,7 @@ Priority follows `product.md`: **P0** MVP · **P1** should · **P2** stretch.
 | FR-HIST-02 | Grouped by date | Section headers: "Today", "Yesterday", then dates |
 | FR-HIST-03 | Filter by type and status | Type: transfer in/out, top-up, payment; status: success, pending, failed |
 | FR-HIST-04 | Offline cache | Last fetched history readable offline, with an offline banner |
-| FR-HIST-05 | Transaction detail screen | Shows ID, type, counterparty, amount, status, timestamps, note; copy ID; share receipt |
+| FR-HIST-05 | Transaction detail screen | Shows ID, type, counterparty, amount, status, timestamps, note; copy ID (through the system share sheet, and the ID is selectable; no clipboard library, amended in M5); share receipt |
 
 ### 1.5 P2P Transfer (F5) — P0
 
@@ -128,7 +128,7 @@ Priority follows `product.md`: **P0** MVP · **P1** should · **P2** stretch.
 | NFR-ARCH-01 | All money calculations, validation, transaction state transitions and API access live in the KMP shared module. React Native contains **no** business rules. |
 | NFR-ARCH-02 | Shared module layers: `domain/` (pure Kotlin, no platform deps), `data/`, `sync/`, `security/`, `bridge/`. `domain/` must not depend on any other layer. |
 | NFR-ARCH-03 | Backend access goes through the `WalletApi` interface. Swapping `FakeWalletApi` for a real implementation requires changing only the DI configuration. |
-| NFR-ARCH-04 | Kotlin exposes state to React Native as Flows / event streams; React Native subscribes and renders. |
+| NFR-ARCH-04 | Streams (live prices, notifications) are Kotlin Flows that React Native subscribes to; everything else (wallet, history, transfers) is a coarse request/response call. *Amended in M5 to match ADR-0002: few methods that each do a lot.* |
 | NFR-ARCH-05 | TypeScript types for bridged APIs are generated or kept in a single file, never duplicated by hand across screens. |
 
 ### 2.2 Correctness (money)
@@ -138,7 +138,7 @@ Priority follows `product.md`: **P0** MVP · **P1** should · **P2** stretch.
 | NFR-MONEY-01 | Money is stored as `Long` minor units (e.g. cents). `Float` and `Double` are never used for amounts. |
 | NFR-MONEY-02 | Formatting and parsing happen in one place (`MoneyFormatter`) and are unit-tested, including edge cases (0, max, negative rejected). |
 | NFR-MONEY-03 | Balance shown after a successful transaction always equals the server balance after the next refresh. |
-| NFR-MONEY-04 | Only valid state transitions are possible (see §3.2); invalid transitions throw in debug and are logged in release. |
+| NFR-MONEY-04 | Only valid state transitions are possible (see §3.2); an invalid transition is rejected with a typed error (`SERVER_ERROR`) in every build, which the app shows as "Something went wrong" and never crashes on. *Amended in M5: stricter than "throw in debug, log in release".* |
 
 ### 2.3 Performance
 
