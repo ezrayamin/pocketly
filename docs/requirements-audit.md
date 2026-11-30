@@ -33,7 +33,7 @@ What M5 has to close:
 - **iOS:** slices 6–8 (transfers, top-up, QR, notifications, Invest) have only been built for the
   simulator, not run. → Phase 2.
 - **Small requirement mismatches** (the code and an ADR agree, the requirement text doesn't):
-  NFR-ARCH-04, NFR-MONEY-04, FR-DEV-01, FR-HIST-05. → Decided below.
+  NFR-ARCH-04, NFR-MONEY-04, NFR-PERF-04, FR-DEV-01, FR-HIST-05. → Decided below.
 
 ## Found by the audit
 
@@ -51,10 +51,12 @@ benchmarking found the kmpCore feed bug (performance-report.md, "Found by benchm
   **Fixed:** `InvalidTransitionException` is a `CoreException` (`SERVER_ERROR`), and jsCore's
   `InvalidTransitionError` a `CoreError`. Every `@Throws` entry point of `PocketlyCore` runs through
   `boundary { }` (`bridge/BridgeBoundary.kt`), which turns anything else into
-  `CoreException(SERVER_ERROR)`. **Tests:** both state-machine suites; `BridgeBoundaryTest` (JVM and
-  Kotlin/Native); `BridgeBoundaryCoverageTest`, which fails if an entry point skips the boundary;
-  and `Send.test`, which shows the error on the PIN screen with nothing sent, for either core's form
-  of it.
+  `CoreException(SERVER_ERROR)`. A `CancellationException` passes through unchanged (`@Throws`
+  declares it): converting it would turn a call that was cancelled on purpose into an error the
+  app shows. **Tests:** both state-machine suites; `BridgeBoundaryTest` (JVM and Kotlin/Native;
+  `cancellationPassesUnchanged` forces a cancellation through it); `BridgeBoundaryCoverageTest`,
+  which fails if an entry point skips the boundary; and `Send.test`, which shows the error on the
+  PIN screen with nothing sent, for either core's form of it.
 
 ## Decisions after the audit (2026-11-22)
 
@@ -65,9 +67,10 @@ The tables below stay as audited at `b355aa6`. What was decided since:
 | NFR-ARCH-04 | Amended: streams (prices, notifications) are Flows; everything else is coarse request/response (ADR-0002) | `requirements.md` |
 | FR-HIST-05 | Amended: copy ID through the share sheet plus selectable text; no clipboard library | `requirements.md` |
 | NFR-MONEY-04 | Checked first, then amended to "rejected with a typed error (`SERVER_ERROR`) in every build". The check found an iOS crash path ("Found by the audit" above), now fixed with a bridge-wide catch-all | code, tests, `requirements.md` |
+| NFR-PERF-04 | Amended: animations run on the UI thread through the native driver (`useNativeDriver`), not Reanimated. Same intent, no extra dependency; transitions held 58.4 fps in BM-07 | `requirements.md` |
 | FR-DEV-01 | **Not amended yet.** The store switch exists in the build config (Android `-PproductionBuild`, iOS `POCKETLY_DEV_TOOLS=NO`) and gates the menu, the 7-tap entry, the `pocketly://dev/…` links and the OTP hint at runtime. But no store build has been produced or checked, `check-release-clean.sh` doesn't look at it, the dev-tools code still ships in that bundle (unreachable), and the README doesn't say which build is which | Phase 4: **strip, don't hide**: remove the developer-menu code from the store bundle at bundle time (as perf-only code is kept out of release bundles), produce both store builds, add a release-clean `store` check that the menu's strings (e.g. "Trigger incoming transfer") and the `pocketly://dev/` handler are absent, a test that the menu and links stay shut, a README "demo vs store build" section; then amend |
 | NFR-A11Y-04 | Build light mode (ADR-0023) | Phase 1 |
-| NFR-PERF-02 | Measure once in both builds (scripted PIN unlock → Home fully drawn, and biometric). Verifying a requirement, not a benchmark claim. Report kmpCore's PIN path as not met if it isn't; no lower PBKDF2 iterations to pass | Phase 2/3, on the vivo |
+| NFR-PERF-02 | Measure once in both builds (scripted PIN unlock → Home fully drawn, and biometric). Verifying a requirement, not a benchmark claim. Report kmpCore's PIN path as not met if it isn't; no lower PBKDF2 iterations to pass | Phase 4, on the vivo |
 | FR-SYNC-01 | Out of M5 (P2) | |
 
 **Order for the rest of M5.** Phase 1: tokens (both palettes, contrast-tested: done) → themed
@@ -78,7 +81,12 @@ check) and non-color cues for price changes and pending items. Phase 2: slices 6
 (Invest on simulated prices). Phase 3: the `App.tsx` lint error fixed with a test that a dev link
 fires once, then lint in CI with `--max-warnings 0`; Maestro on an Android emulator in CI (perf
 builds; plus onboarding and offline Home flows); coverage in CI with the JaCoCo setup moved into
-the build.
+the build. Phase 4: the store builds with the developer-menu code stripped, their release-clean
+check and test, then FR-DEV-01 amended; NFR-PERF-02 measured once on the vivo (PIN and biometric
+unlock to Home); the report's status line, re-recorded baseline profiles if startup code changed,
+the workarounds list and an ADR index. Phase 5: the README (pitch and screenshots, architecture
+diagram, build steps from a fresh clone, findings, how the benchmarking works, limitations).
+Phase 6: the 2–3 minute demo video (product.md §12).
 
 ## Coverage (NFR-TEST-01/02), measured 2026-11-22
 
@@ -222,9 +230,9 @@ run by the JVM tests. SQLDelight's generated code is excluded. `androidMain`/`io
 | NFR-MONEY-03 | Done | Event sync and contract suite | |
 | NFR-MONEY-04 | Partial | One transition table per core, exhaustive fixtures. Invalid transitions **throw in every build**; the text says "log in release" | Amend (throwing is stricter) or change |
 | NFR-PERF-01 | Done | Cold start → lock screen fully drawn 436–544 ms (final pass, vivo, both builds) | |
-| NFR-PERF-02 | Partial | Never measured as one number. The PIN hash alone is ~200 ms (jsCore) / ~550 ms (kmpCore) (BM-11), so a kmpCore PIN unlock likely misses 500 ms. Biometric unlock skips the hash | Phase 5: known limitation (benchmarks stay pinned) |
+| NFR-PERF-02 | Partial | Never measured as one number. The PIN hash alone is ~200 ms (jsCore) / ~550 ms (kmpCore) (BM-11), so a kmpCore PIN unlock likely misses 500 ms. Biometric unlock skips the hash | Phase 4: measure once on the vivo (see Decisions); not a benchmark claim, so the report stays pinned |
 | NFR-PERF-03 | Partial | BM-02, 1,000 entries: janky frames 0.6–0.8%, no difference between builds. Averages 46.9 fps because each adb fling is a separate call, so not measured against 60 fps | Phase 5: say so under limitations |
-| NFR-PERF-04 | Done | Animations on the UI thread through `useNativeDriver` (not Reanimated); transitions 58.4 fps (BM-07) | Deviation: no Reanimated dependency |
+| NFR-PERF-04 | Done | Animations on the UI thread through `useNativeDriver` (not Reanimated); transitions 58.4 fps (BM-07) | Requirement amended to the native driver (see Decisions) |
 | NFR-PERF-05 | Partial | 4 batches/s × 10 markets; UI 54.7–55.9 fps at 200 msg/s (BM-05). "JS frame drops" not measured as such | Phase 5: say so under limitations |
 | NFR-SEC-01 | Done | Keychain / Keystore in both cores; ADR-0010 | Phase 2: Keychain accessibility classes |
 | NFR-SEC-02 | Done | Shipping logs: 2 `console.warn` (time zone, scanner) and the crypto `Log.i` lines, no user data; no crash reporting or analytics | |

@@ -1,6 +1,8 @@
 # Pocketly — Requirements
 
-**Status:** Draft v0.1 · **Related:** `product.md` · **Last updated:** 2026-10-03
+**Status:** Draft v0.1 · **Related:** `product.md` · **Last updated:** 2026-11-30
+
+**M5 amendments:** NFR-ARCH-04, NFR-MONEY-04, NFR-PERF-04, FR-HIST-05 (see `requirements-audit.md`, "Decisions after the audit").
 
 Requirement IDs are stable so they can be referenced in issues, commits and tests (for example `FR-TRF-04`).
 Priority follows `product.md`: **P0** MVP · **P1** should · **P2** stretch.
@@ -147,7 +149,7 @@ Priority follows `product.md`: **P0** MVP · **P1** should · **P2** stretch.
 | NFR-PERF-01 | Cold start to lock screen | < 2 s on a mid-range Android device (release build) |
 | NFR-PERF-02 | Unlock to Home with cached data | < 500 ms |
 | NFR-PERF-03 | Scrolling history (500+ items) | Sustained 60fps, no blank cells |
-| NFR-PERF-04 | Animations | Run on the UI thread (Reanimated); no dropped frames during transitions |
+| NFR-PERF-04 | Animations | Run on the UI thread (native driver, `useNativeDriver`); no dropped frames during transitions. *Amended in M5: was "(Reanimated)"; the native driver does the same without the dependency.* |
 | NFR-PERF-05 | Live price updates (P2) | No measurable JS frame drops at 4 updates/s across 10 assets |
 
 ### 2.4 Security
