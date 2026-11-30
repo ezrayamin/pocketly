@@ -8,6 +8,17 @@
 @interface PocketlySecureScreen : NSObject <RCTBridgeModule>
 @end
 
+/// A color that follows the system appearance: [light] or [dark], each 0xRRGGBB.
+static UIColor *PocketlyThemed(NSUInteger light, NSUInteger dark)
+{
+  UIColor *(^rgb)(NSUInteger) = ^UIColor *(NSUInteger c) {
+    return [UIColor colorWithRed:((c >> 16) & 0xFF) / 255.0 green:((c >> 8) & 0xFF) / 255.0 blue:(c & 0xFF) / 255.0 alpha:1];
+  };
+  return [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
+    return traits.userInterfaceStyle == UIUserInterfaceStyleLight ? rgb(light) : rgb(dark);
+  }];
+}
+
 @implementation PocketlySecureScreen {
   BOOL _enabled;
   UIView *_cover;
@@ -60,12 +71,12 @@ RCT_EXPORT_METHOD(setEnabled:(BOOL)enabled)
     if (_cover == nil) {
       _cover = [[UIView alloc] initWithFrame:window.bounds];
       _cover.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-      // colors.background (src/theme/tokens.ts)
-      _cover.backgroundColor = [UIColor colorWithRed:0x09 / 255.0 green:0x0D / 255.0 blue:0x16 / 255.0 alpha:1];
+      // colors.background, light or dark with the system (ADR-0023, apps/mobile/src/theme/tokens.ts)
+      _cover.backgroundColor = PocketlyThemed(0xF4F6F9, 0x090D16);
       UILabel *label = [[UILabel alloc] initWithFrame:_cover.bounds];
       label.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
       label.text = @"Hidden while the screen is recorded";
-      label.textColor = [UIColor colorWithRed:0x8B / 255.0 green:0x95 / 255.0 blue:0xA7 / 255.0 alpha:1];
+      label.textColor = PocketlyThemed(0x4A5566, 0x8B95A7); // colors.textSecondary (AA on the background)
       label.textAlignment = NSTextAlignmentCenter;
       [_cover addSubview:label];
     }

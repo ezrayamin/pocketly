@@ -59,5 +59,9 @@ yet". The audit found:
   it's done by hand.
 - New colors go into both palettes, with a contrast pair in the test. A literal color in a
   component is a review finding.
-- The native window background and splash still use the platform defaults. M5's splash work
-  gives them day/night colors from the same palettes.
+- What the platforms draw before React Native's first frame uses the same palettes, light and
+  dark (M5 splash). Android: the window background, plus the system splash from Android 12
+  (`values`/`values-night` colors, `values-v31` theme, no library). iOS: the launch screen
+  (`LaunchBackground`, `SplashMark` in the asset catalog), the root view, and the app-switcher and
+  screen-capture covers. The splash mark is the app header's wallet glyph, Lucide (ISC), in each
+  theme's `primary`. `NativeTheme.test.ts` checks that these native colors equal the tokens.

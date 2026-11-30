@@ -1,9 +1,13 @@
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+    <!-- DayNight follows the phone's setting, like the app (ADR-0023). The window background is
+         the theme's, so nothing flashes white or black before React Native draws its first frame. -->
+    <style name="Theme.Pocketly.Base" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <item name="android:windowBackground">@color/pocketly_background</item>
     </style>
+
+    <!-- Base application theme. Android 12+ adds the system splash: values-v31/styles.xml. -->
+    <style name="AppTheme" parent="Theme.Pocketly.Base" />
 
 </resources>

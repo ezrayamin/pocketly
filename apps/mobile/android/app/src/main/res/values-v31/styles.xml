@@ -1,0 +1,10 @@
+<resources>
+
+    <!-- Android 12+ shows a system splash from launch until the first frame. Theme-only, no
+         library: the theme's background and the Pocketly mark instead of the launcher icon. -->
+    <style name="AppTheme" parent="Theme.Pocketly.Base">
+        <item name="android:windowSplashScreenBackground">@color/pocketly_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+    </style>
+
+</resources>

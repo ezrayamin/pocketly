@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ADR-0023: the window behind React Native and the system splash, light theme.
+     Must equal lightColors.background / lightColors.primary in src/theme/tokens.ts
+     (__tests__/NativeTheme.test.ts checks). Dark values: values-night/colors.xml. -->
+<resources>
+    <color name="pocketly_background">#F4F6F9</color>
+    <color name="pocketly_splash_mark">#006E53</color>
+</resources>

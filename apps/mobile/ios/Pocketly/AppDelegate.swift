@@ -33,14 +33,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   }
 
   // FR-LOCK-03: iOS takes the app-switcher snapshot after the app resigns active, before JS can
-  // draw anything. Cover the window natively (colors.background) until it's active again.
+  // draw anything. Cover the window natively (the theme's background) until it's active again.
   private var privacyCover: UIView?
 
   func applicationWillResignActive(_ application: UIApplication) {
     guard let window = window, privacyCover == nil else { return }
     let cover = UIView(frame: window.bounds)
     cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    cover.backgroundColor = UIColor(red: 0x09 / 255.0, green: 0x0D / 255.0, blue: 0x16 / 255.0, alpha: 1)
+    cover.backgroundColor = pocketlyBackground
     window.addSubview(cover)
     privacyCover = cover
   }
@@ -60,7 +60,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   }
 }
 
+/// ADR-0023: the theme's background, light or dark with the system (Images.xcassets/LaunchBackground,
+/// = colors.background in src/theme/tokens.ts). The launch screen, the root view and the covers use it.
+let pocketlyBackground = UIColor(named: "LaunchBackground")
+  ?? UIColor(red: 0x09 / 255.0, green: 0x0D / 255.0, blue: 0x16 / 255.0, alpha: 1)
+
 class ReactNativeDelegate: RCTDefaultReactNativeFactoryDelegate {
+  // Between the launch screen and React Native's first frame the root view shows: same color, no flash.
+  override func customize(_ rootView: RCTRootView) {
+    super.customize(rootView)
+    rootView.backgroundColor = pocketlyBackground
+  }
+
   override func sourceURL(for bridge: RCTBridge) -> URL? {
     self.bundleURL()
   }
