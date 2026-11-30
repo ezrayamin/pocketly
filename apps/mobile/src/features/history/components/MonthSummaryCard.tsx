@@ -4,8 +4,9 @@ import type { SpendingSummary } from '@pocketly/core-contract';
 import { Skeleton } from '../../../components/Skeleton';
 import { TrendingUp } from '../../../components/icons';
 import { core } from '../../../core';
-import { colors, radius, spacing } from '../../../theme/tokens';
+import { radius, spacing } from '../../../theme/tokens';
 import { FULL_MONTHS } from '../../home/presentation';
+import { makeStyles, useTheme } from '../../../theme/theme';
 
 function signed(minor: number): string {
   return `${minor >= 0 ? '+' : ''}${core.formatMoney(minor)}`;
@@ -13,6 +14,8 @@ function signed(minor: number): string {
 
 /** The month at a glance above the list: net flow, money in and out. Amounts come from the core. */
 export function MonthSummaryCard({ month }: { month: SpendingSummary | null }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const name = month ? FULL_MONTHS[Number(month.month.slice(5, 7)) - 1] : '';
   return (
     <View style={styles.card} testID="history-month">
@@ -39,7 +42,7 @@ export function MonthSummaryCard({ month }: { month: SpendingSummary | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -65,4 +68,4 @@ const styles = StyleSheet.create({
   side: { alignItems: 'flex-end', gap: 4 },
   flow: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
   flowIn: { color: colors.primary },
-});
+}));

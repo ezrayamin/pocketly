@@ -1,19 +1,22 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { badgeLabel } from '../features/notifications/notificationCopy';
 import { useNotifications } from '../features/notifications/NotificationsProvider';
 import type { RootStackParamList } from '../navigation';
-import { colors, radius, type } from '../theme/tokens';
+import { radius, type } from '../theme/tokens';
 import { Avatar } from './Avatar';
 import { Bell, Wallet } from './icons';
+import { makeStyles, useTheme } from '../theme/theme';
 
 /**
  * Top bar of the tab screens: brand, the screen's name, notifications, avatar. The bell carries the
  * unread badge and opens the Notifications screen (FR-NOTIF-03). The avatar is a static placeholder.
  */
 export function AppHeader({ subtitle }: { subtitle: string }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { unreadCount } = useNotifications();
   const badge = badgeLabel(unreadCount);
@@ -53,7 +56,7 @@ export function AppHeader({ subtitle }: { subtitle: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo: {
@@ -83,4 +86,4 @@ const styles = StyleSheet.create({
     borderColor: colors.background,
   },
   badgeText: { color: colors.onPrimary, fontSize: 10, fontWeight: '800' },
-});
+}));

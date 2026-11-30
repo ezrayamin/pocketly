@@ -1,8 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius } from '../theme/tokens';
+import { radius } from '../theme/tokens';
 import { History, House, ScanLine, TrendingUp, User, type LucideIcon } from './icons';
+import { makeStyles, useTheme } from '../theme/theme';
 
 /**
  * Bottom tab bar (product.md §7.1): Home, History, Pay (the raised center button), Invest (F10)
@@ -20,6 +21,8 @@ const TABS: { key: TabKey; label: string; Icon: LucideIcon }[] = [
 ];
 
 export function TabBar({ active, onSelect }: { active: TabKey; onSelect: (tab: TabKey) => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]} accessibilityRole="tablist">
@@ -55,7 +58,7 @@ export function TabBar({ active, onSelect }: { active: TabKey; onSelect: (tab: T
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrap: {
     position: 'absolute',
     left: 0,
@@ -90,6 +93,6 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   payLabel: { marginTop: 2 },
-});
+}));
 
 export const TAB_BAR_HEIGHT = 96;

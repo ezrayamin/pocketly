@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BiometricStatus } from '@pocketly/core-contract';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing } from '../../theme/tokens';
+import { radius, spacing } from '../../theme/tokens';
 import { toUserError } from '../errors';
-import { PrimaryButton, ProcessingView, SendHeader, Summary, TextButton, sendStyles } from '../send/components';
+import { PrimaryButton, ProcessingView, SendHeader, Summary, TextButton, useSendStyles } from '../send/components';
 import { paymentPrompt, type Payment } from '../send/payment';
 import { biometricFallbackNotice } from '../send/sendCopy';
 import { useConfirmTransfer } from '../send/useConfirmTransfer';
+import { ThemedStatusBar, makeStyles } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'QrReview'>;
 
@@ -21,6 +22,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'QrReview'>;
  * them approves.
  */
 export function QrReviewScreen({ navigation, route }: Props) {
+  const sendStyles = useSendStyles();
+  const styles = useStyles();
   const { review } = route.params;
   const payment: Payment = useMemo(() => ({ kind: 'QR_PAYMENT', review }), [review]);
   const [biometrics, setBiometrics] = useState<BiometricStatus | null>(null);
@@ -50,7 +53,7 @@ export function QrReviewScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="qr-review">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back" title="Pay" />
       <View style={styles.hero} accessible accessibilityLabel={`You're paying ${amount} to ${merchant}`}>
         <Text style={styles.heroLabel}>You're paying</Text>
@@ -84,7 +87,7 @@ export function QrReviewScreen({ navigation, route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   hero: {
     marginHorizontal: spacing.lg,
     marginTop: spacing.sm,
@@ -113,4 +116,4 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.xxl,
     marginBottom: spacing.md,
   },
-});
+}));

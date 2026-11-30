@@ -6,10 +6,11 @@ import type { NetworkMode } from '@pocketly/core-contract';
 import { X } from '../../components/icons';
 import { Slider } from '../../components/Slider';
 import { core, deviceTimeZone } from '../../core';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { useAuthControls } from '../auth/AuthGate';
 import { toUserError } from '../errors';
 import { getPriceSource, onPriceSourceChange, setPriceSource } from '../invest/priceSettings';
+import { makeStyles, useTheme } from '../../theme/theme';
 
 /**
  * F11 Developer Menu (when DEV_TOOLS_ENABLED, ADR-0008): drive the fake backend so
@@ -27,6 +28,8 @@ const MODES: { mode: NetworkMode; label: string; hint: string }[] = [
 ];
 
 export function DevMenu({ visible, onClose, lockSkipped }: { visible: boolean; onClose: () => void; lockSkipped: boolean }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [sim, setSim] = useState(() => core.getNetworkSimulation());
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -277,6 +280,7 @@ const AUTO_LOCK_OPTIONS: { ms: number; label: string }[] = [
  * (deletes the PIN and every secret), to retest the flows quickly.
  */
 function AppLockSection({ onClose }: { onClose: () => void }) {
+  const styles = useStyles();
   const auth = useAuthControls();
   const [error, setError] = useState<string | null>(null);
   const choose = (ms: number) =>
@@ -328,7 +332,7 @@ function AppLockSection({ onClose }: { onClose: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
@@ -380,4 +384,4 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.primary },
   chipText: { ...type.caption, color: colors.textPrimary },
   chipTextOn: { color: colors.onPrimary },
-});
+}));

@@ -1,12 +1,12 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Alert, Pressable, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, Switch, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { BiometricStatus } from '@pocketly/core-contract';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '../../components/Avatar';
 import { TAB_BAR_HEIGHT } from '../../components/TabBar';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { core } from '../../core';
 import { version } from '../../../package.json';
 
@@ -16,6 +16,8 @@ import { useAuthControls } from '../auth/AuthGate';
 import { biometricNoun, capitalized } from '../auth/biometricCopy';
 import { formatPhone } from '../auth/phoneFormat';
 import { toUserError } from '../errors';
+import { ThemedStatusBar, makeStyles } from '../../theme/theme';
+
 const TAPS_TO_OPEN = 7;
 const TAP_WINDOW_MS = 3_000;
 
@@ -31,6 +33,7 @@ const UNAVAILABLE: Record<NonNullable<BiometricStatus['reason']>, string> = {
  * then one scan); turning it off deletes the key at once.
  */
 function SecuritySection() {
+  const styles = useStyles();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [status, setStatus] = useState<BiometricStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +82,7 @@ function SecuritySection() {
 
 /** NFR-SEC-05: logging out removes the cached history with the secrets. */
 function LogoutButton() {
+  const styles = useStyles();
   const auth = useAuthControls();
   const [error, setError] = useState<string | null>(null);
   const confirm = () =>
@@ -108,6 +112,7 @@ function LogoutButton() {
  * arrive with their feature. Tapping the version 7× opens the Developer Menu (FR-DEV-01).
  */
 export function ProfileScreen({ onOpenDevMenu, lockSkipped = false }: { onOpenDevMenu: () => void; lockSkipped?: boolean }) {
+  const styles = useStyles();
   // FR-AUTH-02: the number verified by OTP (ADR-0013).
   const [phone, setPhone] = useState<string | undefined>();
   useFocusEffect(
@@ -135,7 +140,7 @@ export function ProfileScreen({ onOpenDevMenu, lockSkipped = false }: { onOpenDe
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View style={styles.content}>
         <Text style={styles.title} accessibilityRole="header">
           Profile
@@ -176,7 +181,7 @@ export function ProfileScreen({ onOpenDevMenu, lockSkipped = false }: { onOpenDe
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: TAB_BAR_HEIGHT },
   title: { ...type.title, color: colors.textPrimary },
@@ -205,4 +210,4 @@ const styles = StyleSheet.create({
   },
   rowText: { flex: 1, gap: spacing.xs },
   logout: { ...type.body, color: colors.danger },
-});
+}));

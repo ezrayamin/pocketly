@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, spacing } from '../theme/tokens';
+import { darkColors as colors, spacing } from '../theme/tokens'; // bench screens stay dark (ADR-0023)
 import { logResult, runBench, type BenchResult, type BenchScenario } from './harness';
 
 function median(values: number[]): number {

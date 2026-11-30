@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StreamBenchProbe, benchHistory, renderOptOn, streamTap, useTraceRender } from '@pocketly/bench-app';
@@ -10,13 +10,14 @@ import { Skeleton } from '../../components/Skeleton';
 import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, WifiOff } from '../../components/icons';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError, type UserError } from '../errors';
 import { CandleChart, ComingSoonButton, LiveCandleChart, MarketAvatar } from './components';
 import { changeBps, formatBps, formatCompact, formatSignedUsdt, formatUnits, formatUsdt } from './format';
 import { formatClock } from './InvestScreen';
 import { useInvest } from './InvestProvider';
 import { priceStore, useMarketPrice } from './priceStore';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AssetDetail'>;
 
@@ -39,6 +40,8 @@ function withLive(candles: PriceCandle[], price: number | undefined): PriceCandl
  * stream (ADR-0019 §8). Trading is "Coming soon"; no order book or fundamentals (ADR-0019 §9).
  */
 export function AssetDetailScreen({ route, navigation }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   useTraceRender('detailRender'); // BM-05 diagnostic trace (perf builds with trace=true; a no-op otherwise)
   const { symbol } = route.params;
   const index = PRICE_MARKETS.findIndex((m) => m.code === symbol);
@@ -87,7 +90,7 @@ export function AssetDetailScreen({ route, navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View style={styles.header}>
         <Pressable
           onPress={() => {
@@ -180,6 +183,7 @@ export function AssetDetailScreen({ route, navigation }: Props) {
 
 /** The detail's blocks that a price batch doesn't change (only the market or the 24h stats do). */
 function Identity({ symbol, index, name }: { symbol: string; index: number; name?: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.identity}>
       <MarketAvatar code={symbol} index={Math.max(0, index)} size={40} />
@@ -192,6 +196,7 @@ function Identity({ symbol, index, name }: { symbol: string; index: number; name
 }
 
 function Strip({ stats }: { stats: PriceStats }) {
+  const styles = useStyles();
   return (
     <View style={styles.strip}>
       <Stat label="24h High" value={formatUsdt(stats.high)} />
@@ -202,6 +207,7 @@ function Strip({ stats }: { stats: PriceStats }) {
 }
 
 function Grid({ stats, symbol }: { stats: PriceStats; symbol: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.grid} testID="asset-stats">
       <Text style={styles.gridTitle}>24h statistics</Text>
@@ -218,6 +224,7 @@ function Grid({ stats, symbol }: { stats: PriceStats; symbol: string }) {
 }
 
 function TradeBar({ symbol }: { symbol: string }) {
+  const styles = useStyles();
   return (
     <>
       <View style={styles.bar} testID="asset-trade-bar">
@@ -236,6 +243,7 @@ const MemoGrid = memo(Grid);
 const MemoTradeBar = memo(TradeBar);
 
 function Stat({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.stat}>
       <Text style={styles.statLabel}>{label}</Text>
@@ -245,6 +253,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function Cell({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.cell} accessible accessibilityLabel={`${label}: ${value}`}>
       <Text style={styles.statLabel}>{label}</Text>
@@ -255,7 +264,7 @@ function Cell({ label, value }: { label: string; value: string }) {
 
 const mono = { fontVariant: ['tabular-nums'] as const };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   back: { width: 32 },
@@ -291,4 +300,4 @@ const styles = StyleSheet.create({
   footer: { color: colors.textMuted, fontSize: 12, textAlign: 'center' },
   bar: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   soon: { color: colors.textMuted, fontSize: 11, textAlign: 'center', paddingVertical: spacing.xs },
-});
+}));

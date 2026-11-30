@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Transaction } from '@pocketly/core-contract';
@@ -7,7 +7,7 @@ import { NoticeBanner } from '../../components/NoticeBanner';
 import { ChevronLeft, Copy, Share2 } from '../../components/icons';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type, type Palette } from '../../theme/tokens';
 import { toUserError, userErrorFor, type UserError } from '../errors';
 import {
   CATEGORY_LABEL,
@@ -18,17 +18,19 @@ import {
   isIncoming,
 } from '../home/presentation';
 import { receiptText } from './receipt';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TransactionDetail'>;
 
-const STATUS_COLOR: Record<Transaction['status'], string> = {
+const statusColors = (colors: Palette): Record<Transaction['status'], string> => ({
   SUCCESS: colors.primary,
   PENDING: colors.tertiary,
   FAILED: colors.danger,
   REVERSED: colors.textSecondary,
-};
+});
 
 function Field({ label, value, testID }: { label: string; value: string; testID?: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.field} accessible accessibilityLabel={`${label}: ${value}`}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -45,6 +47,9 @@ function Field({ label, value, testID }: { label: string; value: string; testID?
  * app needs no clipboard module. The ID is also selectable for long-press copy.
  */
 export function TransactionDetailScreen({ route, navigation }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const STATUS_COLOR = statusColors(colors);
   const { id, tx: initial } = route.params;
   const [tx, setTx] = useState<Transaction | undefined>(initial);
   const [error, setError] = useState<UserError | null>(null);
@@ -78,7 +83,7 @@ export function TransactionDetailScreen({ route, navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View style={styles.header}>
         <Pressable
           onPress={() => navigation.goBack()}
@@ -162,7 +167,7 @@ export function TransactionDetailScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
@@ -210,4 +215,4 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   shareText: { color: colors.onPrimary, fontSize: 16, fontWeight: '700' },
-});
+}));

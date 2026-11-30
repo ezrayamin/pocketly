@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TOP_UP_MAX_MINOR, TOP_UP_MIN_MINOR, TOP_UP_PRESETS_MINOR } from '@pocketly/core-contract';
@@ -7,9 +7,10 @@ import type { AmountCheck } from '@pocketly/core-contract';
 import { CircleAlert } from '../../components/icons';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing } from '../../theme/tokens';
-import { AmountKeypad, PrimaryButton, SendHeader, sendStyles } from '../send/components';
+import { radius, spacing } from '../../theme/tokens';
+import { AmountKeypad, PrimaryButton, SendHeader, useSendStyles } from '../send/components';
 import { amountMessage } from './topUpCopy';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TopUpAmount'>;
 
@@ -28,6 +29,9 @@ function check(text: string): AmountCheck {
  * step is where an offline top-up stops.
  */
 export function TopUpAmountScreen({ navigation }: Props) {
+  const sendStyles = useSendStyles();
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [text, setText] = useState('');
   const current = useMemo(() => check(text), [text]);
   const fmt = (minor: number) => core.formatMoney(minor);
@@ -46,7 +50,7 @@ export function TopUpAmountScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="topup-amount">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back to Home" title="Top up" />
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
@@ -107,7 +111,7 @@ export function TopUpAmountScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   scroll: { flex: 1 },
   scrollContent: { paddingBottom: spacing.lg },
   amountBlock: {
@@ -159,4 +163,4 @@ const styles = StyleSheet.create({
   chipTextOn: { color: colors.primary },
   pressed: { opacity: 0.7 },
   footer: { paddingTop: spacing.md },
-});
+}));

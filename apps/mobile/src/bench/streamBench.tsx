@@ -5,7 +5,7 @@ import { DEFAULT_PRICE_BATCH_INTERVAL_MS, PRICE_MARKETS } from '@pocketly/core-c
 import type { PriceBatch, PriceCandle, PriceConnection, PriceRange, PriceSource, PriceStreamOptions } from '@pocketly/core-contract';
 import { BM05_REPLAY_PORT } from '@pocketly/core-contract/src/benchConstants';
 import { core } from '../core';
-import { colors, spacing } from '../theme/tokens';
+import { darkColors as colors, spacing } from '../theme/tokens'; // bench screens stay dark (ADR-0023)
 import { bench } from './benchCore';
 import { enableBenchProfile, enableBenchTrace, profileStart, profileStop, sampleHermesGc, traceInstant } from './benchTrace';
 import { renderOptOn } from './renderOpt';

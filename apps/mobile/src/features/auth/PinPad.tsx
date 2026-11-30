@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, Pressable, Text, View } from 'react-native';
 import { PIN_LENGTH } from '@pocketly/core-contract';
 import { Delete } from '../../components/icons';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { digitsEnteredLabel } from './pinCopy';
+import { makeStyles, useTheme } from '../../theme/theme';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 
@@ -14,6 +15,8 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
  * or refused PIN).
  */
 export function PinDots({ count, busy, shakeToken }: { count: number; busy: boolean; shakeToken: number }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const shake = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -75,6 +78,8 @@ export function PinPad({
   /** Bottom-left key, e.g. "Forgot PIN". */
   action?: PinPadAction;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const key = (digit: string) => (
     <Pressable
       key={digit}
@@ -129,7 +134,7 @@ export function PinPad({
 
 const KEY_HEIGHT = 64;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   dotsRow: { alignItems: 'center', gap: spacing.sm },
   dots: {
     flexDirection: 'row',
@@ -158,4 +163,4 @@ const styles = StyleSheet.create({
   keyDisabled: { opacity: 0.35 },
   keyText: { fontSize: 28, fontWeight: '500', color: colors.textPrimary },
   actionText: { ...type.caption, fontWeight: '600', color: colors.textPrimary, textAlign: 'center' },
-});
+}));

@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { UserError } from '../features/errors';
 import { formatTime } from '../features/home/presentation';
-import { colors, radius, spacing } from '../theme/tokens';
+import { radius, spacing } from '../theme/tokens';
+import { makeStyles } from '../theme/theme';
 
 /**
  * A failed load, or data the core served from its replica (product §6.3, FR-HIST-04):
@@ -23,6 +24,7 @@ export function NoticeBanner({
   onRetry: () => void;
   testIdPrefix: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={[styles.root, notice.offline && styles.offline]} accessibilityRole="alert" testID={`${testIdPrefix}-error`}>
       <View style={styles.body}>
@@ -40,7 +42,7 @@ export function NoticeBanner({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -55,4 +57,4 @@ const styles = StyleSheet.create({
   offlineMessage: { color: colors.tertiary },
   synced: { color: colors.textSecondary, fontSize: 12 },
   retry: { color: colors.textPrimary, fontWeight: '700', marginLeft: spacing.md },
-});
+}));

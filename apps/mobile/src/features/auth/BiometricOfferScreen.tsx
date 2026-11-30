@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { BiometricKind } from '@pocketly/core-contract';
 import { Fingerprint, Grid3x3, LockKeyhole, ShieldCheck, Zap } from '../../components/icons';
 import { core } from '../../core';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { biometricNoun, capitalized, enablePrompt } from './biometricCopy';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 /**
  * FR-AUTH-04: offered after the PIN is created, and again after a PIN unlock that followed an
@@ -28,6 +29,8 @@ export function BiometricOfferScreen({
   step?: { index: number; total: number };
   onDone: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const noun = biometricNoun(kind);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -56,7 +59,7 @@ export function BiometricOfferScreen({
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID="biometric-offer">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View style={styles.top}>
         <View style={styles.ring}>
           <View style={styles.ringInner}>
@@ -127,6 +130,7 @@ export function BiometricOfferScreen({
 }
 
 function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.feature}>
       <View style={styles.featureIcon}>{icon}</View>
@@ -138,7 +142,7 @@ function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background, justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingBottom: spacing.lg },
   top: { alignItems: 'center', paddingTop: spacing.xl, gap: spacing.sm },
   ring: {
@@ -211,4 +215,4 @@ const styles = StyleSheet.create({
   primaryText: { ...type.body, color: colors.onPrimary },
   buttonText: { ...type.body, color: colors.textPrimary },
   footnote: { ...type.caption, color: colors.textMuted, textAlign: 'center' },
-});
+}));

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { ActivityIndicator, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useNavigation } from '@react-navigation/native';
@@ -10,13 +10,14 @@ import { Skeleton } from '../../components/Skeleton';
 import { TAB_BAR_HEIGHT } from '../../components/TabBar';
 import { Inbox } from '../../components/icons';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { staleNotice } from '../errors';
 import { FilterBar } from './components/FilterBar';
 import { HistoryTransactionCard } from './components/HistoryTransactionCard';
 import { MonthSummaryCard } from './components/MonthSummaryCard';
 import { toRows, type HistoryRow } from './rows';
 import { NO_FILTER, useHistory } from './useHistory';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 const SKELETON_ROWS = 7;
 
@@ -26,6 +27,8 @@ const SKELETON_ROWS = 7;
  * from the replica with a banner (FR-HIST-04). Tapping a row opens its detail (FR-HIST-05).
  */
 export function HistoryScreen({ reloadToken = 0, scrollToTopToken = 0 }: { reloadToken?: number; scrollToTopToken?: number }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const history = useHistory(reloadToken);
   const { items, filter, setFilter, refresh, refreshing, loadMore } = history;
@@ -60,7 +63,7 @@ export function HistoryScreen({ reloadToken = 0, scrollToTopToken = 0 }: { reloa
           <HistoryTransactionCard tx={item.tx} />
         </Pressable>
       ),
-    [navigation],
+    [navigation, styles],
   );
 
   const filtered = filter.type !== null || filter.status !== null;
@@ -100,7 +103,7 @@ export function HistoryScreen({ reloadToken = 0, scrollToTopToken = 0 }: { reloa
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <View style={styles.header}>
         <AppHeader subtitle="Activity" />
       </View>
@@ -158,7 +161,7 @@ export function HistoryScreen({ reloadToken = 0, scrollToTopToken = 0 }: { reloa
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.lg },
   filters: { paddingBottom: spacing.lg },
@@ -193,4 +196,4 @@ const styles = StyleSheet.create({
   footer: { alignItems: 'center', gap: spacing.xs, padding: spacing.xl },
   footerError: { color: colors.textSecondary, textAlign: 'center' },
   end: { color: colors.textMuted, textAlign: 'center', padding: spacing.xl, fontSize: 12 },
-});
+}));

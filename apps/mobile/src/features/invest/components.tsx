@@ -1,14 +1,16 @@
 import React, { memo, useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import type { PriceCandle } from '@pocketly/core-contract';
 import type { LucideIcon } from '../../components/icons';
-import { colors, radius, spacing } from '../../theme/tokens';
+import { radius, spacing, type Palette } from '../../theme/tokens';
+import { makeStyles, useTheme } from '../../theme/theme';
 
 /** A lettered circle per market: no exchange or asset logos (ADR-0019 §1). */
 const AVATAR_COLORS = ['#F7931A', '#627EEA', '#F3BA2F', '#14F195', '#D4AF37', '#8DC351', '#BFBBBB', '#B6509E', '#2A5ADA', '#E84142'];
 
 export function MarketAvatar({ code, index, size = 36 }: { code: string; index: number; size?: number }) {
+  const styles = useStyles();
   const color = AVATAR_COLORS[index % AVATAR_COLORS.length];
   return (
     <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: `${color}26` }]}>
@@ -31,6 +33,7 @@ export const Sparkline = memo(function Sparkline({
   width?: number;
   height?: number;
 }) {
+  const { colors } = useTheme();
   const d = useMemo(() => {
     const points = live !== undefined && closes.length > 0 ? [...closes.slice(0, -1), live] : closes;
     if (points.length < 2) return '';
@@ -52,6 +55,7 @@ export const Sparkline = memo(function Sparkline({
  * live price; the chart redraws at most once per batch (4×/s).
  */
 export const CandleChart = memo(function CandleChart({ candles, width, height = 220 }: { candles: PriceCandle[]; width: number; height?: number }) {
+  const { colors } = useTheme();
   const shapes = useMemo(() => {
     if (candles.length === 0 || width <= 0) return null;
     const priceH = height * 0.74;
@@ -79,7 +83,7 @@ export const CandleChart = memo(function CandleChart({ candles, width, height = 
         </React.Fragment>
       );
     });
-  }, [candles, width, height]);
+  }, [candles, width, height, colors]);
   return (
     <Svg width={width} height={height} testID="invest-candle-chart" accessibilityLabel={`Price chart, ${candles.length} candles`}>
       {shapes}
@@ -98,7 +102,7 @@ interface ChartGeometry {
 }
 
 /** One candle (wick, body, volume bar) in slot `i`: `CandleChart`'s drawing, for `LiveCandleChart`. */
-function candleShape(c: PriceCandle, i: number, g: ChartGeometry) {
+function candleShape(c: PriceCandle, i: number, g: ChartGeometry, colors: Palette) {
   const priceH = g.height * 0.74;
   const volH = g.height - g.height * 0.8;
   const span = Math.max(1, g.hi - g.lo);
@@ -122,8 +126,9 @@ function candleShape(c: PriceCandle, i: number, g: ChartGeometry) {
 
 /** Every candle but the newest: re-renders only when the history, the size or a scale changes. */
 const PastCandles = memo(function PastCandles({ candles, width, height, count, lo, hi, maxVol }: { candles: PriceCandle[] } & ChartGeometry) {
+  const { colors } = useTheme();
   const g = { width, height, count, lo, hi, maxVol };
-  return <>{candles.slice(0, -1).map((c, i) => candleShape(c, i, g))}</>;
+  return <>{candles.slice(0, -1).map((c, i) => candleShape(c, i, g, colors))}</>;
 });
 
 /**
@@ -134,6 +139,7 @@ const PastCandles = memo(function PastCandles({ candles, width, height, count, l
  * leaves the history's range.
  */
 export const LiveCandleChart = memo(function LiveCandleChart({ candles, price, width, height = 220 }: { candles: PriceCandle[]; price?: number; width: number; height?: number }) {
+  const { colors } = useTheme();
   const base = useMemo(
     () => ({
       lo: Math.min(...candles.map((c) => c.low)),
@@ -151,13 +157,15 @@ export const LiveCandleChart = memo(function LiveCandleChart({ candles, price, w
   return (
     <Svg width={width} height={height} testID="invest-candle-chart" accessibilityLabel={`Price chart, ${candles.length} candles`}>
       <PastCandles candles={candles} {...g} />
-      {candleShape(live, candles.length - 1, g)}
+      {candleShape(live, candles.length - 1, g, colors)}
     </Svg>
   );
 });
 
 /** Trading isn't part of F10 (ADR-0019 §9): the design's buttons, visibly off. */
 export function ComingSoonButton({ label, Icon, tone = 'neutral', testID }: { label: string; Icon?: LucideIcon; tone?: 'buy' | 'sell' | 'neutral'; testID: string }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const color = tone === 'buy' ? colors.primary : tone === 'sell' ? colors.danger : colors.textSecondary;
   return (
     <Pressable
@@ -174,7 +182,7 @@ export function ComingSoonButton({ label, Icon, tone = 'neutral', testID }: { la
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
   avatar: { alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontWeight: '800' },
   soon: {
@@ -189,4 +197,4 @@ const styles = StyleSheet.create({
     opacity: 0.55,
   },
   soonText: { fontWeight: '700', fontSize: 14 },
-});
+}));

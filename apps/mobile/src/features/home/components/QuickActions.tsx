@@ -1,11 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { flowMark } from '@pocketly/bench-app';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../navigation';
 import { ArrowUpRight, CreditCard, QrCode, ScanLine, type LucideIcon } from '../../../components/icons';
-import { colors } from '../../../theme/tokens';
+import { makeStyles, useTheme } from '../../../theme/theme';
 
 /** FR-HOME-03: Send (F5), Top-Up (F6), Pay by QR (F7) and Receive, My QR (F8). */
 type Route = 'SendRecipient' | 'TopUpAmount' | 'QrScan' | 'MyQr';
@@ -17,6 +17,8 @@ const ACTIONS: { label: string; Icon: LucideIcon; primary?: boolean; route?: Rou
 ];
 
 export function QuickActions() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   return (
     <View style={styles.row}>
@@ -47,7 +49,7 @@ export function QuickActions() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   action: { alignItems: 'center', gap: 8, flex: 1 },
   circle: {
@@ -66,4 +68,4 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   label: { color: colors.textPrimary, fontSize: 13, fontWeight: '600' },
-});
+}));

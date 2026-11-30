@@ -3,8 +3,9 @@ import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View 
 import type { Contact, TransferState } from '@pocketly/core-contract';
 import { Avatar } from '../../components/Avatar';
 import { Check, ChevronLeft, CircleAlert, CircleX, Clock, Delete, type LucideIcon } from '../../components/icons';
-import { colors, radius, spacing } from '../../theme/tokens';
+import { radius, spacing } from '../../theme/tokens';
 import { formatPhone } from '../auth/phoneFormat';
+import { makeStyles, useTheme } from '../../theme/theme';
 
 /**
  * Shared pieces of the Send flow screens (F5), after the "Pocketly Send Flow" design. The Top-Up
@@ -20,6 +21,8 @@ export function SendHeader({
   backLabel: string;
   title?: string;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.header}>
       <Pressable
@@ -53,6 +56,8 @@ export function PrimaryButton({
   testID: string;
   accessibilityLabel?: string;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const off = disabled || busy;
   return (
     <Pressable
@@ -84,6 +89,8 @@ export function SecondaryButton({
   testID: string;
   Icon?: LucideIcon;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable
       style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
@@ -108,6 +115,7 @@ export function TextButton({
   testID: string;
   accent?: boolean;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
@@ -122,6 +130,7 @@ export function TextButton({
 
 /** A label/value list in a card (review, result). */
 export function Summary({ rows }: { rows: { label: string; value: React.ReactNode; testID?: string }[] }) {
+  const styles = useStyles();
   return (
     <View style={styles.summary}>
       {rows.map((row, i) => (
@@ -146,6 +155,7 @@ export function Summary({ rows }: { rows: { label: string; value: React.ReactNod
 }
 
 export function RecipientRow({ contact, size = 44 }: { contact: Contact; size?: number }) {
+  const styles = useStyles();
   return (
     <View style={styles.recipient}>
       <Avatar id={contact.userId} name={contact.name} size={size} />
@@ -170,6 +180,7 @@ export function ProcessingView({
   subtitle: string;
   testID?: string;
 }) {
+  const styles = useStyles();
   const spin = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(
@@ -198,6 +209,8 @@ export function ProcessingView({
 
 /** FR-TRF-07 "animated success": the check pops in. Status is never color alone (NFR-A11Y-03). */
 export function ResultIcon({ state, retryable }: { state: TransferState; retryable: boolean }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const scale = useRef(new Animated.Value(state === 'SUCCESS' ? 0.4 : 1)).current;
   useEffect(() => {
     if (state !== 'SUCCESS') return;
@@ -220,6 +233,8 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0'] as const;
 
 /** FR-TRF-02: the amount keypad. Keys say what they are; the parent decides what a key does. */
 export function AmountKeypad({ onKey, onErase }: { onKey: (key: string) => void; onErase: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.keypad}>
       {KEYS.map((k) => (
@@ -247,7 +262,7 @@ export function AmountKeypad({ onKey, onErase }: { onKey: (key: string) => void;
   );
 }
 
-export const sendStyles = StyleSheet.create({
+export const useSendStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.sm },
   caption: {
@@ -258,9 +273,9 @@ export const sendStyles = StyleSheet.create({
     marginHorizontal: spacing.xxl,
     marginBottom: spacing.lg,
   },
-});
+}));
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -380,4 +395,4 @@ const styles = StyleSheet.create({
   },
   keyPressed: { backgroundColor: colors.surfaceRaised },
   keyText: { color: colors.textPrimary, fontSize: 22, fontWeight: '600' },
-});
+}));

@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { DarkTheme, NavigationContainer, useNavigationContainerRef, type Theme } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BenchScreen, configureRenderOpt, configureStreamBench } from '@pocketly/bench-app';
 import { TabBar, type TabKey } from './src/components/TabBar';
@@ -36,21 +36,25 @@ import { TopUpResultScreen } from './src/features/topup/TopUpResultScreen';
 import { TopUpReviewScreen } from './src/features/topup/TopUpReviewScreen';
 import { applyLaunchArgs, needsSetup, parseLaunchArgs, type LaunchArgs } from './src/launchArgs';
 import type { RootStackParamList } from './src/navigation';
-import { colors } from './src/theme/tokens';
+import { ThemeProvider, makeStyles, useTheme } from './src/theme/theme';
+import type { Palette, Scheme } from './src/theme/tokens';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-const NAV_THEME: Theme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: colors.primary,
-    background: colors.background,
-    card: colors.surface,
-    text: colors.textPrimary,
-    border: colors.border,
-  },
-};
+function navTheme(scheme: Scheme, colors: Palette): Theme {
+  const base = scheme === 'light' ? DefaultTheme : DarkTheme;
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.textPrimary,
+      border: colors.border,
+    },
+  };
+}
 
 function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lockSkipped?: boolean }) {
   const [tab, setTab] = useState<TabKey>(initialTab);
@@ -67,6 +71,9 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
   const [homeRefresh, setHomeRefresh] = useState(0);
 
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  const styles = useStyles();
+  const { scheme, colors } = useTheme();
+  const theme = useMemo(() => navTheme(scheme, colors), [scheme, colors]);
 
   const selectTab = (next: TabKey) => {
     // Pay opens the scanner over the current tab, not a tab of its own (product §7.3 rule 1).
@@ -147,7 +154,7 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
             navigationRef.navigate('TransactionDetail', { id: n.transaction.id, tx: n.transaction });
         }}
       >
-        <NavigationContainer theme={NAV_THEME} ref={navigationRef}>
+        <NavigationContainer theme={theme} ref={navigationRef}>
           <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
             <Stack.Screen name="Tabs">{tabs}</Stack.Screen>
             <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
@@ -188,14 +195,14 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   screen: StyleSheet.absoluteFill,
   // display:none keeps Home mounted but out of layout, touch and the accessibility tree.
   hidden: { display: 'none' },
   launchError: { justifyContent: 'center', padding: 24 },
   launchErrorText: { color: colors.danger, fontSize: 15 },
-});
+}));
 
 type Launch = { args: LaunchArgs; error?: undefined } | { args?: undefined; error: string };
 
@@ -204,7 +211,8 @@ type Launch = { args: LaunchArgs; error?: undefined } | { args?: undefined; erro
  * applied before MainApp mounts, so its first load already sees the requested dataset and
  * network. Bad arguments stop the app with a visible error rather than run with defaults.
  */
-function App({ launchArgs }: { launchArgs?: Record<string, string> }) {
+function AppRoot({ launchArgs }: { launchArgs?: Record<string, string> }) {
+  const styles = useStyles();
   const [launch, setLaunch] = useState<Launch>(() => {
     try {
       const args = parseLaunchArgs(launchArgs);
@@ -250,6 +258,15 @@ function App({ launchArgs }: { launchArgs?: Record<string, string> }) {
     return app;
   }
   return <AuthGate>{app}</AuthGate>;
+}
+
+/** The theme follows the system appearance (ADR-0023). */
+function App(props: { launchArgs?: Record<string, string> }) {
+  return (
+    <ThemeProvider>
+      <AppRoot {...props} />
+    </ThemeProvider>
+  );
 }
 
 export default App;

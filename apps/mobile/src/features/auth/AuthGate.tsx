@@ -1,11 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { DEFAULT_AUTO_LOCK_MS } from '@pocketly/core-contract';
 import type { BiometricKind, OtpSendResult } from '@pocketly/core-contract';
 import { LockKeyhole } from '../../components/icons';
 import { core } from '../../core';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { awayMs, leftNow, shouldRelock, type LeftAt } from './appLock';
 import { BiometricOfferScreen } from './BiometricOfferScreen';
@@ -14,6 +14,7 @@ import { CreatePinScreen } from './CreatePinScreen';
 import { OtpScreen } from './OtpScreen';
 import { PhoneScreen } from './PhoneScreen';
 import { UnlockScreen, type Unlocked } from './UnlockScreen';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Gate =
   | { kind: 'checking' }
@@ -66,6 +67,8 @@ export function useAppLocked(): boolean {
  *   the still-mounted app, so screens and scroll positions survive the unlock.
  */
 export function AuthGate({ children }: { children: React.ReactNode }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [gate, setGate] = useState<Gate>({ kind: 'checking' });
   const [appMounted, setAppMounted] = useState(false);
   const [covered, setCovered] = useState(false);
@@ -272,7 +275,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               )}
               {gate.kind === 'unavailable' && (
                 <SafeAreaView style={[styles.root, styles.center]} testID="auth-unavailable">
-                  <StatusBar barStyle="light-content" />
+                  <ThemedStatusBar />
                   <Text style={styles.title} accessibilityRole="header">
                     Pocketly is locked
                   </Text>
@@ -295,7 +298,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: 'center', justifyContent: 'center', padding: spacing.xxl, gap: spacing.md },
   title: { ...type.title, color: colors.textPrimary },
@@ -308,4 +311,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   buttonText: { ...type.body, color: colors.onPrimary },
-});
+}));

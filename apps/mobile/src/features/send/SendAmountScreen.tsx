@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { flowMark } from '@pocketly/bench-app';
@@ -8,10 +8,11 @@ import { TRANSFER_NOTE_MAX_LENGTH } from '@pocketly/core-contract';
 import { CircleAlert } from '../../components/icons';
 import { core } from '../../core';
 import type { RootStackParamList } from '../../navigation';
-import { colors, radius, spacing } from '../../theme/tokens';
+import { radius, spacing } from '../../theme/tokens';
 import { toUserError } from '../errors';
-import { AmountKeypad, PrimaryButton, RecipientRow, SendHeader, sendStyles } from './components';
+import { AmountKeypad, PrimaryButton, RecipientRow, SendHeader, useSendStyles } from './components';
 import { amountMessage, canOfferMax } from './sendCopy';
+import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SendAmount'>;
 
@@ -31,6 +32,9 @@ function check(text: string): AmountCheck {
  * "Send <max> instead".
  */
 export function SendAmountScreen({ navigation, route }: Props) {
+  const sendStyles = useSendStyles();
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { draft } = route.params;
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
@@ -68,7 +72,7 @@ export function SendAmountScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="send-amount">
-      <StatusBar barStyle="light-content" />
+      <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back to recipients" />
 
       {/* Scrolls when messages and large text need the room; the keypad and button stay put. */}
@@ -158,7 +162,7 @@ export function SendAmountScreen({ navigation, route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   recipientCard: {
     marginHorizontal: spacing.lg,
     flexDirection: 'row',
@@ -231,4 +235,4 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   scrollContent: { paddingBottom: spacing.lg },
   footer: { paddingTop: spacing.md },
-});
+}));
