@@ -6,6 +6,7 @@ import { ArrowDownLeft, CircleCheck, CircleX, X } from '../../components/icons';
 import { radius, spacing, type } from '../../theme/tokens';
 import { notificationText } from './notificationCopy';
 import { makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP, useLargeText } from '../../theme/scale';
 
 /** How long a banner stays if it isn't touched. */
 export const BANNER_MS = 5_000;
@@ -22,6 +23,7 @@ export function NotificationBanner({
   onDismiss: (id: string) => void;
 }) {
   const styles = useStyles();
+  const large = useLargeText(); // ADR-0024: more lines, not truncation, at large text sizes
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = notification;
@@ -47,10 +49,10 @@ export function NotificationBanner({
           <Icon color={failed ? colors.danger : colors.primary} size={18} />
         </View>
         <View style={styles.text}>
-          <Text style={styles.title} numberOfLines={1} testID="notification-banner-title">
+          <Text style={styles.title} numberOfLines={large ? 3 : 1} testID="notification-banner-title">
             {title}
           </Text>
-          <Text style={styles.body} numberOfLines={2} testID="notification-banner-body">
+          <Text style={styles.body} numberOfLines={large ? 5 : 2} testID="notification-banner-body">
             {body}
           </Text>
         </View>
@@ -61,7 +63,7 @@ export function NotificationBanner({
           accessibilityLabel="View"
           testID="notification-banner-view"
         >
-          <Text style={styles.viewText}>View</Text>
+          <Text style={styles.viewText} maxFontSizeMultiplier={FONT_CAP.control}>View</Text>
         </Pressable>
         <Pressable
           hitSlop={10}

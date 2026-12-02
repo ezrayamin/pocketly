@@ -10,6 +10,8 @@ import { toUserError } from '../errors';
 import { PinDots, PinPad } from './PinPad';
 import { PIN_MISMATCH, PIN_REJECTED } from './pinCopy';
 import { usePinEntry } from './usePinEntry';
+import { FitScroll } from '../../components/FitScroll';
+import { FONT_CAP } from '../../theme/scale';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type RuleState = 'pending' | 'ok' | 'failed';
@@ -89,56 +91,58 @@ export function CreatePinScreen({
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID="create-pin">
       <ThemedStatusBar />
-      <View style={styles.header}>
-        {step && (
-          <View style={styles.chip}>
-            <View style={styles.chipDot} />
-            <Text style={styles.chipText}>
-              Step {step.index} of {step.total} · Create PIN
-            </Text>
-          </View>
-        )}
-        <Text style={styles.title} accessibilityRole="header" testID="pin-title">
-          {stage === 'choose' ? 'Set up your PIN' : 'Confirm your PIN'}
-        </Text>
-        <Text style={styles.subtitle}>
-          {stage === 'choose'
-            ? "You'll use it to unlock Pocketly and to confirm transfers."
-            : 'Enter the same 6 digits again.'}
-        </Text>
-      </View>
-
-      <View style={styles.panel}>
-        <View style={styles.badge}>
-          <ShieldCheck color={colors.primary} size={12} />
-          <Text style={styles.badgeText}>PROTECTED BY THIS PHONE'S SECURE HARDWARE</Text>
+      <FitScroll style={styles.scrollBody}>
+        <View style={styles.header}>
+          {step && (
+            <View style={styles.chip}>
+              <View style={styles.chipDot} />
+              <Text style={styles.chipText}>
+                Step {step.index} of {step.total} · Create PIN
+              </Text>
+            </View>
+          )}
+          <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header" testID="pin-title">
+            {stage === 'choose' ? 'Set up your PIN' : 'Confirm your PIN'}
+          </Text>
+          <Text style={styles.subtitle}>
+            {stage === 'choose'
+              ? "You'll use it to unlock Pocketly and to confirm transfers."
+              : 'Enter the same 6 digits again.'}
+          </Text>
         </View>
-        <PinDots count={entry.count} busy={busy} shakeToken={shakeToken} />
-        <Text style={[styles.message, message !== null && styles.error]} accessibilityLiveRegion="assertive" testID="pin-message">
-          {busy ? 'Saving your PIN…' : message ?? ' '}
-        </Text>
-      </View>
 
-      <View style={styles.rules}>
-        <Rule state={sixDigits} icon={<Grid3x3 color={colors.textSecondary} size={16} />} text="Six digits" />
-        <Rule
-          state={simple}
-          icon={<LockKeyhole color={colors.textSecondary} size={16} />}
-          text="Not one digit repeated, or a run like 123456"
-          testID="pin-rule-simple"
+        <View style={styles.panel}>
+          <View style={styles.badge}>
+            <ShieldCheck color={colors.primary} size={12} />
+            <Text style={styles.badgeText}>PROTECTED BY THIS PHONE'S SECURE HARDWARE</Text>
+          </View>
+          <PinDots count={entry.count} busy={busy} shakeToken={shakeToken} />
+          <Text style={[styles.message, message !== null && styles.error]} accessibilityLiveRegion="assertive" testID="pin-message">
+            {busy ? 'Saving your PIN…' : message ?? ' '}
+          </Text>
+        </View>
+
+        <View style={styles.rules}>
+          <Rule state={sixDigits} icon={<Grid3x3 color={colors.textSecondary} size={16} />} text="Six digits" />
+          <Rule
+            state={simple}
+            icon={<LockKeyhole color={colors.textSecondary} size={16} />}
+            text="Not one digit repeated, or a run like 123456"
+            testID="pin-rule-simple"
+          />
+          <Rule state="info" icon={<ShieldCheck color={colors.textSecondary} size={16} />} text="Saved only as a salted hash, never as your PIN" />
+        </View>
+
+        <PinPad
+          disabled={busy}
+          onDigit={(d) => {
+            if (message !== null) setMessage(null);
+            if (stage === 'choose' && simple === 'failed') setSimple('pending');
+            entry.press(d);
+          }}
+          onErase={entry.erase}
         />
-        <Rule state="info" icon={<ShieldCheck color={colors.textSecondary} size={16} />} text="Saved only as a salted hash, never as your PIN" />
-      </View>
-
-      <PinPad
-        disabled={busy}
-        onDigit={(d) => {
-          if (message !== null) setMessage(null);
-          if (stage === 'choose' && simple === 'failed') setSimple('pending');
-          entry.press(d);
-        }}
-        onErase={entry.erase}
-      />
+      </FitScroll>
     </SafeAreaView>
   );
 }
@@ -157,7 +161,8 @@ function Rule({ state, icon, text, testID }: { state: RuleState | 'info'; icon: 
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
+  root: { flex: 1, backgroundColor: colors.background },
+  scrollBody: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
   header: { paddingTop: spacing.lg, gap: spacing.sm },
   chip: {
     flexDirection: 'row',

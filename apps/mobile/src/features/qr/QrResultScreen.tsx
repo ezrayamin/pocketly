@@ -22,6 +22,8 @@ import {
 import { transferFinished } from '../send/sendEvents';
 import { resultCopy } from './qrCopy';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
+import { FitScroll } from '../../components/FitScroll';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'QrResult'>;
 
@@ -86,109 +88,111 @@ export function QrResultScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID={`qr-result-${result.state.toLowerCase()}`}>
       <ThemedStatusBar />
-      <View
-        style={styles.top}
-        accessible
-        accessibilityRole="header"
-        accessibilityLabel={`${copy.title}. ${result.state === 'SUCCESS' ? `${amount} to ${merchant}` : copy.message}`}
-      >
-        <ResultIcon state={result.state} retryable={result.retryable === true} />
-        <Text style={styles.title} testID="qr-result-title">
-          {copy.title}
-        </Text>
-        {result.state === 'SUCCESS' ? (
-          <>
-            <Text style={styles.amount}>{amount}</Text>
-            <Text style={styles.message}>to {merchant}</Text>
-          </>
-        ) : (
-          <Text style={styles.message} testID="qr-result-message">
-            {copy.message}
+      <FitScroll>
+        <View
+          style={styles.top}
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={`${copy.title}. ${result.state === 'SUCCESS' ? `${amount} to ${merchant}` : copy.message}`}
+        >
+          <ResultIcon state={result.state} retryable={result.retryable === true} />
+          <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} testID="qr-result-title">
+            {copy.title}
           </Text>
-        )}
-      </View>
+          {result.state === 'SUCCESS' ? (
+            <>
+              <Text style={styles.amount} maxFontSizeMultiplier={FONT_CAP.display}>{amount}</Text>
+              <Text style={styles.message}>to {merchant}</Text>
+            </>
+          ) : (
+            <Text style={styles.message} testID="qr-result-message">
+              {copy.message}
+            </Text>
+          )}
+        </View>
 
-      <View style={styles.gap} />
-      {result.state === 'SUCCESS' && tx ? (
-        <Summary
-          rows={[
-            {
-              label: 'Transaction ID',
-              value: (
-                <Pressable
-                  style={styles.idRow}
-                  onPress={shareId}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Transaction ID ${tx.id}. Copy`}
-                  testID="qr-result-copy-id"
-                >
-                  <Text style={styles.idText} selectable testID="qr-result-tx-id">
-                    {tx.id}
-                  </Text>
-                  <Copy color={colors.textSecondary} size={18} />
-                </Pressable>
-              ),
-            },
-            { label: 'Date', value: formatDateTime(tx.createdAt) },
-            ...(balance ? [{ label: 'New balance', value: balance, testID: 'qr-result-balance' }] : []),
-          ]}
-        />
-      ) : (
-        <Summary
-          rows={[
-            { label: 'Amount', value: amount },
-            { label: 'To', value: merchant },
-            result.state === 'PENDING'
-              ? {
-                  label: 'Status',
-                  value: (
-                    <View style={styles.pill}>
-                      <Clock color={colors.tertiary} size={14} />
-                      <Text style={styles.pillText}>Pending</Text>
-                    </View>
-                  ),
-                }
-              : {
-                  label: 'Your balance',
-                  value: balance ? `${balance} (unchanged)` : '—',
-                  testID: 'qr-result-balance',
-                },
-          ]}
-        />
-      )}
-
-      <View style={styles.spacer} />
-      {error && (
-        <Text style={styles.error} accessibilityRole="alert">
-          {error}
-        </Text>
-      )}
-      {result.state === 'FAILED' && result.retryable && (
-        <Text style={sendStyles.caption}>Trying again is safe. You won't be charged twice.</Text>
-      )}
-      {result.state === 'PENDING' && (
-        <Text style={sendStyles.caption}>Please don't pay again. This payment will update on its own.</Text>
-      )}
-      <View style={sendStyles.footer}>
-        {result.state === 'SUCCESS' && (
-          <SecondaryButton label="Share receipt" Icon={Share2} onPress={shareReceipt} testID="qr-result-share" />
-        )}
-        {result.state === 'PENDING' && tx && (
-          <SecondaryButton
-            label="View in History"
-            onPress={() => navigation.navigate('TransactionDetail', { id: tx.id, tx })}
-            testID="qr-result-view"
+        <View style={styles.gap} />
+        {result.state === 'SUCCESS' && tx ? (
+          <Summary
+            rows={[
+              {
+                label: 'Transaction ID',
+                value: (
+                  <Pressable
+                    style={styles.idRow}
+                    onPress={shareId}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Transaction ID ${tx.id}. Copy`}
+                    testID="qr-result-copy-id"
+                  >
+                    <Text style={styles.idText} selectable testID="qr-result-tx-id">
+                      {tx.id}
+                    </Text>
+                    <Copy color={colors.textSecondary} size={18} />
+                  </Pressable>
+                ),
+              },
+              { label: 'Date', value: formatDateTime(tx.createdAt) },
+              ...(balance ? [{ label: 'New balance', value: balance, testID: 'qr-result-balance' }] : []),
+            ]}
+          />
+        ) : (
+          <Summary
+            rows={[
+              { label: 'Amount', value: amount },
+              { label: 'To', value: merchant },
+              result.state === 'PENDING'
+                ? {
+                    label: 'Status',
+                    value: (
+                      <View style={styles.pill}>
+                        <Clock color={colors.tertiary} size={14} />
+                        <Text style={styles.pillText}>Pending</Text>
+                      </View>
+                    ),
+                  }
+                : {
+                    label: 'Your balance',
+                    value: balance ? `${balance} (unchanged)` : '—',
+                    testID: 'qr-result-balance',
+                  },
+            ]}
           />
         )}
-        {result.state === 'FAILED' && result.retryable ? (
-          <PrimaryButton label="Try again" onPress={retry} busy={retrying} testID="qr-result-retry" />
-        ) : result.state === 'FAILED' ? (
-          <PrimaryButton label="Scan again" onPress={scanAgain} testID="qr-result-scan-again" />
-        ) : (
-          <PrimaryButton label="Done" onPress={done} testID="qr-result-done" />
+
+        <View style={styles.spacer} />
+        {error && (
+          <Text style={styles.error} accessibilityRole="alert">
+            {error}
+          </Text>
         )}
-        {result.state === 'FAILED' && <TextButton label="Cancel" onPress={done} testID="qr-result-cancel" />}
-      </View>
+        {result.state === 'FAILED' && result.retryable && (
+          <Text style={sendStyles.caption}>Trying again is safe. You won't be charged twice.</Text>
+        )}
+        {result.state === 'PENDING' && (
+          <Text style={sendStyles.caption}>Please don't pay again. This payment will update on its own.</Text>
+        )}
+        <View style={sendStyles.footer}>
+          {result.state === 'SUCCESS' && (
+            <SecondaryButton label="Share receipt" Icon={Share2} onPress={shareReceipt} testID="qr-result-share" />
+          )}
+          {result.state === 'PENDING' && tx && (
+            <SecondaryButton
+              label="View in History"
+              onPress={() => navigation.navigate('TransactionDetail', { id: tx.id, tx })}
+              testID="qr-result-view"
+            />
+          )}
+          {result.state === 'FAILED' && result.retryable ? (
+            <PrimaryButton label="Try again" onPress={retry} busy={retrying} testID="qr-result-retry" />
+          ) : result.state === 'FAILED' ? (
+            <PrimaryButton label="Scan again" onPress={scanAgain} testID="qr-result-scan-again" />
+          ) : (
+            <PrimaryButton label="Done" onPress={done} testID="qr-result-done" />
+          )}
+          {result.state === 'FAILED' && <TextButton label="Cancel" onPress={done} testID="qr-result-cancel" />}
+        </View>
+      </FitScroll>
       {retrying && <ProcessingView title={`Paying ${amount}`} subtitle={`to ${merchant}`} testID="qr-processing" />}
     </SafeAreaView>
   );

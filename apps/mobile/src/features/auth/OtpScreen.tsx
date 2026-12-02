@@ -13,6 +13,8 @@ import { PinPad } from './PinPad';
 import { formatCountdown } from './pinCopy';
 import { formatPhone } from './phoneFormat';
 import { useCountdown } from './useCountdown';
+import { FitScroll } from '../../components/FitScroll';
+import { FONT_CAP } from '../../theme/scale';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 type Message = { tone: 'error' | 'info'; text: string };
@@ -97,86 +99,89 @@ export function OtpScreen({
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID="onboarding-otp">
       <ThemedStatusBar />
-      <View style={styles.top}>
-        <View style={styles.tile}>
-          <Smartphone color={colors.primary} size={28} />
+      <FitScroll style={styles.scrollBody}>
+        <View style={styles.top}>
+          <View style={styles.tile}>
+            <Smartphone color={colors.primary} size={28} />
+          </View>
+          <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header">
+            Verify your phone
+          </Text>
+          <Text style={styles.subtitle}>
+            Sent a 6-digit code to <Text style={styles.strong}>{formatPhone(phone)}</Text>.
+          </Text>
+          <Pressable onPress={onEditNumber} hitSlop={12} accessibilityRole="button" testID="otp-edit-number">
+            <Text style={styles.link}>Edit number</Text>
+          </Pressable>
         </View>
-        <Text style={styles.title} accessibilityRole="header">
-          Verify your phone
-        </Text>
-        <Text style={styles.subtitle}>
-          Sent a 6-digit code to <Text style={styles.strong}>{formatPhone(phone)}</Text>.
-        </Text>
-        <Pressable onPress={onEditNumber} hitSlop={12} accessibilityRole="button" testID="otp-edit-number">
-          <Text style={styles.link}>Edit number</Text>
-        </Pressable>
-      </View>
 
-      <View style={styles.middle}>
-        <View
-          style={styles.boxes}
-          accessible
-          accessibilityLabel={`${code.length} of ${OTP_LENGTH} digits entered`}
-          testID="otp-boxes"
-        >
-          {Array.from({ length: OTP_LENGTH }, (_, i) => (
-            <View key={i} style={[styles.box, i === code.length && !coolingDown && styles.boxActive]}>
-              <Text style={styles.boxText}>{code[i] ?? ''}</Text>
-            </View>
-          ))}
+        <View style={styles.middle}>
+          <View
+            style={styles.boxes}
+            accessible
+            accessibilityLabel={`${code.length} of ${OTP_LENGTH} digits entered`}
+            testID="otp-boxes"
+          >
+            {Array.from({ length: OTP_LENGTH }, (_, i) => (
+              <View key={i} style={[styles.box, i === code.length && !coolingDown && styles.boxActive]}>
+                <Text style={styles.boxText} maxFontSizeMultiplier={FONT_CAP.display}>{code[i] ?? ''}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={styles.resendRow}>
+            {resendIn > 0 ? (
+              <Text style={styles.muted} testID="otp-resend-countdown">
+                Resend code in {formatCountdown(resendIn)}
+              </Text>
+            ) : (
+              <Pressable onPress={resend} style={styles.resend} accessibilityRole="button" hitSlop={12} testID="otp-resend">
+                <RefreshCw color={colors.primary} size={14} />
+                <Text style={styles.link}>Resend code</Text>
+              </Pressable>
+            )}
+          </View>
+          <Text
+            style={[styles.message, shownMessage?.tone === 'error' && styles.error]}
+            accessibilityLiveRegion="assertive"
+            testID="otp-message"
+          >
+            {shownMessage?.text ?? (DEV_TOOLS_ENABLED ? `Demo build: the code is ${FAKE_OTP_CODE}.` : ' ')}
+          </Text>
+          <Pressable
+            style={[styles.button, (code.length !== OTP_LENGTH || busy || coolingDown) && styles.buttonOff]}
+            onPress={verify}
+            disabled={code.length !== OTP_LENGTH || busy || coolingDown}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: code.length !== OTP_LENGTH || busy || coolingDown }}
+            testID="otp-verify"
+          >
+            {busy ? (
+              <ActivityIndicator color={colors.onPrimary} />
+            ) : (
+              <>
+                <CircleCheck color={colors.onPrimary} size={18} />
+                <Text style={styles.buttonText} maxFontSizeMultiplier={FONT_CAP.control}>Verify & continue</Text>
+              </>
+            )}
+          </Pressable>
         </View>
-        <View style={styles.resendRow}>
-          {resendIn > 0 ? (
-            <Text style={styles.muted} testID="otp-resend-countdown">
-              Resend code in {formatCountdown(resendIn)}
-            </Text>
-          ) : (
-            <Pressable onPress={resend} style={styles.resend} accessibilityRole="button" hitSlop={12} testID="otp-resend">
-              <RefreshCw color={colors.primary} size={14} />
-              <Text style={styles.link}>Resend code</Text>
-            </Pressable>
-          )}
-        </View>
-        <Text
-          style={[styles.message, shownMessage?.tone === 'error' && styles.error]}
-          accessibilityLiveRegion="assertive"
-          testID="otp-message"
-        >
-          {shownMessage?.text ?? (DEV_TOOLS_ENABLED ? `Demo build: the code is ${FAKE_OTP_CODE}.` : ' ')}
-        </Text>
-        <Pressable
-          style={[styles.button, (code.length !== OTP_LENGTH || busy || coolingDown) && styles.buttonOff]}
-          onPress={verify}
-          disabled={code.length !== OTP_LENGTH || busy || coolingDown}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: code.length !== OTP_LENGTH || busy || coolingDown }}
-          testID="otp-verify"
-        >
-          {busy ? (
-            <ActivityIndicator color={colors.onPrimary} />
-          ) : (
-            <>
-              <CircleCheck color={colors.onPrimary} size={18} />
-              <Text style={styles.buttonText}>Verify & continue</Text>
-            </>
-          )}
-        </Pressable>
-      </View>
 
-      <PinPad
-        disabled={busy || coolingDown}
-        onDigit={(d) => {
-          if (message?.tone === 'error') setMessage(null);
-          if (code.length < OTP_LENGTH) setCode(code + d);
-        }}
-        onErase={() => setCode(code.slice(0, -1))}
-      />
+        <PinPad
+          disabled={busy || coolingDown}
+          onDigit={(d) => {
+            if (message?.tone === 'error') setMessage(null);
+            if (code.length < OTP_LENGTH) setCode(code + d);
+          }}
+          onErase={() => setCode(code.slice(0, -1))}
+        />
+      </FitScroll>
     </SafeAreaView>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
+  root: { flex: 1, backgroundColor: colors.background },
+  scrollBody: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
   top: { alignItems: 'center', paddingTop: spacing.xl, gap: spacing.xs },
   tile: {
     width: 56,

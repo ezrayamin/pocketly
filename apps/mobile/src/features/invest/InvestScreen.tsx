@@ -17,6 +17,7 @@ import { changeBps, formatBps, formatUsdt } from './format';
 import { useInvest } from './InvestProvider';
 import { priceStore, useMarketPrice } from './priceStore';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP, useLargeText } from '../../theme/scale';
 
 /**
  * F10 Invest tab (FR-INV-01, FR-INV-03; design: "Live Market Stream"): the ten markets with a
@@ -35,15 +36,18 @@ export function formatClock(ms: number): string {
 function RowIdentity({ code, name, index, stale }: { code: string; name: string; index: number; stale: boolean }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const large = useLargeText();
   return (
     <>
       <MarketAvatar code={code} index={index} />
       <View style={styles.names}>
         <View style={styles.codeRow}>
-          <Text style={styles.code}>{code}</Text>
+          <Text style={styles.code} numberOfLines={1}>
+            {code}
+          </Text>
           <View style={[styles.dot, { backgroundColor: stale ? colors.textMuted : colors.primary }]} />
         </View>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={styles.name} numberOfLines={large ? 2 : 1}>
           {name}
         </Text>
       </View>
@@ -73,6 +77,7 @@ const MarketRow = memo(function MarketRow({
   onPress: (code: string) => void;
 }) {
   const styles = useStyles();
+  const large = useLargeText();
   const { colors } = useTheme();
   const flash = useRef(new Animated.Value(0)).current;
   const previous = useRef<number | undefined>(undefined);
@@ -105,7 +110,8 @@ const MarketRow = memo(function MarketRow({
       />
       {/* renderOpt=off (perf only, the rendering before ADR-0021) calls RowIdentity as a function: the same elements, inline, as shipped. */}
       {renderOptOn() ? <MemoRowIdentity code={code} name={name} index={index} stale={stale} /> : RowIdentity({ code, name, index, stale })}
-      <Sparkline closes={spark ?? []} live={price} up={positive} />
+      {/* ADR-0024: at large text sizes the decorative sparkline gives its width to the name and price. */}
+      {!large && <Sparkline closes={spark ?? []} live={price} up={positive} />}
       <View style={styles.prices}>
         <Text style={[styles.price, stale && styles.stale]} testID={`invest-price-${code}`}>
           {shown !== undefined ? formatUsdt(shown) : '—'}
@@ -139,12 +145,13 @@ const LiveTickerChip = memo(function LiveTickerChip({ code, stats }: { code: str
 
 function TickerChip({ code, price, stats }: { code: string; price?: number; stats?: PriceStats }) {
   const styles = useStyles();
+  const large = useLargeText();
   const { colors } = useTheme();
   const shown = price ?? stats?.last;
   const change = stats && shown !== undefined ? changeBps(stats.open, shown) : undefined;
   const positive = (change ?? 0) >= 0;
   return (
-    <View style={styles.chip} testID={`invest-chip-${code}`}>
+    <View style={large ? styles.chipLarge : styles.chip} testID={`invest-chip-${code}`}>
       <View style={[styles.dot, { backgroundColor: positive ? colors.primary : colors.danger }]} />
       <Text style={styles.chipCode}>{code}</Text>
       <Text style={styles.chipPrice}>{shown !== undefined ? formatUsdt(shown) : '—'}</Text>
@@ -198,7 +205,7 @@ export function InvestScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Live Market Stream</Text>
+            <Text style={styles.sectionTitle} maxFontSizeMultiplier={FONT_CAP.title}>Live Market Stream</Text>
             <Text style={styles.badge}>{PRICE_MARKETS.length} assets</Text>
             <Text style={styles.sectionRight}>Price · 24h (USDT)</Text>
           </View>
@@ -269,7 +276,20 @@ const useStyles = makeStyles((colors) => ({
   },
   reconnectingText: { color: colors.tertiary, fontWeight: '700' },
   reconnectingTime: { marginLeft: 'auto', color: colors.textSecondary, fontSize: 12 },
-  chips: { flexDirection: 'row', gap: spacing.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  // At large text sizes a chip keeps its content's width and wraps to the next line (ADR-0024).
+  chipLarge: {
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   chip: {
     flex: 1,
     flexDirection: 'row',
@@ -286,7 +306,7 @@ const useStyles = makeStyles((colors) => ({
   chipPrice: { color: colors.textSecondary, fontSize: 12, ...mono },
   chipChange: { fontSize: 11, fontWeight: '700', ...mono },
   section: { gap: spacing.md },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  sectionHeader: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   sectionTitle: { color: colors.textPrimary, ...type.section },
   badge: {
     color: colors.textSecondary,

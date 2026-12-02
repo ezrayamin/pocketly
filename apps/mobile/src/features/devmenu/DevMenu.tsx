@@ -11,6 +11,7 @@ import { useAuthControls } from '../auth/AuthGate';
 import { toUserError } from '../errors';
 import { getPriceSource, onPriceSourceChange, setPriceSource } from '../invest/priceSettings';
 import { makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 /**
  * F11 Developer Menu (when DEV_TOOLS_ENABLED, ADR-0008): drive the fake backend so
@@ -80,7 +81,7 @@ export function DevMenu({ visible, onClose, lockSkipped }: { visible: boolean; o
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <View style={styles.header}>
-          <Text style={styles.title} accessibilityRole="header">
+          <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header">
             Developer Menu
           </Text>
           <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close" testID="devmenu-close">
@@ -360,7 +361,7 @@ const useStyles = makeStyles((colors) => ({
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: colors.primary },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  rateRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rateRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm, justifyContent: 'space-between', alignItems: 'center' },
   rateValue: { ...type.body, color: colors.primary },
   actions: { gap: spacing.sm },
   button: {

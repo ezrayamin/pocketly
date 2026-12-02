@@ -5,6 +5,7 @@ import { flowMark } from '@pocketly/bench-app';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../navigation';
 import { ArrowUpRight, CreditCard, QrCode, ScanLine, type LucideIcon } from '../../../components/icons';
+import { FONT_CAP } from '../../../theme/scale';
 import { makeStyles, useTheme } from '../../../theme/theme';
 
 /** FR-HOME-03: Send (F5), Top-Up (F6), Pay by QR (F7) and Receive, My QR (F8). */
@@ -42,7 +43,9 @@ export function QuickActions() {
           <View style={[styles.circle, primary && styles.circlePrimary]}>
             <Icon color={primary ? colors.onPrimary : colors.textPrimary} size={primary ? 26 : 22} />
           </View>
-          <Text style={styles.label}>{label}</Text>
+          <Text style={styles.label} maxFontSizeMultiplier={FONT_CAP.control} numberOfLines={1} adjustsFontSizeToFit>
+            {label}
+          </Text>
         </Pressable>
       ))}
     </View>

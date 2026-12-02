@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Alert, Pressable, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { BiometricStatus } from '@pocketly/core-contract';
@@ -17,6 +17,7 @@ import { biometricNoun, capitalized } from '../auth/biometricCopy';
 import { formatPhone } from '../auth/phoneFormat';
 import { toUserError } from '../errors';
 import { ThemedStatusBar, makeStyles } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 const TAPS_TO_OPEN = 7;
 const TAP_WINDOW_MS = 3_000;
@@ -141,8 +142,8 @@ export function ProfileScreen({ onOpenDevMenu, lockSkipped = false }: { onOpenDe
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <ThemedStatusBar />
-      <View style={styles.content}>
-        <Text style={styles.title} accessibilityRole="header">
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header">
           Profile
         </Text>
         <View style={styles.card}>
@@ -176,14 +177,15 @@ export function ProfileScreen({ onOpenDevMenu, lockSkipped = false }: { onOpenDe
             {hint}
           </Text>
         )}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: TAB_BAR_HEIGHT },
+  // Scrolls: at large text sizes the rows (App version opens the developer menu) go past the tab bar.
+  content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: TAB_BAR_HEIGHT + spacing.xl },
   title: { ...type.title, color: colors.textPrimary },
   card: {
     flexDirection: 'row',

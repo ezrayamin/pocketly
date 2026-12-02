@@ -6,6 +6,7 @@ import { Check, ChevronLeft, CircleAlert, CircleX, Clock, Delete, type LucideIco
 import { radius, spacing } from '../../theme/tokens';
 import { formatPhone } from '../auth/phoneFormat';
 import { makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP, useLargeText } from '../../theme/scale';
 
 /**
  * Shared pieces of the Send flow screens (F5), after the "Pocketly Send Flow" design. The Top-Up
@@ -34,7 +35,7 @@ export function SendHeader({
       >
         <ChevronLeft color={colors.textPrimary} size={22} />
       </Pressable>
-      <Text style={styles.title} accessibilityRole="header">
+      <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header">
         {title}
       </Text>
     </View>
@@ -72,7 +73,7 @@ export function PrimaryButton({
       {busy ? (
         <ActivityIndicator color={colors.onPrimary} />
       ) : (
-        <Text style={[styles.primaryText, off && styles.primaryTextDisabled]}>{label}</Text>
+        <Text style={[styles.primaryText, off && styles.primaryTextDisabled]} maxFontSizeMultiplier={FONT_CAP.control}>{label}</Text>
       )}
     </Pressable>
   );
@@ -99,7 +100,7 @@ export function SecondaryButton({
       testID={testID}
     >
       {Icon && <Icon color={colors.textPrimary} size={18} />}
-      <Text style={styles.secondaryText}>{label}</Text>
+      <Text style={styles.secondaryText} maxFontSizeMultiplier={FONT_CAP.control}>{label}</Text>
     </Pressable>
   );
 }
@@ -123,7 +124,7 @@ export function TextButton({
       accessibilityRole="button"
       testID={testID}
     >
-      <Text style={[styles.textButtonText, accent && styles.accent]}>{label}</Text>
+      <Text style={[styles.textButtonText, accent && styles.accent]} maxFontSizeMultiplier={FONT_CAP.control}>{label}</Text>
     </Pressable>
   );
 }
@@ -131,18 +132,19 @@ export function TextButton({
 /** A label/value list in a card (review, result). */
 export function Summary({ rows }: { rows: { label: string; value: React.ReactNode; testID?: string }[] }) {
   const styles = useStyles();
+  const large = useLargeText(); // ADR-0024: the value goes under its label, as in the transaction detail
   return (
     <View style={styles.summary}>
       {rows.map((row, i) => (
         <View
           key={row.label}
-          style={[styles.summaryRow, i < rows.length - 1 && styles.summaryDivider]}
+          style={[large ? styles.summaryRowStacked : styles.summaryRow, i < rows.length - 1 && styles.summaryDivider]}
           accessible={typeof row.value === 'string'}
           accessibilityLabel={typeof row.value === 'string' ? `${row.label}: ${row.value}` : undefined}
         >
           <Text style={styles.summaryLabel}>{row.label}</Text>
           {typeof row.value === 'string' ? (
-            <Text style={styles.summaryValue} testID={row.testID}>
+            <Text style={[styles.summaryValue, large && styles.summaryValueStacked]} testID={row.testID}>
               {row.value}
             </Text>
           ) : (
@@ -161,7 +163,9 @@ export function RecipientRow({ contact, size = 44 }: { contact: Contact; size?: 
       <Avatar id={contact.userId} name={contact.name} size={size} />
       <View style={styles.recipientText}>
         <Text style={styles.recipientName}>{contact.name}</Text>
-        <Text style={styles.recipientPhone}>{formatPhone(contact.phone)}</Text>
+        <Text style={styles.recipientPhone} numberOfLines={1} adjustsFontSizeToFit>
+          {formatPhone(contact.phone)}
+        </Text>
       </View>
     </View>
   );
@@ -199,7 +203,7 @@ export function ProcessingView({
         accessible
         accessibilityLabel={`${title} ${subtitle}`}
       >
-        <Text style={styles.processingTitle}>{title}</Text>
+        <Text style={styles.processingTitle} maxFontSizeMultiplier={FONT_CAP.title}>{title}</Text>
         <Text style={styles.processingSub}>{subtitle}</Text>
         <Text style={styles.processingHint}>This usually takes a few seconds.</Text>
       </View>
@@ -246,7 +250,7 @@ export function AmountKeypad({ onKey, onErase }: { onKey: (key: string) => void;
           accessibilityLabel={k === '.' ? 'Decimal point' : k}
           testID={`amount-key-${k === '.' ? 'dot' : k}`}
         >
-          <Text style={styles.keyText}>{k}</Text>
+          <Text style={styles.keyText} maxFontSizeMultiplier={FONT_CAP.display}>{k}</Text>
         </Pressable>
       ))}
       <Pressable
@@ -264,7 +268,7 @@ export function AmountKeypad({ onKey, onErase }: { onKey: (key: string) => void;
 
 export const useSendStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
-  footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.sm },
+  footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xxl, gap: spacing.sm },
   caption: {
     color: colors.textSecondary,
     fontSize: 13,
@@ -332,6 +336,8 @@ const useStyles = makeStyles((colors) => ({
     minHeight: 52,
     gap: spacing.md,
   },
+  summaryRowStacked: { gap: 2, paddingVertical: spacing.md },
+  summaryValueStacked: { textAlign: 'left' },
   summaryDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   summaryLabel: { color: colors.textSecondary, fontSize: 15 },
   summaryValue: {

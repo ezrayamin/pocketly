@@ -7,6 +7,7 @@ import { radius, spacing, type Palette } from '../../../theme/tokens';
 import { TYPE_ICON, TransactionLeading } from '../../home/components/TransactionRow';
 import { STATUS_LABEL, TYPE_LABEL, counterpartyName, formatTime, isIncoming } from '../../home/presentation';
 import { makeStyles, useTheme } from '../../../theme/theme';
+import { useLargeText } from '../../../theme/scale';
 
 /** Small badge on the avatar: what kind of transaction this is (pending wins). */
 function badge(tx: Transaction, colors: Palette): { Icon: LucideIcon; color: string; background: string } {
@@ -42,6 +43,7 @@ export function HistoryTransactionCard({ tx }: { tx: Transaction }) {
   const detail = tx.note ?? TYPE_LABEL[tx.type];
   const status = STATUS_LABEL[tx.status];
   const { Icon, color, background } = badge(tx, colors);
+  const large = useLargeText();
 
   return (
     <View
@@ -56,16 +58,18 @@ export function HistoryTransactionCard({ tx }: { tx: Transaction }) {
           <Icon color={color} size={10} strokeWidth={3} />
         </View>
       </View>
-      <View style={styles.middle}>
-        <Text style={styles.name} numberOfLines={1}>
+      {/* ADR-0024: at large text sizes the amount and status go under the name. */}
+      <View style={large ? styles.contentStacked : styles.content}>
+      <View style={large ? styles.middleStacked : styles.middle}>
+        <Text style={styles.name} numberOfLines={large ? 3 : 1}>
           {name}
         </Text>
-        <Text style={styles.meta} numberOfLines={1}>
+        <Text style={styles.meta} numberOfLines={large ? 3 : 1}>
           {time} ·{' '}
           <Text style={tx.note ? (tx.status === 'PENDING' ? styles.notePending : styles.note) : undefined}>{detail}</Text>
         </Text>
       </View>
-      <View style={styles.right}>
+      <View style={large ? styles.rightStacked : styles.right}>
         <Text style={[styles.amount, incoming && styles.amountIn, tx.status === 'FAILED' && styles.amountFailed]}>
           {amount}
         </Text>
@@ -73,6 +77,7 @@ export function HistoryTransactionCard({ tx }: { tx: Transaction }) {
           {tx.status === 'PENDING' && <View style={[styles.dot, { backgroundColor: colors.tertiary }]} />}
           <Text style={[styles.statusText, { color: statusColor(tx, colors) }]}>{status}</Text>
         </View>
+      </View>
       </View>
     </View>
   );
@@ -104,12 +109,16 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 2,
     borderColor: colors.surface,
   },
+  content: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  contentStacked: { flex: 1, gap: 6 },
   middle: { flex: 1, gap: 3 },
+  middleStacked: { gap: 3 },
   name: { color: colors.textPrimary, fontSize: 16, fontWeight: '600' },
   meta: { color: colors.textSecondary, fontSize: 12 },
   note: { color: colors.primary },
   notePending: { color: colors.tertiary },
   right: { alignItems: 'flex-end', gap: 3 },
+  rightStacked: { alignItems: 'flex-start', gap: 3 },
   amount: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
   amountIn: { color: colors.primary },
   amountFailed: { color: colors.textMuted, textDecorationLine: 'line-through' },

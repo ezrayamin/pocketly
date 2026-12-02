@@ -12,6 +12,8 @@ import { paymentPrompt, type Payment } from '../send/payment';
 import { biometricFallbackNotice } from '../send/sendCopy';
 import { useConfirmTransfer } from '../send/useConfirmTransfer';
 import { ThemedStatusBar, makeStyles } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
+import { FitScroll } from '../../components/FitScroll';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'QrReview'>;
 
@@ -55,33 +57,35 @@ export function QrReviewScreen({ navigation, route }: Props) {
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="qr-review">
       <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back" title="Pay" />
-      <View style={styles.hero} accessible accessibilityLabel={`You're paying ${amount} to ${merchant}`}>
-        <Text style={styles.heroLabel}>You're paying</Text>
-        <Text style={styles.heroAmount} adjustsFontSizeToFit numberOfLines={1} testID="qr-review-amount">
-          {amount}
-        </Text>
-        <Text style={styles.to} testID="qr-review-merchant">
-          to {merchant}
-        </Text>
-      </View>
-      <View style={styles.gap} />
-      <Summary
-        rows={[
-          { label: 'Fee', value: review.fee === 0 ? 'Free' : core.formatMoney(review.fee), testID: 'qr-review-fee' },
-          { label: 'Balance after', value: core.formatMoney(review.balanceAfter), testID: 'qr-review-balance-after' },
-        ]}
-      />
-      <View style={styles.spacer} />
-      {error && (
-        <Text style={styles.error} accessibilityRole="alert" testID="qr-review-error">
-          {error}
-        </Text>
-      )}
-      <Text style={sendStyles.caption}>Nothing is paid until you confirm with your fingerprint or PIN.</Text>
-      <View style={sendStyles.footer}>
-        <PrimaryButton label={`Pay ${amount}`} onPress={onConfirm} busy={sending} testID="qr-review-confirm" />
-        <TextButton label="Cancel" onPress={() => navigation.popToTop()} testID="qr-review-cancel" />
-      </View>
+      <FitScroll>
+        <View style={styles.hero} accessible accessibilityLabel={`You're paying ${amount} to ${merchant}`}>
+          <Text style={styles.heroLabel}>You're paying</Text>
+          <Text style={styles.heroAmount} maxFontSizeMultiplier={FONT_CAP.display} adjustsFontSizeToFit numberOfLines={1} testID="qr-review-amount">
+            {amount}
+          </Text>
+          <Text style={styles.to} testID="qr-review-merchant">
+            to {merchant}
+          </Text>
+        </View>
+        <View style={styles.gap} />
+        <Summary
+          rows={[
+            { label: 'Fee', value: review.fee === 0 ? 'Free' : core.formatMoney(review.fee), testID: 'qr-review-fee' },
+            { label: 'Balance after', value: core.formatMoney(review.balanceAfter), testID: 'qr-review-balance-after' },
+          ]}
+        />
+        <View style={styles.spacer} />
+        {error && (
+          <Text style={styles.error} accessibilityRole="alert" testID="qr-review-error">
+            {error}
+          </Text>
+        )}
+        <Text style={sendStyles.caption}>Nothing is paid until you confirm with your fingerprint or PIN.</Text>
+        <View style={sendStyles.footer}>
+          <PrimaryButton label={`Pay ${amount}`} onPress={onConfirm} busy={sending} testID="qr-review-confirm" />
+          <TextButton label="Cancel" onPress={() => navigation.popToTop()} testID="qr-review-cancel" />
+        </View>
+      </FitScroll>
       {sending && <ProcessingView title={`Paying ${amount}`} subtitle={`to ${merchant}`} testID="qr-processing" />}
     </SafeAreaView>
   );

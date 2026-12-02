@@ -5,6 +5,7 @@ import type { PriceCandle } from '@pocketly/core-contract';
 import type { LucideIcon } from '../../components/icons';
 import { radius, spacing, type Palette } from '../../theme/tokens';
 import { makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 /** A lettered circle per market: no exchange or asset logos (ADR-0019 §1). */
 const AVATAR_COLORS = ['#F7931A', '#627EEA', '#F3BA2F', '#14F195', '#D4AF37', '#8DC351', '#BFBBBB', '#B6509E', '#2A5ADA', '#E84142'];
@@ -177,7 +178,7 @@ export function ComingSoonButton({ label, Icon, tone = 'neutral', testID }: { la
       testID={testID}
     >
       {Icon ? <Icon color={color} size={16} /> : null}
-      <Text style={[styles.soonText, { color }]}>{label}</Text>
+      <Text style={[styles.soonText, { color }]} maxFontSizeMultiplier={FONT_CAP.control}>{label}</Text>
     </Pressable>
   );
 }

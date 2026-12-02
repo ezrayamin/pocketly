@@ -7,6 +7,7 @@ import { radius, type } from '../../../theme/tokens';
 import { RECENT_COUNT } from '../useHomeData';
 import { TransactionRow } from './TransactionRow';
 import { makeStyles, useTheme } from '../../../theme/theme';
+import { FONT_CAP } from '../../../theme/scale';
 
 /**
  * FR-HOME-04: last 5 transactions. Five fixed rows, so a plain View list, not a
@@ -26,7 +27,7 @@ export function RecentActivity({
   return (
     <View>
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header">
           Recent Activity
         </Text>
         <Pressable
@@ -69,7 +70,7 @@ export function RecentActivity({
 }
 
 const useStyles = makeStyles((colors) => ({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  header: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 },
   title: { ...type.section, color: colors.textPrimary },
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   seeAllText: { color: colors.primary, fontSize: 14, fontWeight: '700' },

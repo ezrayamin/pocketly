@@ -18,6 +18,7 @@ import {
 import { core } from '../../../core';
 import { radius, type Palette } from '../../../theme/tokens';
 import { TYPE_LABEL, counterpartyName, isIncoming, relativeDay, statusBadge, type Tone } from '../presentation';
+import { useLargeText } from '../../../theme/scale';
 import { makeStyles, useTheme } from '../../../theme/theme';
 
 const CATEGORY_ICON: Partial<Record<Category, LucideIcon>> = {
@@ -70,6 +71,7 @@ export function TransactionLeading({ tx }: { tx: Transaction }) {
 export function TransactionRow({ tx, now, when: whenOverride }: { tx: Transaction; now: number; when?: string }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const large = useLargeText();
   const TONE_COLOR = toneColors(colors);
   const TONE_BG = toneBackgrounds(colors);
   const incoming = isIncoming(tx.type);
@@ -87,18 +89,20 @@ export function TransactionRow({ tx, now, when: whenOverride }: { tx: Transactio
       testID={`tx-${tx.id}`}
     >
       <TransactionLeading tx={tx} />
-      <View style={styles.middle}>
-        <Text style={styles.name} numberOfLines={1}>
+      {/* ADR-0024: at large text sizes the amount and status go under the name, which gets 3 lines. */}
+      <View style={large ? styles.contentStacked : styles.content}>
+      <View style={large ? styles.middleStacked : styles.middle}>
+        <Text style={styles.name} numberOfLines={large ? 3 : 1}>
           {name}
         </Text>
         <View style={styles.meta}>
           <TypeIcon color={colors.textSecondary} size={12} />
-          <Text style={styles.metaText} numberOfLines={1}>
+          <Text style={styles.metaText} numberOfLines={large ? 2 : 1}>
             {TYPE_LABEL[tx.type]} · {when}
           </Text>
         </View>
       </View>
-      <View style={styles.right}>
+      <View style={large ? styles.rightStacked : styles.right}>
         <Text style={[styles.amount, incoming && styles.amountIn, tx.status === 'FAILED' && styles.amountFailed]}>
           {amount}
         </Text>
@@ -110,6 +114,7 @@ export function TransactionRow({ tx, now, when: whenOverride }: { tx: Transactio
         ) : (
           <Text style={[styles.badgeText, { color: TONE_COLOR[badge.tone] }]}>{badge.label}</Text>
         )}
+      </View>
       </View>
     </View>
   );
@@ -125,11 +130,15 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  content: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  contentStacked: { flex: 1, gap: 6 },
   middle: { flex: 1, gap: 3 },
+  middleStacked: { gap: 3 },
   name: { color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText: { color: colors.textSecondary, fontSize: 12, flexShrink: 1 },
   right: { alignItems: 'flex-end', gap: 4 },
+  rightStacked: { alignItems: 'flex-start', gap: 4 },
   amount: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
   amountIn: { color: colors.primary },
   amountFailed: { color: colors.textMuted, textDecorationLine: 'line-through' },

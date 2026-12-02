@@ -10,6 +10,8 @@ import { toUserError } from '../errors';
 import { PrimaryButton, ProcessingView, SendHeader, Summary, TextButton, useSendStyles } from '../send/components';
 import { METHOD_COPY } from './topUpCopy';
 import { ThemedStatusBar, makeStyles } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
+import { FitScroll } from '../../components/FitScroll';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TopUpReview'>;
 
@@ -43,38 +45,40 @@ export function TopUpReviewScreen({ navigation, route }: Props) {
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="topup-review">
       <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back to payment method" title="Top up" />
+      <FitScroll>
 
-      <View style={styles.hero} accessible accessibilityLabel={`You're adding ${amount} from ${method}`}>
-        <Text style={styles.heroLabel}>You're adding</Text>
-        <Text style={styles.heroAmount} adjustsFontSizeToFit numberOfLines={1} testID="topup-review-amount">
-          {amount}
-        </Text>
-        <Text style={styles.from}>from {method}</Text>
-      </View>
+        <View style={styles.hero} accessible accessibilityLabel={`You're adding ${amount} from ${method}`}>
+          <Text style={styles.heroLabel}>You're adding</Text>
+          <Text style={styles.heroAmount} maxFontSizeMultiplier={FONT_CAP.display} adjustsFontSizeToFit numberOfLines={1} testID="topup-review-amount">
+            {amount}
+          </Text>
+          <Text style={styles.from}>from {method}</Text>
+        </View>
 
-      <View style={styles.gap} />
-      <Summary
-        rows={[
-          { label: 'Fee', value: review.fee === 0 ? 'Free' : core.formatMoney(review.fee), testID: 'topup-review-fee' },
-          {
-            label: 'Balance after',
-            value: core.formatMoney(review.balanceAfter),
-            testID: 'topup-review-balance-after',
-          },
-        ]}
-      />
+        <View style={styles.gap} />
+        <Summary
+          rows={[
+            { label: 'Fee', value: review.fee === 0 ? 'Free' : core.formatMoney(review.fee), testID: 'topup-review-fee' },
+            {
+              label: 'Balance after',
+              value: core.formatMoney(review.balanceAfter),
+              testID: 'topup-review-balance-after',
+            },
+          ]}
+        />
 
-      <View style={styles.spacer} />
-      {error && (
-        <Text style={styles.error} accessibilityRole="alert" testID="topup-review-error">
-          {error}
-        </Text>
-      )}
-      <Text style={sendStyles.caption}>{approval} No PIN needed.</Text>
-      <View style={sendStyles.footer}>
-        <PrimaryButton label={`Top up ${amount}`} onPress={confirm} busy={sending} testID="topup-review-confirm" />
-        <TextButton label="Change method" onPress={() => navigation.goBack()} testID="topup-review-edit" accent />
-      </View>
+        <View style={styles.spacer} />
+        {error && (
+          <Text style={styles.error} accessibilityRole="alert" testID="topup-review-error">
+            {error}
+          </Text>
+        )}
+        <Text style={sendStyles.caption}>{approval} No PIN needed.</Text>
+        <View style={sendStyles.footer}>
+          <PrimaryButton label={`Top up ${amount}`} onPress={confirm} busy={sending} testID="topup-review-confirm" />
+          <TextButton label="Change method" onPress={() => navigation.goBack()} testID="topup-review-edit" accent />
+        </View>
+      </FitScroll>
       {sending && <ProcessingView title={`Adding ${amount}`} subtitle={`from ${method}`} testID="topup-processing" />}
     </SafeAreaView>
   );

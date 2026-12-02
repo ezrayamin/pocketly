@@ -18,6 +18,7 @@ import { formatClock } from './InvestScreen';
 import { useInvest } from './InvestProvider';
 import { priceStore, useMarketPrice } from './priceStore';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AssetDetail'>;
 
@@ -117,7 +118,7 @@ export function AssetDetailScreen({ route, navigation }: Props) {
 
         <View style={styles.priceBlock}>
           <View style={styles.priceRow}>
-            <Text style={[styles.price, stale && styles.stale]} testID="asset-price">
+            <Text style={[styles.price, stale && styles.stale]} maxFontSizeMultiplier={FONT_CAP.display} testID="asset-price">
               {shown !== undefined ? formatUsdt(shown) : '—'}
             </Text>
             <Text style={styles.unit}>USDT</Text>

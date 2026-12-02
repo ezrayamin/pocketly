@@ -10,6 +10,8 @@ import { radius, spacing } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { PrimaryButton, SendHeader, TextButton, useSendStyles } from '../send/components';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
+import { FitScroll } from '../../components/FitScroll';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MyQr'>;
 
@@ -35,27 +37,29 @@ export function MyQrScreen({ navigation }: Props) {
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="my-qr">
       <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Close" title="My QR" />
-      <View style={styles.body}>
-        {payload ? (
-          <>
-            <View style={styles.card} accessible accessibilityLabel="Your Pocketly code" accessibilityRole="image">
-              <QrCodeView value={payload} size={240} testID="my-qr-code" />
-            </View>
-            <Text style={styles.title}>Scan to pay me</Text>
-            <Text style={styles.hint}>Anyone with Pocketly can scan this to send you money.</Text>
-          </>
-        ) : error ? (
-          <Text style={styles.error} accessibilityRole="alert" testID="my-qr-error">
-            {error}
-          </Text>
-        ) : (
-          <ActivityIndicator color={colors.primary} />
-        )}
-      </View>
-      <View style={sendStyles.footer}>
-        {error && <PrimaryButton label="Try again" onPress={load} testID="my-qr-retry" />}
-        <TextButton label="Done" onPress={() => navigation.goBack()} testID="my-qr-done" />
-      </View>
+      <FitScroll>
+        <View style={styles.body}>
+          {payload ? (
+            <>
+              <View style={styles.card} accessible accessibilityLabel="Your Pocketly code" accessibilityRole="image">
+                <QrCodeView value={payload} size={240} testID="my-qr-code" />
+              </View>
+              <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title}>Scan to pay me</Text>
+              <Text style={styles.hint}>Anyone with Pocketly can scan this to send you money.</Text>
+            </>
+          ) : error ? (
+            <Text style={styles.error} accessibilityRole="alert" testID="my-qr-error">
+              {error}
+            </Text>
+          ) : (
+            <ActivityIndicator color={colors.primary} />
+          )}
+        </View>
+        <View style={sendStyles.footer}>
+          {error && <PrimaryButton label="Try again" onPress={load} testID="my-qr-retry" />}
+          <TextButton label="Done" onPress={() => navigation.goBack()} testID="my-qr-done" />
+        </View>
+      </FitScroll>
     </SafeAreaView>
   );
 }

@@ -11,6 +11,7 @@ import { radius, spacing } from '../../theme/tokens';
 import { AmountKeypad, PrimaryButton, SendHeader, useSendStyles } from '../send/components';
 import { amountMessage } from './topUpCopy';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TopUpAmount'>;
 
@@ -56,7 +57,7 @@ export function TopUpAmountScreen({ navigation }: Props) {
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={styles.amountBlock}>
           <Text
-            style={styles.amount}
+            style={styles.amount} maxFontSizeMultiplier={FONT_CAP.display}
             adjustsFontSizeToFit
             numberOfLines={1}
             accessibilityLabel={current.minor !== undefined ? `Amount ${fmt(current.minor)}` : 'No amount yet'}

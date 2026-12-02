@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius } from '../theme/tokens';
 import { History, House, ScanLine, TrendingUp, User, type LucideIcon } from './icons';
+import { FONT_CAP } from '../theme/scale';
 import { makeStyles, useTheme } from '../theme/theme';
 
 /**
@@ -49,7 +50,9 @@ export function TabBar({ active, onSelect }: { active: TabKey; onSelect: (tab: T
               ) : (
                 <Icon color={selected ? colors.primary : colors.textSecondary} size={22} />
               )}
-              <Text style={[styles.label, selected && styles.labelActive, isPay && styles.payLabel]}>{label}</Text>
+              <Text style={[styles.label, selected && styles.labelActive, isPay && styles.payLabel]} maxFontSizeMultiplier={FONT_CAP.control} numberOfLines={1}>
+                {label}
+              </Text>
             </Pressable>
           );
         })}

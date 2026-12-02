@@ -19,6 +19,7 @@ import {
 } from '../home/presentation';
 import { receiptText } from './receipt';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TransactionDetail'>;
 
@@ -111,7 +112,7 @@ export function TransactionDetailScreen({ route, navigation }: Props) {
           <View style={styles.hero}>
             <Text style={styles.counterparty}>{counterpartyName(tx)}</Text>
             <Text
-              style={[styles.amount, isIncoming(tx.type) && styles.amountIn, tx.status === 'FAILED' && styles.amountFailed]}
+              style={[styles.amount, isIncoming(tx.type) && styles.amountIn, tx.status === 'FAILED' && styles.amountFailed]} maxFontSizeMultiplier={FONT_CAP.display}
               testID="detail-amount"
             >
               {amount}
@@ -159,7 +160,7 @@ export function TransactionDetailScreen({ route, navigation }: Props) {
 
           <Pressable style={styles.shareButton} onPress={shareReceipt} accessibilityRole="button" testID="detail-share">
             <Share2 color={colors.onPrimary} size={18} />
-            <Text style={styles.shareText}>Share receipt</Text>
+            <Text style={styles.shareText} maxFontSizeMultiplier={FONT_CAP.control}>Share receipt</Text>
           </Pressable>
         </ScrollView>
       )}
