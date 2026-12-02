@@ -94,13 +94,15 @@ WHERE id LIKE 'local-%'
 deleteTransaction:
 DELETE FROM cache_transaction WHERE id = ?;
 
--- FR-TRF-01: people this wallet sent to (pending or done), most recent first.
+-- FR-TRF-01: people this wallet sent to (pending or done), most recent first. One entry per
+-- person even if their name or phone differs between transfers: with MAX(), SQLite takes the
+-- other columns from the row holding the maximum, so each person shows as of the latest transfer.
 recentRecipients:
 SELECT counterparty_id, counterparty_name, counterparty_phone, MAX(created_at) AS last_sent
 FROM cache_transaction
 WHERE type = 'TRANSFER_OUT' AND status IN ('SUCCESS', 'PENDING')
   AND counterparty_kind = 'USER' AND counterparty_phone IS NOT NULL
-GROUP BY counterparty_id, counterparty_name, counterparty_phone
+GROUP BY counterparty_id
 ORDER BY last_sent DESC, counterparty_id
 LIMIT ?;
 
