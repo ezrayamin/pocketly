@@ -145,7 +145,7 @@ export function SendResultScreen({ navigation, route }: Props) {
                     accessibilityLabel={`Transaction ID ${tx.id}. Copy`}
                     testID="result-copy-id"
                   >
-                    <Text style={styles.idText} selectable testID="result-tx-id">
+                    <Text style={styles.idText} selectable importantForAccessibility="no" accessibilityElementsHidden testID="result-tx-id">
                       {tx.id}
                     </Text>
                     <Copy color={colors.textSecondary} size={18} />

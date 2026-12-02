@@ -13,7 +13,7 @@ import type { RootStackParamList } from '../../navigation';
 import { radius, spacing, type } from '../../theme/tokens';
 import { staleNotice } from '../errors';
 import { FilterBar } from './components/FilterBar';
-import { HistoryTransactionCard } from './components/HistoryTransactionCard';
+import { HistoryTransactionCard, historyCardLabel } from './components/HistoryTransactionCard';
 import { MonthSummaryCard } from './components/MonthSummaryCard';
 import { toRows, type HistoryRow } from './rows';
 import { NO_FILTER, useHistory } from './useHistory';
@@ -56,6 +56,7 @@ export function HistoryScreen({ reloadToken = 0, scrollToTopToken = 0 }: { reloa
         <Pressable
           onPress={() => navigation.navigate('TransactionDetail', { id: item.tx.id, tx: item.tx })}
           accessibilityRole="button"
+          accessibilityLabel={historyCardLabel(item.tx)}
           accessibilityHint="Opens the transaction details"
           style={({ pressed }) => pressed && styles.pressed}
           testID={`history-row-${item.tx.id}`}

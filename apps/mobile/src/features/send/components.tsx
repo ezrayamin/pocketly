@@ -142,7 +142,14 @@ export function Summary({ rows }: { rows: { label: string; value: React.ReactNod
           accessible={typeof row.value === 'string'}
           accessibilityLabel={typeof row.value === 'string' ? `${row.label}: ${row.value}` : undefined}
         >
-          <Text style={styles.summaryLabel}>{row.label}</Text>
+          {/* An element value (a copy button) carries the label in its own name, so this isn't read twice. */}
+          <Text
+            style={styles.summaryLabel}
+            accessibilityElementsHidden={typeof row.value !== 'string'}
+            importantForAccessibility={typeof row.value === 'string' ? 'auto' : 'no'}
+          >
+            {row.label}
+          </Text>
           {typeof row.value === 'string' ? (
             <Text style={[styles.summaryValue, large && styles.summaryValueStacked]} testID={row.testID}>
               {row.value}
@@ -159,7 +166,9 @@ export function Summary({ rows }: { rows: { label: string; value: React.ReactNod
 export function RecipientRow({ contact, size = 44 }: { contact: Contact; size?: number }) {
   const styles = useStyles();
   return (
-    <View style={styles.recipient}>
+    // One element, name then phone: VoiceOver reads by position and would put a button beside the
+    // name (the amount screen's "Change") between them.
+    <View style={styles.recipient} accessible accessibilityLabel={`${contact.name}, ${formatPhone(contact.phone)}`}>
       <Avatar id={contact.userId} name={contact.name} size={size} />
       <View style={styles.recipientText}>
         <Text style={styles.recipientName}>{contact.name}</Text>

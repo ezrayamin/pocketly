@@ -125,7 +125,7 @@ export function QrResultScreen({ navigation, route }: Props) {
                     accessibilityLabel={`Transaction ID ${tx.id}. Copy`}
                     testID="qr-result-copy-id"
                   >
-                    <Text style={styles.idText} selectable testID="qr-result-tx-id">
+                    <Text style={styles.idText} selectable importantForAccessibility="no" accessibilityElementsHidden testID="qr-result-tx-id">
                       {tx.id}
                     </Text>
                     <Copy color={colors.textSecondary} size={18} />

@@ -18,14 +18,24 @@ export function MonthSummaryCard({ month }: { month: SpendingSummary | null }) {
   const { colors } = useTheme();
   const name = month ? FULL_MONTHS[Number(month.month.slice(5, 7)) - 1] : '';
   return (
-    <View style={styles.card} testID="history-month">
+    <View
+      style={styles.card}
+      testID="history-month"
+      // One stop for the card: the total, then money in and out (the visible "Net Dec" is short).
+      accessible={!!month}
+      accessibilityLabel={
+        month
+          ? `Net ${name} cash flow ${signed(month.net)}: +${core.formatMoney(month.totalIncome)} in, -${core.formatMoney(month.totalSpent)} out`
+          : undefined
+      }
+    >
       <View style={styles.icon}>
         <TrendingUp color={month && month.net < 0 ? colors.danger : colors.primary} size={20} />
       </View>
       <View style={styles.main}>
         <Text style={styles.label}>Net {name.slice(0, 3)} cash flow</Text>
         {month ? (
-          <Text style={styles.net} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={`Net ${name} cash flow ${signed(month.net)}`}>
+          <Text style={styles.net} numberOfLines={1} adjustsFontSizeToFit>
             {signed(month.net)}
           </Text>
         ) : (

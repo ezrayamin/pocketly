@@ -29,9 +29,16 @@ function statusColor(tx: Transaction, colors: Palette): string {
   }
 }
 
+/** What a screen reader says for a History row; the row's button carries it (HistoryScreen). */
+export function historyCardLabel(tx: Transaction): string {
+  const amount = `${isIncoming(tx.type) ? '+' : '-'}${core.formatMoney(tx.amount)}`;
+  return `${counterpartyName(tx)}, ${TYPE_LABEL[tx.type]}, ${amount}, ${STATUS_LABEL[tx.status]}, ${formatTime(tx.createdAt)}${tx.note ? `, ${tx.note}` : ''}`;
+}
+
 /**
  * One History row as a card: avatar with a type badge, name, "time · note" (or the type
- * when there's no note), amount, and the status in words (NFR-A11Y-03).
+ * when there's no note), amount, and the status in words (NFR-A11Y-03). Not a screen-reader stop
+ * of its own: the row's button reads [historyCardLabel].
  */
 export function HistoryTransactionCard({ tx }: { tx: Transaction }) {
   const styles = useStyles();
@@ -46,12 +53,7 @@ export function HistoryTransactionCard({ tx }: { tx: Transaction }) {
   const large = useLargeText();
 
   return (
-    <View
-      style={styles.card}
-      accessible
-      accessibilityLabel={`${name}, ${TYPE_LABEL[tx.type]}, ${amount}, ${status}, ${time}${tx.note ? `, ${tx.note}` : ''}`}
-      testID={`tx-${tx.id}`}
-    >
+    <View style={styles.card} testID={`tx-${tx.id}`}>
       <View>
         <TransactionLeading tx={tx} />
         <View style={[styles.badge, { backgroundColor: background }]}>

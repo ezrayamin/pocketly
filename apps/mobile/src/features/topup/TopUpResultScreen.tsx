@@ -136,7 +136,7 @@ export function TopUpResultScreen({ navigation, route }: Props) {
                     accessibilityLabel={`Transaction ID ${tx.id}. Copy`}
                     testID="topup-result-copy-id"
                   >
-                    <Text style={styles.idText} selectable testID="topup-result-tx-id">
+                    <Text style={styles.idText} selectable importantForAccessibility="no" accessibilityElementsHidden testID="topup-result-tx-id">
                       {tx.id}
                     </Text>
                     <Copy color={colors.textSecondary} size={18} />
