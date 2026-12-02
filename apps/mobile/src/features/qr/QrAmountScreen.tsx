@@ -11,6 +11,7 @@ import { toUserError } from '../errors';
 import { AmountKeypad, PrimaryButton, SendHeader, useSendStyles } from '../send/components';
 import { amountMessage, canOfferMax } from '../send/sendCopy';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'QrAmount'>;
 
@@ -73,7 +74,7 @@ export function QrAmountScreen({ navigation, route }: Props) {
         </View>
         <View style={styles.amountBlock}>
           <Text
-            style={styles.amount}
+            style={styles.amount} maxFontSizeMultiplier={FONT_CAP.display}
             adjustsFontSizeToFit
             numberOfLines={1}
             accessibilityLabel={current.minor !== undefined ? `Amount ${fmt(current.minor)}` : 'No amount yet'}

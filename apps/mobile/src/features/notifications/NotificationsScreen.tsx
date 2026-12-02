@@ -13,6 +13,7 @@ import { relativeDay } from '../home/presentation';
 import { notificationText } from './notificationCopy';
 import { useNotifications } from './NotificationsProvider';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { useLargeText } from '../../theme/scale';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Notifications'>;
 
@@ -113,6 +114,7 @@ function NotificationRow({
   onPress: () => void;
 }) {
   const styles = useStyles();
+  const large = useLargeText(); // ADR-0024: more lines, not truncation, at large text sizes
   const { colors } = useTheme();
   const { title, body } = notificationText(n);
   const failed = n.kind === 'TRANSACTION_SETTLED' && n.transaction.status === 'FAILED';
@@ -130,10 +132,10 @@ function NotificationRow({
         <Icon color={failed ? colors.danger : colors.primary} size={18} />
       </View>
       <View style={styles.rowText}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
+        <Text style={styles.rowTitle} numberOfLines={large ? 3 : 1}>
           {title}
         </Text>
-        <Text style={styles.rowBody} numberOfLines={2}>
+        <Text style={styles.rowBody} numberOfLines={large ? 6 : 2}>
           {body}
         </Text>
         <Text style={styles.rowTime}>{when}</Text>

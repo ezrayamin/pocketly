@@ -15,6 +15,7 @@ import { OtpScreen } from './OtpScreen';
 import { PhoneScreen } from './PhoneScreen';
 import { UnlockScreen, type Unlocked } from './UnlockScreen';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 type Gate =
   | { kind: 'checking' }
@@ -276,12 +277,12 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               {gate.kind === 'unavailable' && (
                 <SafeAreaView style={[styles.root, styles.center]} testID="auth-unavailable">
                   <ThemedStatusBar />
-                  <Text style={styles.title} accessibilityRole="header">
+                  <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header">
                     Pocketly is locked
                   </Text>
                   <Text style={styles.body}>{gate.message}</Text>
                   <Pressable style={styles.button} onPress={check} accessibilityRole="button" testID="auth-retry">
-                    <Text style={styles.buttonText}>Try again</Text>
+                    <Text style={styles.buttonText} maxFontSizeMultiplier={FONT_CAP.control}>Try again</Text>
                   </Pressable>
                 </SafeAreaView>
               )}

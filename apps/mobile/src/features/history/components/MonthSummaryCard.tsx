@@ -25,7 +25,7 @@ export function MonthSummaryCard({ month }: { month: SpendingSummary | null }) {
       <View style={styles.main}>
         <Text style={styles.label}>Net {name.slice(0, 3)} cash flow</Text>
         {month ? (
-          <Text style={styles.net} accessibilityLabel={`Net ${name} cash flow ${signed(month.net)}`}>
+          <Text style={styles.net} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={`Net ${name} cash flow ${signed(month.net)}`}>
             {signed(month.net)}
           </Text>
         ) : (
@@ -45,6 +45,7 @@ export function MonthSummaryCard({ month }: { month: SpendingSummary | null }) {
 const useStyles = makeStyles((colors) => ({
   card: {
     flexDirection: 'row',
+    flexWrap: 'wrap', // the in/out figures go under the total at large text sizes (ADR-0024)
     alignItems: 'center',
     gap: spacing.md,
     marginHorizontal: spacing.lg,
@@ -62,7 +63,7 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  main: { flex: 1, gap: 2 },
+  main: { flexGrow: 1, flexShrink: 1, flexBasis: 140, gap: 2 },
   label: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
   net: { color: colors.textPrimary, fontSize: 22, fontWeight: '800' },
   side: { alignItems: 'flex-end', gap: 4 },

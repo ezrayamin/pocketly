@@ -7,6 +7,7 @@ import { core } from '../../../core';
 import { radius, spacing, type } from '../../../theme/tokens';
 import { formatTime } from '../presentation';
 import type { HomeData } from '../useHomeData';
+import { FONT_CAP } from '../../../theme/scale';
 import { makeStyles, useTheme } from '../../../theme/theme';
 
 const MASK = '••••••'; // FR-HOME-02
@@ -68,7 +69,7 @@ export function BalanceCard({ data, hidden, refreshing, onToggleHidden, onRefres
 
       {wallet ? (
         <View style={styles.amountRow} accessible accessibilityLabel={hidden ? 'Balance hidden' : `Balance ${core.formatMoney(wallet.balance)}`}>
-          <Text style={styles.amount} testID="balance" numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={styles.amount} testID="balance" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={FONT_CAP.display}>
             {hidden ? MASK : core.formatMoney(wallet.balance)}
           </Text>
           {!hidden && <Text style={styles.currency}>USD</Text>}
@@ -125,7 +126,8 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.balanceCardBorder,
     backgroundColor: colors.balanceCard, // shown until the gradient is measured
   },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  // flexWrap: at large text sizes the chip goes under the label instead of off the card (ADR-0024).
+  topRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   overline: { ...type.overline, color: colors.textSecondary },
   syncChip: {
@@ -138,7 +140,7 @@ const useStyles = makeStyles((colors) => ({
     paddingVertical: 5,
   },
   syncText: { color: colors.textPrimary, fontSize: 11, fontWeight: '600' },
-  amountRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: spacing.lg },
+  amountRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6, marginTop: spacing.lg },
   amount: { ...type.balance, color: colors.textPrimary, flexShrink: 1 },
   currency: { color: colors.textSecondary, fontSize: 16, fontWeight: '700' },
   amountSkeleton: { marginTop: spacing.lg },
@@ -158,7 +160,7 @@ const useStyles = makeStyles((colors) => ({
   pillTextNegative: { color: colors.danger },
   caption: { ...type.caption, color: colors.textSecondary },
   footer: { marginTop: spacing.xl, gap: 8 },
-  footerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  footerRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
   updated: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
   limitLabel: { ...type.overline, fontSize: 10, color: colors.primary },

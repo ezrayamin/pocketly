@@ -22,6 +22,8 @@ import {
 import { transferFinished } from '../send/sendEvents';
 import { METHOD_COPY, resultCopy } from './topUpCopy';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
+import { FitScroll } from '../../components/FitScroll';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TopUpResult'>;
 
@@ -97,111 +99,113 @@ export function TopUpResultScreen({ navigation, route }: Props) {
       testID={`topup-result-${result.state.toLowerCase()}`}
     >
       <ThemedStatusBar />
-      <View
-        style={styles.top}
-        accessible
-        accessibilityRole="header"
-        accessibilityLabel={`${copy.title}. ${result.state === 'SUCCESS' ? `${amount} from ${method}` : copy.message}`}
-      >
-        <ResultIcon state={result.state} retryable={result.retryable === true} />
-        <Text style={styles.title} testID="topup-result-title">
-          {copy.title}
-        </Text>
-        {result.state === 'SUCCESS' ? (
-          <>
-            <Text style={styles.amount}>{amount}</Text>
-            <Text style={styles.message}>from {method}</Text>
-          </>
-        ) : (
-          <Text style={styles.message} testID="topup-result-message">
-            {copy.message}
+      <FitScroll>
+        <View
+          style={styles.top}
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={`${copy.title}. ${result.state === 'SUCCESS' ? `${amount} from ${method}` : copy.message}`}
+        >
+          <ResultIcon state={result.state} retryable={result.retryable === true} />
+          <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} testID="topup-result-title">
+            {copy.title}
           </Text>
-        )}
-      </View>
+          {result.state === 'SUCCESS' ? (
+            <>
+              <Text style={styles.amount} maxFontSizeMultiplier={FONT_CAP.display}>{amount}</Text>
+              <Text style={styles.message}>from {method}</Text>
+            </>
+          ) : (
+            <Text style={styles.message} testID="topup-result-message">
+              {copy.message}
+            </Text>
+          )}
+        </View>
 
-      <View style={styles.gap} />
-      {result.state === 'SUCCESS' && tx ? (
-        <Summary
-          rows={[
-            {
-              label: 'Transaction ID',
-              value: (
-                <Pressable
-                  style={styles.idRow}
-                  onPress={shareId}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Transaction ID ${tx.id}. Copy`}
-                  testID="topup-result-copy-id"
-                >
-                  <Text style={styles.idText} selectable testID="topup-result-tx-id">
-                    {tx.id}
-                  </Text>
-                  <Copy color={colors.textSecondary} size={18} />
-                </Pressable>
-              ),
-            },
-            { label: 'Date', value: formatDateTime(tx.createdAt) },
-            ...(balance ? [{ label: 'New balance', value: balance, testID: 'topup-result-balance' }] : []),
-          ]}
-        />
-      ) : (
-        <Summary
-          rows={[
-            { label: 'Amount', value: amount },
-            { label: 'From', value: method },
-            result.state === 'PENDING'
-              ? {
-                  label: 'Status',
-                  value: (
-                    <View style={styles.pill}>
-                      <Clock color={colors.tertiary} size={14} />
-                      <Text style={styles.pillText}>Pending</Text>
-                    </View>
-                  ),
-                }
-              : {
-                  label: 'Your balance',
-                  value: balance ? `${balance} (unchanged)` : '—',
-                  testID: 'topup-result-balance',
-                },
-          ]}
-        />
-      )}
-
-      <View style={styles.spacer} />
-      {error && (
-        <Text style={styles.error} accessibilityRole="alert">
-          {error}
-        </Text>
-      )}
-      {result.state === 'FAILED' && result.retryable && (
-        <Text style={sendStyles.caption}>Trying again is safe. You won't be charged twice.</Text>
-      )}
-      {result.state === 'PENDING' && (
-        <Text style={sendStyles.caption}>
-          Please don't top up again. The money shows in your balance once it's done.
-        </Text>
-      )}
-      <View style={sendStyles.footer}>
-        {result.state === 'SUCCESS' && (
-          <SecondaryButton label="Share receipt" Icon={Share2} onPress={shareReceipt} testID="topup-result-share" />
-        )}
-        {result.state === 'PENDING' && tx && (
-          <SecondaryButton
-            label="View in History"
-            onPress={() => navigation.navigate('TransactionDetail', { id: tx.id, tx })}
-            testID="topup-result-view"
+        <View style={styles.gap} />
+        {result.state === 'SUCCESS' && tx ? (
+          <Summary
+            rows={[
+              {
+                label: 'Transaction ID',
+                value: (
+                  <Pressable
+                    style={styles.idRow}
+                    onPress={shareId}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Transaction ID ${tx.id}. Copy`}
+                    testID="topup-result-copy-id"
+                  >
+                    <Text style={styles.idText} selectable testID="topup-result-tx-id">
+                      {tx.id}
+                    </Text>
+                    <Copy color={colors.textSecondary} size={18} />
+                  </Pressable>
+                ),
+              },
+              { label: 'Date', value: formatDateTime(tx.createdAt) },
+              ...(balance ? [{ label: 'New balance', value: balance, testID: 'topup-result-balance' }] : []),
+            ]}
+          />
+        ) : (
+          <Summary
+            rows={[
+              { label: 'Amount', value: amount },
+              { label: 'From', value: method },
+              result.state === 'PENDING'
+                ? {
+                    label: 'Status',
+                    value: (
+                      <View style={styles.pill}>
+                        <Clock color={colors.tertiary} size={14} />
+                        <Text style={styles.pillText}>Pending</Text>
+                      </View>
+                    ),
+                  }
+                : {
+                    label: 'Your balance',
+                    value: balance ? `${balance} (unchanged)` : '—',
+                    testID: 'topup-result-balance',
+                  },
+            ]}
           />
         )}
-        {result.state === 'FAILED' && result.retryable ? (
-          <PrimaryButton label="Try again" onPress={retry} busy={retrying} testID="topup-result-retry" />
-        ) : result.state === 'FAILED' ? (
-          <PrimaryButton label="Choose another method" onPress={otherMethod} testID="topup-result-other-method" />
-        ) : (
-          <PrimaryButton label="Done" onPress={done} testID="topup-result-done" />
+
+        <View style={styles.spacer} />
+        {error && (
+          <Text style={styles.error} accessibilityRole="alert">
+            {error}
+          </Text>
         )}
-        {result.state === 'FAILED' && <TextButton label="Cancel" onPress={done} testID="topup-result-cancel" />}
-      </View>
+        {result.state === 'FAILED' && result.retryable && (
+          <Text style={sendStyles.caption}>Trying again is safe. You won't be charged twice.</Text>
+        )}
+        {result.state === 'PENDING' && (
+          <Text style={sendStyles.caption}>
+            Please don't top up again. The money shows in your balance once it's done.
+          </Text>
+        )}
+        <View style={sendStyles.footer}>
+          {result.state === 'SUCCESS' && (
+            <SecondaryButton label="Share receipt" Icon={Share2} onPress={shareReceipt} testID="topup-result-share" />
+          )}
+          {result.state === 'PENDING' && tx && (
+            <SecondaryButton
+              label="View in History"
+              onPress={() => navigation.navigate('TransactionDetail', { id: tx.id, tx })}
+              testID="topup-result-view"
+            />
+          )}
+          {result.state === 'FAILED' && result.retryable ? (
+            <PrimaryButton label="Try again" onPress={retry} busy={retrying} testID="topup-result-retry" />
+          ) : result.state === 'FAILED' ? (
+            <PrimaryButton label="Choose another method" onPress={otherMethod} testID="topup-result-other-method" />
+          ) : (
+            <PrimaryButton label="Done" onPress={done} testID="topup-result-done" />
+          )}
+          {result.state === 'FAILED' && <TextButton label="Cancel" onPress={done} testID="topup-result-cancel" />}
+        </View>
+      </FitScroll>
       {retrying && <ProcessingView title={`Adding ${amount}`} subtitle={`from ${method}`} testID="topup-processing" />}
     </SafeAreaView>
   );

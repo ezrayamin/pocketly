@@ -7,6 +7,8 @@ import { core } from '../../core';
 import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { biometricNoun, capitalized, enablePrompt } from './biometricCopy';
+import { FitScroll } from '../../components/FitScroll';
+import { FONT_CAP } from '../../theme/scale';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 /**
@@ -60,71 +62,75 @@ export function BiometricOfferScreen({
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID="biometric-offer">
       <ThemedStatusBar />
-      <View style={styles.top}>
-        <View style={styles.ring}>
-          <View style={styles.ringInner}>
-            <Fingerprint color={colors.primary} size={44} />
+      <FitScroll style={styles.scrollBody}>
+        <View style={styles.top}>
+          <View style={styles.ring}>
+            <View style={styles.ringInner}>
+              <Fingerprint color={colors.primary} size={44} />
+            </View>
+            <View style={styles.lock}>
+              <LockKeyhole color={colors.onPrimary} size={14} />
+            </View>
           </View>
-          <View style={styles.lock}>
-            <LockKeyhole color={colors.onPrimary} size={14} />
-          </View>
-        </View>
-        {step && (
-          <View style={styles.chip}>
-            <View style={styles.chipDot} />
-            <Text style={styles.chipText}>
-              Step {step.index} of {step.total} · Biometrics
-            </Text>
-          </View>
-        )}
-        <Text style={styles.title} accessibilityRole="header">
-          {again ? `Turn ${noun} unlock back on?` : `Unlock with your ${noun}`}
-        </Text>
-        <Text style={styles.body}>
-          {again
-            ? `Your ${noun} settings changed, so ${noun} unlock was turned off. Turn it on again to unlock without your PIN.`
-            : `Unlock Pocketly and confirm transfers with your ${noun}.`}
-        </Text>
-      </View>
-
-      <View style={styles.features}>
-        <Feature icon={<Zap color={colors.primary} size={18} />} title="Faster unlock" text={`Your ${noun} instead of typing your PIN`} />
-        <Feature
-          icon={<ShieldCheck color={colors.primary} size={18} />}
-          title="Stays on this phone"
-          text={`Your phone's secure hardware checks your ${noun}; Pocketly never sees it`}
-        />
-        <Feature icon={<Grid3x3 color={colors.primary} size={18} />} title="Your PIN still works" text={`Any time, and whenever your ${noun} can't be used`} />
-      </View>
-
-      <View style={styles.actions}>
-        {message && (
-          <Text style={styles.message} accessibilityLiveRegion="polite" testID="biometric-offer-message">
-            {message}
-          </Text>
-        )}
-        <Pressable
-          style={[styles.button, styles.primary]}
-          onPress={turnOn}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: busy }}
-          testID="biometric-offer-enable"
-        >
-          {busy ? (
-            <ActivityIndicator color={colors.onPrimary} />
-          ) : (
-            <>
-              <Fingerprint color={colors.onPrimary} size={18} />
-              <Text style={styles.primaryText}>Turn on {noun} unlock</Text>
-            </>
+          {step && (
+            <View style={styles.chip}>
+              <View style={styles.chipDot} />
+              <Text style={styles.chipText}>
+                Step {step.index} of {step.total} · Biometrics
+              </Text>
+            </View>
           )}
-        </Pressable>
-        <Pressable style={styles.button} onPress={onDone} disabled={busy} accessibilityRole="button" testID="biometric-offer-skip">
-          <Text style={styles.buttonText}>Maybe later</Text>
-        </Pressable>
-        <Text style={styles.footnote}>You can turn this off any time in Profile → Security.</Text>
-      </View>
+          <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header">
+            {again ? `Turn ${noun} unlock back on?` : `Unlock with your ${noun}`}
+          </Text>
+          <Text style={styles.body}>
+            {again
+              ? `Your ${noun} settings changed, so ${noun} unlock was turned off. Turn it on again to unlock without your PIN.`
+              : `Unlock Pocketly and confirm transfers with your ${noun}.`}
+          </Text>
+        </View>
+
+        <View style={styles.features}>
+          <Feature icon={<Zap color={colors.primary} size={18} />} title="Faster unlock" text={`Your ${noun} instead of typing your PIN`} />
+          <Feature
+            icon={<ShieldCheck color={colors.primary} size={18} />}
+            title="Stays on this phone"
+            text={`Your phone's secure hardware checks your ${noun}; Pocketly never sees it`}
+          />
+          <Feature icon={<Grid3x3 color={colors.primary} size={18} />} title="Your PIN still works" text={`Any time, and whenever your ${noun} can't be used`} />
+        </View>
+
+        <View style={styles.actions}>
+          {message && (
+            <Text style={styles.message} accessibilityLiveRegion="polite" testID="biometric-offer-message">
+              {message}
+            </Text>
+          )}
+          <Pressable
+            style={[styles.button, styles.primary]}
+            onPress={turnOn}
+            disabled={busy}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy }}
+            testID="biometric-offer-enable"
+          >
+            {busy ? (
+              <ActivityIndicator color={colors.onPrimary} />
+            ) : (
+              <>
+                <Fingerprint color={colors.onPrimary} size={18} />
+                <Text style={styles.primaryText} maxFontSizeMultiplier={FONT_CAP.control}>
+                  Turn on {noun} unlock
+                </Text>
+              </>
+            )}
+          </Pressable>
+          <Pressable style={styles.button} onPress={onDone} disabled={busy} accessibilityRole="button" testID="biometric-offer-skip">
+            <Text style={styles.buttonText} maxFontSizeMultiplier={FONT_CAP.control}>Maybe later</Text>
+          </Pressable>
+          <Text style={styles.footnote}>You can turn this off any time in Profile → Security.</Text>
+        </View>
+      </FitScroll>
     </SafeAreaView>
   );
 }
@@ -143,7 +149,8 @@ function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; 
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.background, justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingBottom: spacing.lg },
+  root: { flex: 1, backgroundColor: colors.background },
+  scrollBody: { justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingBottom: spacing.lg },
   top: { alignItems: 'center', paddingTop: spacing.xl, gap: spacing.sm },
   ring: {
     width: 120,
@@ -207,12 +214,13 @@ const useStyles = makeStyles((colors) => ({
     gap: spacing.sm,
     borderRadius: radius.pill,
     paddingVertical: 16,
+    paddingHorizontal: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surfaceRaised,
   },
   primary: { backgroundColor: colors.primary },
-  primaryText: { ...type.body, color: colors.onPrimary },
+  primaryText: { ...type.body, color: colors.onPrimary, flexShrink: 1, textAlign: 'center' }, // ADR-0024: wraps inside the pill
   buttonText: { ...type.body, color: colors.textPrimary },
   footnote: { ...type.caption, color: colors.textMuted, textAlign: 'center' },
 }));

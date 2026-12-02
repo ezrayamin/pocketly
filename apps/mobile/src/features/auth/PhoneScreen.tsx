@@ -9,6 +9,8 @@ import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { PinPad } from './PinPad';
 import { groupNational } from './phoneFormat';
+import { FitScroll } from '../../components/FitScroll';
+import { FONT_CAP } from '../../theme/scale';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 /** FR-AUTH-01: shown as soon as it's certain. TOO_SHORT only keeps the button off while typing. */
@@ -49,75 +51,79 @@ export function PhoneScreen({ onSent }: { onSent: (phone: string, sent: OtpSendR
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID="onboarding-phone">
       <ThemedStatusBar />
-      <View style={styles.top}>
-        <View style={styles.tile}>
-          <LockKeyhole color={colors.primary} size={30} />
-        </View>
-        <Text style={styles.title} accessibilityRole="header">
-          Enter your mobile number
-        </Text>
-        <Text style={styles.subtitle}>We'll send a 6-digit code to confirm it's your phone.</Text>
-      </View>
-
-      <View style={styles.field}>
-        <Text style={styles.label}>MOBILE NUMBER</Text>
-        <View style={[styles.input, inline !== undefined && styles.inputError]}>
-          <View style={styles.country} accessibilityLabel="Indonesia, plus 6 2">
-            <Text style={styles.countryText}>🇮🇩 {PHONE_COUNTRY_CODE}</Text>
+      <FitScroll style={styles.scrollBody}>
+        <View style={styles.top}>
+          <View style={styles.tile}>
+            <LockKeyhole color={colors.primary} size={30} />
           </View>
-          <Text
-            style={[styles.number, digits.length === 0 && styles.placeholder]}
-            numberOfLines={1}
-            accessibilityLabel={digits.length === 0 ? 'Mobile number, empty' : `Mobile number ${digits.split('').join(' ')}`}
-            testID="phone-number"
-          >
-            {digits.length === 0 ? '812-3456-7890' : shown}
+          <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header">
+            Enter your mobile number
           </Text>
-          {digits.length > 0 && (
-            <Pressable onPress={() => setDigits('')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Clear the number" testID="phone-clear">
-              <CircleX color={colors.textMuted} size={20} />
-            </Pressable>
-          )}
+          <Text style={styles.subtitle}>We'll send a 6-digit code to confirm it's your phone.</Text>
         </View>
-        <Text style={[styles.hint, (inline ?? error) ? styles.hintError : null]} accessibilityLiveRegion="polite" testID="phone-message">
-          {inline ?? error ?? ' '}
-        </Text>
-      </View>
 
-      <View style={styles.bottom}>
-        <PinPad
-            disabled={busy}
-          onDigit={(d) => {
-            setError(null);
-            // A leading 0 is allowed on top of the longest number.
-            if (digits.length < PHONE_MAX_DIGITS + (digits.startsWith('0') ? 1 : 0)) setDigits(digits + d);
-          }}
-          onErase={() => setDigits(digits.slice(0, -1))}
-        />
-        <Pressable
-          style={[styles.button, (!check.ok || busy) && styles.buttonOff]}
-          onPress={send}
-          disabled={!check.ok || busy}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !check.ok || busy }}
-          testID="phone-send"
-        >
-          {busy ? (
-            <ActivityIndicator color={colors.onPrimary} />
-          ) : (
-            <>
-              <Text style={styles.buttonText}>Send verification code</Text>
-              <ArrowRight color={colors.onPrimary} size={18} />
-            </>
-          )}
-        </Pressable>
-      </View>
+        <View style={styles.field}>
+          <Text style={styles.label}>MOBILE NUMBER</Text>
+          <View style={[styles.input, inline !== undefined && styles.inputError]}>
+            <View style={styles.country} accessibilityLabel="Indonesia, plus 6 2">
+              <Text style={styles.countryText}>🇮🇩 {PHONE_COUNTRY_CODE}</Text>
+            </View>
+            <Text
+              style={[styles.number, digits.length === 0 && styles.placeholder]}
+              numberOfLines={1}
+              adjustsFontSizeToFit // a number never truncates: it shrinks to fit (ADR-0024)
+              accessibilityLabel={digits.length === 0 ? 'Mobile number, empty' : `Mobile number ${digits.split('').join(' ')}`}
+              testID="phone-number"
+            >
+              {digits.length === 0 ? '812-3456-7890' : shown}
+            </Text>
+            {digits.length > 0 && (
+              <Pressable onPress={() => setDigits('')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Clear the number" testID="phone-clear">
+                <CircleX color={colors.textMuted} size={20} />
+              </Pressable>
+            )}
+          </View>
+          <Text style={[styles.hint, (inline ?? error) ? styles.hintError : null]} accessibilityLiveRegion="polite" testID="phone-message">
+            {inline ?? error ?? ' '}
+          </Text>
+        </View>
+
+        <View style={styles.bottom}>
+          <PinPad
+              disabled={busy}
+            onDigit={(d) => {
+              setError(null);
+              // A leading 0 is allowed on top of the longest number.
+              if (digits.length < PHONE_MAX_DIGITS + (digits.startsWith('0') ? 1 : 0)) setDigits(digits + d);
+            }}
+            onErase={() => setDigits(digits.slice(0, -1))}
+          />
+          <Pressable
+            style={[styles.button, (!check.ok || busy) && styles.buttonOff]}
+            onPress={send}
+            disabled={!check.ok || busy}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !check.ok || busy }}
+            testID="phone-send"
+          >
+            {busy ? (
+              <ActivityIndicator color={colors.onPrimary} />
+            ) : (
+              <>
+                <Text style={styles.buttonText} maxFontSizeMultiplier={FONT_CAP.control}>Send verification code</Text>
+                <ArrowRight color={colors.onPrimary} size={18} />
+              </>
+            )}
+          </Pressable>
+        </View>
+      </FitScroll>
     </SafeAreaView>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
+  root: { flex: 1, backgroundColor: colors.background },
+  scrollBody: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
   top: { alignItems: 'center', paddingTop: spacing.xl, gap: spacing.sm },
   tile: {
     width: 64,

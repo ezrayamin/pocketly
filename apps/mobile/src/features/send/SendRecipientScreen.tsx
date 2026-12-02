@@ -13,6 +13,7 @@ import { formatPhone } from '../auth/phoneFormat';
 import { toUserError, type UserError } from '../errors';
 import { PrimaryButton, SendHeader, TextButton, useSendStyles } from './components';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SendRecipient'>;
 
@@ -85,7 +86,7 @@ export function SendRecipientScreen({ navigation }: Props) {
           <View style={[styles.bigIcon, styles.warnIcon]}>
             <WifiOff color={colors.tertiary} size={36} />
           </View>
-          <Text style={styles.blockedTitle}>{error.offline ? "You're offline" : "Can't reach Pocketly"}</Text>
+          <Text style={styles.blockedTitle} maxFontSizeMultiplier={FONT_CAP.title}>{error.offline ? "You're offline" : "Can't reach Pocketly"}</Text>
           <Text style={styles.blockedText}>
             Sending money needs a connection. Your balance and history are still available.
           </Text>

@@ -16,6 +16,8 @@ import { paymentPrompt } from './payment';
 import { biometricFallbackNotice } from './sendCopy';
 import { useConfirmTransfer } from './useConfirmTransfer';
 import { ThemedStatusBar, makeStyles } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
+import { FitScroll } from '../../components/FitScroll';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SendReview'>;
 
@@ -60,41 +62,43 @@ export function SendReviewScreen({ navigation, route }: Props) {
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="send-review">
       <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back to amount" />
+      <FitScroll>
 
-      <View style={styles.hero} accessible accessibilityLabel={`You're sending ${amount} to ${review.recipient.name}`}>
-        <Text style={styles.heroLabel}>You're sending</Text>
-        <Text style={styles.heroAmount} adjustsFontSizeToFit numberOfLines={1} testID="review-amount">
-          {amount}
-        </Text>
-        <View style={styles.to}>
-          <Avatar id={review.recipient.userId} name={review.recipient.name} size={36} />
-          <View>
-            <Text style={styles.toName}>to {review.recipient.name}</Text>
-            <Text style={styles.toPhone}>{formatPhone(review.recipient.phone)}</Text>
+        <View style={styles.hero} accessible accessibilityLabel={`You're sending ${amount} to ${review.recipient.name}`}>
+          <Text style={styles.heroLabel}>You're sending</Text>
+          <Text style={styles.heroAmount} maxFontSizeMultiplier={FONT_CAP.display} adjustsFontSizeToFit numberOfLines={1} testID="review-amount">
+            {amount}
+          </Text>
+          <View style={styles.to}>
+            <Avatar id={review.recipient.userId} name={review.recipient.name} size={36} />
+            <View>
+              <Text style={styles.toName}>to {review.recipient.name}</Text>
+              <Text style={styles.toPhone}>{formatPhone(review.recipient.phone)}</Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      <View style={styles.gap} />
-      <Summary
-        rows={[
-          { label: 'Fee', value: review.fee === 0 ? 'Free' : core.formatMoney(review.fee), testID: 'review-fee' },
-          ...(review.note ? [{ label: 'Note', value: review.note, testID: 'review-note' }] : []),
-          { label: 'Balance after', value: core.formatMoney(review.balanceAfter), testID: 'review-balance-after' },
-        ]}
-      />
+        <View style={styles.gap} />
+        <Summary
+          rows={[
+            { label: 'Fee', value: review.fee === 0 ? 'Free' : core.formatMoney(review.fee), testID: 'review-fee' },
+            ...(review.note ? [{ label: 'Note', value: review.note, testID: 'review-note' }] : []),
+            { label: 'Balance after', value: core.formatMoney(review.balanceAfter), testID: 'review-balance-after' },
+          ]}
+        />
 
-      <View style={styles.spacer} />
-      {error && (
-        <Text style={styles.error} accessibilityRole="alert" testID="review-error">
-          {error}
-        </Text>
-      )}
-      <Text style={sendStyles.caption}>Nothing is sent until you confirm with your fingerprint or PIN.</Text>
-      <View style={sendStyles.footer}>
-        <PrimaryButton label="Confirm and send" onPress={onConfirm} busy={sending} testID="review-confirm" />
-        <TextButton label="Edit amount" onPress={() => navigation.goBack()} testID="review-edit" accent />
-      </View>
+        <View style={styles.spacer} />
+        {error && (
+          <Text style={styles.error} accessibilityRole="alert" testID="review-error">
+            {error}
+          </Text>
+        )}
+        <Text style={sendStyles.caption}>Nothing is sent until you confirm with your fingerprint or PIN.</Text>
+        <View style={sendStyles.footer}>
+          <PrimaryButton label="Confirm and send" onPress={onConfirm} busy={sending} testID="review-confirm" />
+          <TextButton label="Edit amount" onPress={() => navigation.goBack()} testID="review-edit" accent />
+        </View>
+      </FitScroll>
       {sending && <ProcessingView title={`Sending ${amount}`} subtitle={`to ${review.recipient.name}`} />}
     </SafeAreaView>
   );

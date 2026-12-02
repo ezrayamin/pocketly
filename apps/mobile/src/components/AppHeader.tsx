@@ -8,6 +8,7 @@ import type { RootStackParamList } from '../navigation';
 import { radius, type } from '../theme/tokens';
 import { Avatar } from './Avatar';
 import { Bell, Wallet } from './icons';
+import { FONT_CAP } from '../theme/scale';
 import { makeStyles, useTheme } from '../theme/theme';
 
 /**
@@ -27,7 +28,7 @@ export function AppHeader({ subtitle }: { subtitle: string }) {
           <Wallet color={colors.primary} size={20} />
         </View>
         <View>
-          <Text style={styles.title} accessibilityRole="header">
+          <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header">
             Pocketly
           </Text>
           <Text style={styles.subtitle}>{subtitle}</Text>

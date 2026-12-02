@@ -4,6 +4,7 @@ import { PIN_LENGTH } from '@pocketly/core-contract';
 import { Delete } from '../../components/icons';
 import { radius, spacing, type } from '../../theme/tokens';
 import { digitsEnteredLabel } from './pinCopy';
+import { FONT_CAP } from '../../theme/scale';
 import { makeStyles, useTheme } from '../../theme/theme';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
@@ -91,7 +92,7 @@ export function PinPad({
       accessibilityState={{ disabled }}
       testID={`pin-key-${digit}`}
     >
-      <Text style={styles.keyText}>{digit}</Text>
+      <Text style={styles.keyText} maxFontSizeMultiplier={FONT_CAP.display}>{digit}</Text>
     </Pressable>
   );
 
@@ -110,7 +111,7 @@ export function PinPad({
             accessibilityRole="button"
             testID={action.testID}
           >
-            <Text style={styles.actionText}>{action.label}</Text>
+            <Text style={styles.actionText} maxFontSizeMultiplier={FONT_CAP.control}>{action.label}</Text>
           </Pressable>
         ) : (
           <View style={styles.key} />
@@ -146,7 +147,7 @@ const useStyles = makeStyles((colors) => ({
   },
   dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.border },
   dotFilled: { backgroundColor: colors.primary },
-  caption: { height: 20, justifyContent: 'center' },
+  caption: { minHeight: 20, justifyContent: 'center' },
   captionText: { ...type.overline, color: colors.textMuted },
   pad: { gap: spacing.md },
   row: { flexDirection: 'row', gap: spacing.md },

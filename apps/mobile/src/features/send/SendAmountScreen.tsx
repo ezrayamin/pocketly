@@ -13,6 +13,7 @@ import { toUserError } from '../errors';
 import { AmountKeypad, PrimaryButton, RecipientRow, SendHeader, useSendStyles } from './components';
 import { amountMessage, canOfferMax } from './sendCopy';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SendAmount'>;
 
@@ -96,7 +97,7 @@ export function SendAmountScreen({ navigation, route }: Props) {
 
         <View style={styles.amountBlock}>
           <Text
-            style={styles.amount}
+            style={styles.amount} maxFontSizeMultiplier={FONT_CAP.display}
             adjustsFontSizeToFit
             numberOfLines={1}
             accessibilityLabel={current.minor !== undefined ? `Amount ${fmt(current.minor)}` : 'No amount yet'}
@@ -166,6 +167,7 @@ const useStyles = makeStyles((colors) => ({
   recipientCard: {
     marginHorizontal: spacing.lg,
     flexDirection: 'row',
+    flexWrap: 'wrap', // "Change" goes under the name at large text sizes (ADR-0024)
     alignItems: 'center',
     gap: spacing.md,
     paddingVertical: spacing.md,

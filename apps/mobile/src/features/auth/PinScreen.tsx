@@ -5,6 +5,8 @@ import { useSecureScreen } from '@pocketly/native-secure-screen';
 import { Fingerprint, LockKeyhole, ShieldCheck, TriangleAlert } from '../../components/icons';
 import { radius, spacing, type } from '../../theme/tokens';
 import { PinDots, PinPad, type PinPadAction } from './PinPad';
+import { FitScroll } from '../../components/FitScroll';
+import { FONT_CAP } from '../../theme/scale';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 
 /**
@@ -51,46 +53,51 @@ export function PinScreen(props: {
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']} testID={props.testID}>
       <ThemedStatusBar />
-      <View style={styles.top}>
-        <View style={styles.tile}>
-          <LockKeyhole color={colors.primary} size={30} />
-        </View>
-        <Text style={styles.title} accessibilityRole="header" testID="pin-title">
-          {props.title}
-        </Text>
-        <View style={styles.subtitleRow}>
-          {props.shield && <ShieldCheck color={colors.primary} size={14} />}
-          <Text style={styles.subtitle}>{props.subtitle}</Text>
-        </View>
-      </View>
-
-      <View style={styles.middle}>
-        {card && <MessageCard message={card} />}
-        <PinDots count={props.count} busy={props.busy} shakeToken={props.shakeToken} />
-        {message?.tone === 'info' && (
-          <Text style={styles.info} accessibilityLiveRegion="polite" testID="pin-message">
-            {message.text}
+      <FitScroll style={styles.scrollBody}>
+        <View style={styles.top}>
+          <View style={styles.tile}>
+            <LockKeyhole color={colors.primary} size={30} />
+          </View>
+          <Text style={styles.title} maxFontSizeMultiplier={FONT_CAP.title} accessibilityRole="header" testID="pin-title">
+            {props.title}
           </Text>
-        )}
-        {props.biometricAction && (
-          <Pressable
-            style={({ pressed }) => [styles.biometric, pressed && styles.biometricPressed]}
-            onPress={props.biometricAction.onPress}
-            accessibilityRole="button"
-            testID={props.biometricAction.testID}
-          >
-            <Fingerprint color={colors.primary} size={22} />
-            <Text style={styles.biometricText}>{props.biometricAction.label}</Text>
-          </Pressable>
-        )}
-      </View>
+          <View style={styles.subtitleRow}>
+            {props.shield && <ShieldCheck color={colors.primary} size={14} />}
+            {/* flexShrink: at large text sizes the sentence wraps beside the shield (ADR-0024). */}
+            <Text style={styles.subtitle}>{props.subtitle}</Text>
+          </View>
+        </View>
 
-      <PinPad
-        onDigit={props.onDigit}
-        onErase={props.onErase}
-        disabled={props.busy || props.locked === true}
-        action={props.action}
-      />
+        <View style={styles.middle}>
+          {card && <MessageCard message={card} />}
+          <PinDots count={props.count} busy={props.busy} shakeToken={props.shakeToken} />
+          {message?.tone === 'info' && (
+            <Text style={styles.info} accessibilityLiveRegion="polite" testID="pin-message">
+              {message.text}
+            </Text>
+          )}
+          {props.biometricAction && (
+            <Pressable
+              style={({ pressed }) => [styles.biometric, pressed && styles.biometricPressed]}
+              onPress={props.biometricAction.onPress}
+              accessibilityRole="button"
+              testID={props.biometricAction.testID}
+            >
+              <Fingerprint color={colors.primary} size={22} />
+              <Text style={styles.biometricText} maxFontSizeMultiplier={FONT_CAP.control}>
+                {props.biometricAction.label}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+
+        <PinPad
+          onDigit={props.onDigit}
+          onErase={props.onErase}
+          disabled={props.busy || props.locked === true}
+          action={props.action}
+        />
+      </FitScroll>
     </SafeAreaView>
   );
 }
@@ -129,13 +136,8 @@ function MessageCard({ message }: { message: PinMessage }) {
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: {
-    flex: 1,
-    backgroundColor: colors.background,
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.lg,
-  },
+  root: { flex: 1, backgroundColor: colors.background },
+  scrollBody: { justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingBottom: spacing.lg },
   top: { alignItems: 'center', paddingTop: spacing.xxl, gap: spacing.sm },
   tile: {
     width: 64,
@@ -148,7 +150,7 @@ const useStyles = makeStyles((colors) => ({
   },
   title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5, color: colors.textPrimary },
   subtitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  subtitle: { ...type.caption, fontSize: 13, color: colors.textSecondary, textAlign: 'center' },
+  subtitle: { ...type.caption, fontSize: 13, color: colors.textSecondary, textAlign: 'center', flexShrink: 1 },
   middle: { gap: spacing.md, alignItems: 'stretch' },
   info: { ...type.caption, color: colors.textSecondary, textAlign: 'center' },
   card: {
@@ -173,9 +175,10 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceRaised,
   },
   biometricPressed: { opacity: 0.8 },
-  biometricText: { ...type.body, color: colors.textPrimary },
+  biometricText: { ...type.body, color: colors.textPrimary, flexShrink: 1, textAlign: 'center' }, // ADR-0024
 }));

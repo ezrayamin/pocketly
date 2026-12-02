@@ -5,6 +5,7 @@ import type { PriceCandle } from '@pocketly/core-contract';
 import type { LucideIcon } from '../../components/icons';
 import { radius, spacing, type Palette } from '../../theme/tokens';
 import { makeStyles, useTheme } from '../../theme/theme';
+import { FONT_CAP } from '../../theme/scale';
 
 /** A lettered circle per market: no exchange or asset logos (ADR-0019 §1). */
 const AVATAR_COLORS = ['#F7931A', '#627EEA', '#F3BA2F', '#14F195', '#D4AF37', '#8DC351', '#BFBBBB', '#B6509E', '#2A5ADA', '#E84142'];
@@ -177,7 +178,9 @@ export function ComingSoonButton({ label, Icon, tone = 'neutral', testID }: { la
       testID={testID}
     >
       {Icon ? <Icon color={color} size={16} /> : null}
-      <Text style={[styles.soonText, { color }]}>{label}</Text>
+      <Text style={[styles.soonText, { color }]} maxFontSizeMultiplier={FONT_CAP.control} numberOfLines={1} adjustsFontSizeToFit>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -192,9 +195,10 @@ const useStyles = makeStyles(() => ({
     justifyContent: 'center',
     gap: spacing.xs,
     paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm, // ADR-0024: the label shrinks to fit inside the pill, not past its border
     borderRadius: radius.pill,
     borderWidth: 1,
     opacity: 0.55,
   },
-  soonText: { fontWeight: '700', fontSize: 14 },
+  soonText: { fontWeight: '700', fontSize: 14, flexShrink: 1 },
 }));

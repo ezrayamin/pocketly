@@ -11,6 +11,7 @@ import { toUserError, type UserError } from '../errors';
 import { PrimaryButton, SendHeader, useSendStyles } from '../send/components';
 import { METHOD_COPY } from './topUpCopy';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
+import { FitScroll } from '../../components/FitScroll';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TopUpMethod'>;
 
@@ -50,53 +51,55 @@ export function TopUpMethodScreen({ navigation, route }: Props) {
     <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="topup-method">
       <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Back to amount" title="Top up" />
+      <FitScroll>
 
-      <Text style={styles.lead} testID="topup-method-amount">
-        Add {core.formatMoney(amount)} from
-      </Text>
-      <View style={styles.list} accessibilityRole="radiogroup" accessibilityLabel="Payment method">
-        {METHODS.map(({ method: m, Icon }) => {
-          const selected = m === method;
-          const { label, hint } = METHOD_COPY[m];
-          return (
-            <Pressable
-              key={m}
-              style={({ pressed }) => [styles.option, selected && styles.optionOn, pressed && styles.pressed]}
-              onPress={() => setMethod(m)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`${label}, ${hint}`}
-              testID={`topup-method-${m}`}
-            >
-              <View style={styles.iconCircle}>
-                <Icon color={colors.textPrimary} size={22} />
-              </View>
-              <View style={styles.optionText}>
-                <Text style={styles.optionLabel}>{label}</Text>
-                <Text style={styles.optionHint}>{hint}</Text>
-              </View>
-              <View style={[styles.radio, selected && styles.radioOn]}>
-                {selected && <View style={styles.radioDot} />}
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      <View style={styles.spacer} />
-      {error && (
-        <View
-          style={styles.error}
-          accessibilityRole="alert"
-          testID={error.offline ? 'topup-offline' : 'topup-method-error'}
-        >
-          {error.offline && <WifiOff color={colors.danger} size={18} />}
-          <Text style={styles.errorText}>{error.message}</Text>
+        <Text style={styles.lead} testID="topup-method-amount">
+          Add {core.formatMoney(amount)} from
+        </Text>
+        <View style={styles.list} accessibilityRole="radiogroup" accessibilityLabel="Payment method">
+          {METHODS.map(({ method: m, Icon }) => {
+            const selected = m === method;
+            const { label, hint } = METHOD_COPY[m];
+            return (
+              <Pressable
+                key={m}
+                style={({ pressed }) => [styles.option, selected && styles.optionOn, pressed && styles.pressed]}
+                onPress={() => setMethod(m)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`${label}, ${hint}`}
+                testID={`topup-method-${m}`}
+              >
+                <View style={styles.iconCircle}>
+                  <Icon color={colors.textPrimary} size={22} />
+                </View>
+                <View style={styles.optionText}>
+                  <Text style={styles.optionLabel}>{label}</Text>
+                  <Text style={styles.optionHint}>{hint}</Text>
+                </View>
+                <View style={[styles.radio, selected && styles.radioOn]}>
+                  {selected && <View style={styles.radioDot} />}
+                </View>
+              </Pressable>
+            );
+          })}
         </View>
-      )}
-      <View style={sendStyles.footer}>
-        <PrimaryButton label="Continue" onPress={review} busy={busy} testID="topup-method-continue" />
-      </View>
+
+        <View style={styles.spacer} />
+        {error && (
+          <View
+            style={styles.error}
+            accessibilityRole="alert"
+            testID={error.offline ? 'topup-offline' : 'topup-method-error'}
+          >
+            {error.offline && <WifiOff color={colors.danger} size={18} />}
+            <Text style={styles.errorText}>{error.message}</Text>
+          </View>
+        )}
+        <View style={sendStyles.footer}>
+          <PrimaryButton label="Continue" onPress={review} busy={busy} testID="topup-method-continue" />
+        </View>
+      </FitScroll>
     </SafeAreaView>
   );
 }
@@ -115,6 +118,7 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     gap: spacing.md,
     minHeight: 72,
+    paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.lg,
     borderWidth: 1,
