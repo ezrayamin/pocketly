@@ -223,7 +223,7 @@ export const CACHE_SQL = {
     "params": 1
   },
   "recentRecipients": {
-    "sql": "SELECT counterparty_id, counterparty_name, counterparty_phone, MAX(created_at) AS last_sent FROM cache_transaction WHERE type = 'TRANSFER_OUT' AND status IN ('SUCCESS', 'PENDING') AND counterparty_kind = 'USER' AND counterparty_phone IS NOT NULL GROUP BY counterparty_id, counterparty_name, counterparty_phone ORDER BY last_sent DESC, counterparty_id LIMIT ?",
+    "sql": "SELECT counterparty_id, counterparty_name, counterparty_phone, MAX(created_at) AS last_sent FROM cache_transaction WHERE type = 'TRANSFER_OUT' AND status IN ('SUCCESS', 'PENDING') AND counterparty_kind = 'USER' AND counterparty_phone IS NOT NULL GROUP BY counterparty_id ORDER BY last_sent DESC, counterparty_id LIMIT ?",
     "params": 1
   },
   "countTransactions": {
