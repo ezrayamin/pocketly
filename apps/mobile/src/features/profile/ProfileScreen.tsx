@@ -13,7 +13,7 @@ import { version } from '../../../package.json';
 import { DEV_TOOLS_ENABLED } from '../../devtools';
 import type { RootStackParamList } from '../../navigation';
 import { useAuthControls } from '../auth/AuthGate';
-import { biometricNoun, capitalized } from '../auth/biometricCopy';
+import { biometricNoun } from '../auth/biometricCopy';
 import { formatPhone } from '../auth/phoneFormat';
 import { toUserError } from '../errors';
 import { ThemedStatusBar, makeStyles } from '../../theme/theme';
@@ -64,7 +64,8 @@ function SecuritySection() {
     <View style={styles.section}>
       <Text style={styles.overline}>SECURITY</Text>
       <View style={styles.row}>
-        <View style={styles.rowText}>
+        {/* The switch below speaks this row: its label and, when unavailable, the reason as its hint. */}
+        <View style={styles.rowText} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={styles.name}>Unlock with {noun}</Text>
           {!status.available && status.reason && <Text style={styles.caption}>{UNAVAILABLE[status.reason]}</Text>}
         </View>
@@ -72,7 +73,8 @@ function SecuritySection() {
           value={status.enabled}
           onValueChange={toggle}
           disabled={!status.enabled && !status.available}
-          accessibilityLabel={`${capitalized(noun)} unlock`}
+          accessibilityLabel={`Unlock with ${noun}`}
+          accessibilityHint={!status.available && status.reason ? UNAVAILABLE[status.reason] : undefined}
           testID="profile-biometric-switch"
         />
       </View>

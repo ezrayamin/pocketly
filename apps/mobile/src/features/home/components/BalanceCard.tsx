@@ -79,7 +79,11 @@ export function BalanceCard({ data, hidden, refreshing, onToggleHidden, onRefres
       )}
 
       {net !== undefined ? (
-        <View style={styles.monthRow}>
+        <View
+          style={styles.monthRow}
+          accessible // one stop: the change and "this month" together, as shown
+          accessibilityLabel={`${hidden ? 'Hidden' : `${net >= 0 ? '+' : ''}${core.formatMoney(net)}`} this month`}
+        >
           <View style={[styles.pill, net < 0 && styles.pillNegative]}>
             <TrendingUp color={net < 0 ? colors.danger : colors.primary} size={14} />
             <Text style={[styles.pillText, net < 0 && styles.pillTextNegative]}>
@@ -100,7 +104,10 @@ export function BalanceCard({ data, hidden, refreshing, onToggleHidden, onRefres
               {data ? `Last updated ${formatTime(data.syncedAt)}` : 'Updating…'}
             </Text>
           </View>
-          <Text style={styles.limitLabel}>DAILY LIMIT</Text>
+          {/* The bar below says "Used … of … daily limit"; this heading would be read twice. */}
+          <Text style={styles.limitLabel} accessibilityElementsHidden importantForAccessibility="no">
+            DAILY LIMIT
+          </Text>
         </View>
         <View
           style={styles.track}

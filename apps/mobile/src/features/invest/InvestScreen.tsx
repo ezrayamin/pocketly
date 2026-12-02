@@ -151,7 +151,12 @@ function TickerChip({ code, price, stats }: { code: string; price?: number; stat
   const change = stats && shown !== undefined ? changeBps(stats.open, shown) : undefined;
   const positive = (change ?? 0) >= 0;
   return (
-    <View style={large ? styles.chipLarge : styles.chip} testID={`invest-chip-${code}`}>
+    <View
+      style={large ? styles.chipLarge : styles.chip}
+      testID={`invest-chip-${code}`}
+      accessible // one stop, worded like the market rows
+      accessibilityLabel={`${code}, ${shown !== undefined ? `${formatUsdt(shown)} USDT` : 'loading'}${change !== undefined ? `, ${formatBps(change)} in 24 hours` : ''}`}
+    >
       <View style={[styles.dot, { backgroundColor: positive ? colors.primary : colors.danger }]} />
       <Text style={styles.chipCode}>{code}</Text>
       <Text style={styles.chipPrice}>{shown !== undefined ? formatUsdt(shown) : '—'}</Text>

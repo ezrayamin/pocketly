@@ -20,6 +20,7 @@ import {
 import { receiptText } from './receipt';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 import { FONT_CAP } from '../../theme/scale';
+import { formatPhone } from '../auth/phoneFormat';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TransactionDetail'>;
 
@@ -128,9 +129,12 @@ export function TransactionDetailScreen({ route, navigation }: Props) {
 
           <View style={styles.card}>
             <View style={styles.field}>
-              <Text style={styles.fieldLabel}>Transaction ID</Text>
+              <Text style={styles.fieldLabel} accessibilityElementsHidden importantForAccessibility="no">
+                Transaction ID
+              </Text>
               <View style={styles.idRow}>
-                <Text style={[styles.fieldValue, styles.id]} selectable testID="detail-id">
+                {/* Selectable text is its own stop on Android; it says the label with the value. */}
+                <Text style={[styles.fieldValue, styles.id]} selectable accessibilityLabel={`Transaction ID: ${tx.id}`} testID="detail-id">
                   {tx.id}
                 </Text>
                 <Pressable
@@ -150,7 +154,7 @@ export function TransactionDetailScreen({ route, navigation }: Props) {
             {tx.counterparty && (
               <Field
                 label={isIncoming(tx.type) ? 'From' : 'To'}
-                value={tx.counterparty.phone ? `${tx.counterparty.name} · ${tx.counterparty.phone}` : tx.counterparty.name}
+                value={tx.counterparty.phone ? `${tx.counterparty.name} · ${formatPhone(tx.counterparty.phone)}` : tx.counterparty.name}
               />
             )}
             <Field label="Created" value={formatDateTime(tx.createdAt)} />

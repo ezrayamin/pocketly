@@ -117,7 +117,11 @@ export function AssetDetailScreen({ route, navigation }: Props) {
         {opt ? <MemoIdentity symbol={symbol} index={index} name={market?.name} /> : Identity({ symbol, index, name: market?.name })}
 
         <View style={styles.priceBlock}>
-          <View style={styles.priceRow}>
+          <View
+            style={styles.priceRow}
+            accessible // the price and its unit as one stop
+            accessibilityLabel={shown !== undefined ? `Price ${formatUsdt(shown)} USDT${stale ? ', not live' : ''}` : 'Price loading'}
+          >
             <Text style={[styles.price, stale && styles.stale]} maxFontSizeMultiplier={FONT_CAP.display} testID="asset-price">
               {shown !== undefined ? formatUsdt(shown) : '—'}
             </Text>
