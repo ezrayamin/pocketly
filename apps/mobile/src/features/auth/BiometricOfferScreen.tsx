@@ -119,7 +119,9 @@ export function BiometricOfferScreen({
             ) : (
               <>
                 <Fingerprint color={colors.onPrimary} size={18} />
-                <Text style={styles.primaryText}>Turn on {noun} unlock</Text>
+                <Text style={styles.primaryText} maxFontSizeMultiplier={FONT_CAP.control}>
+                  Turn on {noun} unlock
+                </Text>
               </>
             )}
           </Pressable>
@@ -212,12 +214,13 @@ const useStyles = makeStyles((colors) => ({
     gap: spacing.sm,
     borderRadius: radius.pill,
     paddingVertical: 16,
+    paddingHorizontal: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surfaceRaised,
   },
   primary: { backgroundColor: colors.primary },
-  primaryText: { ...type.body, color: colors.onPrimary },
+  primaryText: { ...type.body, color: colors.onPrimary, flexShrink: 1, textAlign: 'center' }, // ADR-0024: wraps inside the pill
   buttonText: { ...type.body, color: colors.textPrimary },
   footnote: { ...type.caption, color: colors.textMuted, textAlign: 'center' },
 }));

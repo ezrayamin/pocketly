@@ -60,6 +60,14 @@ accessibility-large size (React Native reports `fontScale` 2.14) the app had the
   benchmark results describe `67a9c71` and aren't rerun.
 - New text follows the same rule: body text gets no cap. Large text takes a `FONT_CAP`. Two
   texts side by side stack under `useLargeText()`. A screen with a pinned bottom uses `FitScroll`.
-- Checked on the iOS Simulator at accessibility-large and at default size, for both themes'
-  layout (dark shown). The biometric offer screen needs enrolled biometrics, so it's checked on
-  the vivo with the Android font size at its largest.
+- Text size and screen size combine. On the vivo V2538, the largest font size is `fontScale`
+  1.54, and the largest display size leaves a window of about 327 × 714 dp, smaller than the
+  iPhone's 402 × 874 pt. There, the amount screens' scroll area above the pinned keypad is a few
+  lines tall: the amount stays in view while typing, and the lines under it scroll. Full-width
+  buttons with an icon and a long label ("Turn on biometrics unlock") must cap and wrap their
+  label, and pills in a row shrink theirs (rule 5). The narrow window found both.
+- Checked on the iOS Simulator at accessibility-large and at default size (dark theme), and on
+  the vivo at its largest font and display size, both builds: lock, Home, History, Invest, asset
+  detail, Profile, Send, Top-Up, QR pay, My QR, and onboarding through the biometric offer. The
+  lock screen's biometric button shows only with biometrics turned on; it follows the offer
+  button's fix.

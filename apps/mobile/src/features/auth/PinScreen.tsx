@@ -84,7 +84,9 @@ export function PinScreen(props: {
               testID={props.biometricAction.testID}
             >
               <Fingerprint color={colors.primary} size={22} />
-              <Text style={styles.biometricText}>{props.biometricAction.label}</Text>
+              <Text style={styles.biometricText} maxFontSizeMultiplier={FONT_CAP.control}>
+                {props.biometricAction.label}
+              </Text>
             </Pressable>
           )}
         </View>
@@ -173,9 +175,10 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceRaised,
   },
   biometricPressed: { opacity: 0.8 },
-  biometricText: { ...type.body, color: colors.textPrimary },
+  biometricText: { ...type.body, color: colors.textPrimary, flexShrink: 1, textAlign: 'center' }, // ADR-0024
 }));

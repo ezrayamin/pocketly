@@ -178,7 +178,9 @@ export function ComingSoonButton({ label, Icon, tone = 'neutral', testID }: { la
       testID={testID}
     >
       {Icon ? <Icon color={color} size={16} /> : null}
-      <Text style={[styles.soonText, { color }]} maxFontSizeMultiplier={FONT_CAP.control}>{label}</Text>
+      <Text style={[styles.soonText, { color }]} maxFontSizeMultiplier={FONT_CAP.control} numberOfLines={1} adjustsFontSizeToFit>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -193,9 +195,10 @@ const useStyles = makeStyles(() => ({
     justifyContent: 'center',
     gap: spacing.xs,
     paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm, // ADR-0024: the label shrinks to fit inside the pill, not past its border
     borderRadius: radius.pill,
     borderWidth: 1,
     opacity: 0.55,
   },
-  soonText: { fontWeight: '700', fontSize: 14 },
+  soonText: { fontWeight: '700', fontSize: 14, flexShrink: 1 },
 }));
