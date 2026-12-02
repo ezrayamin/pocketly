@@ -166,7 +166,9 @@ export function Summary({ rows }: { rows: { label: string; value: React.ReactNod
 export function RecipientRow({ contact, size = 44 }: { contact: Contact; size?: number }) {
   const styles = useStyles();
   return (
-    <View style={styles.recipient}>
+    // One element, name then phone: VoiceOver reads by position and would put a button beside the
+    // name (the amount screen's "Change") between them.
+    <View style={styles.recipient} accessible accessibilityLabel={`${contact.name}, ${formatPhone(contact.phone)}`}>
       <Avatar id={contact.userId} name={contact.name} size={size} />
       <View style={styles.recipientText}>
         <Text style={styles.recipientName}>{contact.name}</Text>

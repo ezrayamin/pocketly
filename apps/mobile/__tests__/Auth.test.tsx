@@ -510,6 +510,21 @@ describe('biometric unlock (FR-AUTH-04)', () => {
     tree.unmount();
   });
 
+  it("Profile's biometrics switch speaks its row: its name, and why it's off when biometrics aren't set up (NFR-A11Y-01)", async () => {
+    biometrics.__state.available = false;
+    await core.setPin(GOOD);
+    const tree = await launch();
+    await enter(tree, GOOD);
+    await until(tree, () => has(tree, 'balance'));
+    await press(tree, 'tab-profile');
+    await until(tree, () => has(tree, 'profile-biometric-switch'));
+    const sw = tree.root.findAll((n) => n.props.testID === 'profile-biometric-switch' && n.props.onValueChange)[0];
+    expect(sw.props.accessibilityLabel).toMatch(/^Unlock with \w+$/); // the row's own words, not "Biometrics unlock"
+    expect(sw.props.disabled).toBe(true);
+    expect(sw.props.accessibilityHint).toMatch(/settings/);
+    tree.unmount();
+  });
+
   it('Profile → Log out removes the PIN and the cached history, then starts onboarding (NFR-SEC-05)', async () => {
     await core.setPin(GOOD);
     const tree = await launch();

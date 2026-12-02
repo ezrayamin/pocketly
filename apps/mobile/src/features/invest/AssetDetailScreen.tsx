@@ -250,7 +250,8 @@ const MemoTradeBar = memo(TradeBar);
 function Stat({ label, value }: { label: string; value: string }) {
   const styles = useStyles();
   return (
-    <View style={styles.stat}>
+    // One element per stat, "24h High: 61,109.06": in a row of three, label then value per column.
+    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
       <Text style={styles.statLabel}>{label}</Text>
       <Text style={styles.statValue}>{value}</Text>
     </View>

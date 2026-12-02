@@ -14,7 +14,12 @@ export function MarketAvatar({ code, index, size = 36 }: { code: string; index: 
   const styles = useStyles();
   const color = AVATAR_COLORS[index % AVATAR_COLORS.length];
   return (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: `${color}26` }]}>
+    // Decorative, like the people avatars: the name is always beside it.
+    <View
+      style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: `${color}26` }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       <Text style={[styles.avatarText, { color, fontSize: size * 0.42 }]}>{code.charAt(0)}</Text>
     </View>
   );
