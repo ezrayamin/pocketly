@@ -2,9 +2,11 @@
  * The only place lucide icons are imported. Per-icon entry points keep the JS bundle
  * small: the package root would pull all ~1,600 icons into Metro's bundle (BM-08).
  */
+export { default as ArrowDown } from 'lucide-react-native/icons/arrow-down';
 export { default as ArrowDownLeft } from 'lucide-react-native/icons/arrow-down-left';
 export { default as ArrowLeftRight } from 'lucide-react-native/icons/arrow-left-right';
 export { default as ArrowRight } from 'lucide-react-native/icons/arrow-right';
+export { default as ArrowUp } from 'lucide-react-native/icons/arrow-up';
 export { default as ArrowUpRight } from 'lucide-react-native/icons/arrow-up-right';
 export { default as Bell } from 'lucide-react-native/icons/bell';
 export { default as Car } from 'lucide-react-native/icons/car';

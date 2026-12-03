@@ -7,6 +7,7 @@ import { radius, spacing } from '../../theme/tokens';
 import { formatPhone } from '../auth/phoneFormat';
 import { makeStyles, useTheme } from '../../theme/theme';
 import { FONT_CAP, useLargeText } from '../../theme/scale';
+import { useReducedMotion } from '../../theme/motion';
 
 /**
  * Shared pieces of the Send flow screens (F5), after the "Pocketly Send Flow" design. The Top-Up
@@ -194,14 +195,16 @@ export function ProcessingView({
   testID?: string;
 }) {
   const styles = useStyles();
+  const reducedMotion = useReducedMotion();
   const spin = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (reducedMotion) return; // a still ring; the title says what's happening
     const loop = Animated.loop(
       Animated.timing(spin, { toValue: 1, duration: 900, easing: Easing.linear, useNativeDriver: true }),
     );
     loop.start();
     return () => loop.stop();
-  }, [spin]);
+  }, [spin, reducedMotion]);
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   return (
     <View style={styles.processing} testID={testID}>
@@ -220,15 +223,20 @@ export function ProcessingView({
   );
 }
 
-/** FR-TRF-07 "animated success": the check pops in. Status is never color alone (NFR-A11Y-03). */
+/** FR-TRF-07 "animated success": the check pops in (not with reduced motion). Status is never color alone (NFR-A11Y-03). */
 export function ResultIcon({ state, retryable }: { state: TransferState; retryable: boolean }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const scale = useRef(new Animated.Value(state === 'SUCCESS' ? 0.4 : 1)).current;
+  const reducedMotion = useReducedMotion();
+  const scale = useRef(new Animated.Value(state === 'SUCCESS' && !reducedMotion ? 0.4 : 1)).current;
   useEffect(() => {
     if (state !== 'SUCCESS') return;
+    if (reducedMotion) {
+      scale.setValue(1); // shown at full size, no pop
+      return;
+    }
     Animated.spring(scale, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true }).start();
-  }, [state, scale]);
+  }, [state, scale, reducedMotion]);
   const look =
     state === 'SUCCESS'
       ? { bg: colors.primary, Icon: Check, color: colors.onPrimary }

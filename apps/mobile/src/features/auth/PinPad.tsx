@@ -6,6 +6,7 @@ import { radius, spacing, type } from '../../theme/tokens';
 import { digitsEnteredLabel } from './pinCopy';
 import { FONT_CAP } from '../../theme/scale';
 import { makeStyles, useTheme } from '../../theme/theme';
+import { useReducedMotion } from '../../theme/motion';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 
@@ -19,14 +20,15 @@ export function PinDots({ count, busy, shakeToken }: { count: number; busy: bool
   const styles = useStyles();
   const { colors } = useTheme();
   const shake = useRef(new Animated.Value(0)).current;
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (shakeToken === 0) return;
+    if (shakeToken === 0 || reducedMotion) return; // the wrong-PIN message says it without moving
     shake.setValue(0);
     Animated.sequence(
       [10, -10, 8, -8, 4, 0].map((toValue) => Animated.timing(shake, { toValue, duration: 45, useNativeDriver: true })),
     ).start();
-  }, [shakeToken, shake]);
+  }, [shakeToken, shake, reducedMotion]);
 
   useEffect(() => {
     if (count > 0) AccessibilityInfo.announceForAccessibility(digitsEnteredLabel(count));

@@ -293,8 +293,16 @@ const useStyles = makeStyles((colors) => ({
   statLabel: { color: colors.textMuted, fontSize: 11 },
   statValue: { color: colors.textPrimary, fontSize: 13, fontWeight: '700', ...mono },
   ranges: { flexDirection: 'row', gap: spacing.sm },
-  rangeChip: { paddingHorizontal: spacing.lg, paddingVertical: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.surface },
-  rangeChipActive: { backgroundColor: colors.primaryDim },
+  // NFR-A11Y-03: the chosen range has an outline, not only a color; every chip has the border so none resize.
+  rangeChip: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  rangeChipActive: { backgroundColor: colors.primaryDim, borderColor: colors.primary },
   rangeText: { color: colors.textSecondary, fontWeight: '700', fontSize: 12 },
   rangeTextActive: { color: colors.primary },
   chartCard: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, minHeight: 244, justifyContent: 'center' },
