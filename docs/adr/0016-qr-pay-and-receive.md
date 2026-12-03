@@ -143,7 +143,8 @@ each that is roughly +160 KB of kmpCore bridge (BM-08 will say).
 - **iOS:** VisionKit's DataScannerViewController (iOS 16+), which asks for camera access the
   first time (`NSCameraUsageDescription`). Without access, or on a device that can't scan, the
   library reports an error; the scanner screen says so, with **Open Settings** when access is
-  the fix (FR-QR-01). The simulator has no camera, so it always takes that path.
+  the fix (FR-QR-01). The simulator has no camera, so it always takes that path. The app's
+  minimum is iOS 16 for this reason (raised from 15.1 in M5, so there is no "needs iOS 16" path).
 - **Camera only while scanning** (product §7.3 rule 1) holds by construction: the system UI owns
   the camera and closes when it returns.
 - **One code per scan:** an invalid or refused code is explained on the scanner screen with

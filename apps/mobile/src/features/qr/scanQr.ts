@@ -29,6 +29,5 @@ export function classify(message: string): ScanOutcome {
   if (/cancel/i.test(message)) return { kind: 'CANCELLED' };
   if (/permission|unavailable/i.test(message)) return { kind: 'NO_CAMERA_ACCESS' };
   if (/not supported/i.test(message)) return { kind: 'UNSUPPORTED', message: "This device can't scan codes." };
-  if (/iOS 16/i.test(message)) return { kind: 'UNSUPPORTED', message: 'Scanning codes needs iOS 16 or later.' };
   return { kind: 'FAILED' };
 }

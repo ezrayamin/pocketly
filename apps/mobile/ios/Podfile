@@ -5,7 +5,8 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
-platform :ios, min_ios_version_supported
+# iOS 16: the QR scanner is VisionKit's DataScannerViewController (FR-QR-01, ADR-0016 §7).
+platform :ios, '16.0'
 prepare_react_native_project!
 
 # Build React Native's core from source instead of the prebuilt React.xcframework (the 0.87
