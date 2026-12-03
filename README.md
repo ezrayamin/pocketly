@@ -226,7 +226,9 @@ of the merged fixes. There is no iPhone, so anything that needs real hardware is
     review caption mentions biometrics only when they're on.
   - The biometric buttons always showed a fingerprint. They now show a face for Face ID. Android
     keeps the fingerprint: `jsCore`'s library doesn't name the sensor there, and `kmpCore` reports a
-    face only on a phone whose single biometric is face and strong enough to sign.
+    face only on a phone whose single biometric is face and strong enough to sign. On the vivo V2538
+    (fingerprint and face) `kmpCore` shows the fingerprint and says "biometrics" on the lock and Send
+    PIN screens.
   - The minimum was iOS 15.1, so on iOS 15 Pay could only say that scanning needs iOS 16. That path
     never ran anywhere; the minimum is now iOS 16.
 
