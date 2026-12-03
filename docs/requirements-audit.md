@@ -79,11 +79,14 @@ rows) → TalkBack, then VoiceOver: hear what amounts sound like before adding c
 the masked balance and anything that relies on color → reduced motion (price flash, success
 check) and non-color cues for price changes and pending items. Phase 2: slices 6–8 on iOS
 (Invest on simulated prices). Phase 3: the `App.tsx` lint error fixed with a test that a dev link
-fires once, then lint in CI with `--max-warnings 0`; Maestro on an Android emulator in CI (perf
+fires exactly once in both cases: opened on a cold start (once, after unlock; iOS dropped this one in
+Phase 2) and opened while the app runs; then lint in CI with `--max-warnings 0`; Maestro on an Android emulator in CI (perf
 builds; plus onboarding and offline Home flows); coverage in CI with the JaCoCo setup moved into
 the build. Phase 4: the store builds with the developer-menu code stripped, their release-clean
 check and test, then FR-DEV-01 amended; NFR-PERF-02 measured once on the vivo (PIN and biometric
-unlock to Home); the report's status line, re-recorded baseline profiles if startup code changed,
+unlock to Home); the report's status line, re-recorded baseline profiles if startup code changed (it has: Phase 2
+changed the lock screen's biometric button, on the path BM-01-lock measures; the published numbers
+stay pinned to `67a9c71`),
 the workarounds list and an ADR index. Phase 5: the README (pitch and screenshots, architecture
 diagram, build steps from a fresh clone, findings, how the benchmarking works, limitations).
 Phase 6: the 2–3 minute demo video (product.md §12).

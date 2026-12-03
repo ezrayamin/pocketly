@@ -184,13 +184,14 @@ the offline and always-fail modes hold the connection down.
 Checked on 2026-12-04 in the iOS Simulator (iPhone 16 Pro, iOS 18.6) on `kmpCore`, with the Kotlin
 framework rebuilt from `main`: the full run in a Debug build, then a shorter pass in a Release build
 of the merged fixes. There is no iPhone, so anything that needs real hardware is listed under
-"Not tested on iOS". The app needs iOS 16 or later, which VisionKit's scanner needs anyway.
+"Not tested on iOS". The minimum is iOS 16.0, which VisionKit's scanner needs anyway.
 
 **Works on iOS (simulator):**
 
 - **Release build:** Hermes bytecode bundle, optimized Kotlin framework, developer menu on (the demo
   build). Checked: reinstall → onboarding (phone, demo OTP, PIN), the biometric offer, Send, relaunch
-  → PIN unlock, Invest on simulated prices, and the Pay screen.
+  → PIN unlock, Invest on simulated prices, and the Pay screen. Top-Up, QR Pay, My QR and
+  notifications ran in the Debug build only.
 - **Slices 6–8 on `kmpCore` (Debug):**
   - Send: recent recipients, review, PIN, result.
   - An incoming transfer: banner, balance, notification list, transaction detail; the badge clears.
@@ -223,8 +224,9 @@ of the merged fixes. There is no iPhone, so anything that needs real hardware is
   - The Pay screen's header sat under the status bar when opened from the tab bar.
   - iOS showed Android wording ("fingerprint", "face"). It now says Face ID and Touch ID, and the
     review caption mentions biometrics only when they're on.
-  - The biometric buttons always showed a fingerprint. They now show a face for Face ID (and face
-    unlock on Android).
+  - The biometric buttons always showed a fingerprint. They now show a face for Face ID. Android
+    keeps the fingerprint: `jsCore`'s library doesn't name the sensor there, and `kmpCore` reports a
+    face only on a phone whose single biometric is face and strong enough to sign.
   - The minimum was iOS 15.1, so on iOS 15 Pay could only say that scanning needs iOS 16. That path
     never ran anywhere; the minimum is now iOS 16.
 
@@ -243,8 +245,6 @@ of the merged fixes. There is no iPhone, so anything that needs real hardware is
 - **Live prices:** the Binance feed couldn't connect from this machine (TLS proxy). Invest showed
   "Reconnecting…", so it was checked on simulated prices.
 - **`jsCore` on iOS for slices 6–8:** only `kmpCore` ran (one core is installed at a time).
-- **Release build:** only the shorter pass above. Top-Up, QR Pay, My QR and notifications ran in
-  Debug only.
 
 ## Known issues
 
