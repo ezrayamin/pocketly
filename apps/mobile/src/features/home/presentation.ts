@@ -1,4 +1,5 @@
 import type { Category, Transaction, TransactionStatus, TransactionType } from '@pocketly/core-contract';
+import { personAvatarColors } from '../../theme/tokens';
 
 /**
  * Display mapping only: labels, tones and dates. Amounts are formatted by the core
@@ -121,12 +122,11 @@ export function localMonth(ms: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-/** Stable pastel-ish avatar color per counterparty id. */
-const AVATAR_COLORS = ['#3B5BDB', '#7048E8', '#0CA678', '#E8590C', '#C2255C', '#1098AD', '#5C940D', '#AE3EC9'];
+/** A stable avatar color per counterparty id (white initials on it; tokens.ts personAvatarColors). */
 export function avatarColor(id: string): string {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+  return personAvatarColors[Math.abs(h) % personAvatarColors.length];
 }
 
 export function initials(name: string): string {

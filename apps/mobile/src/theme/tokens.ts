@@ -90,6 +90,19 @@ export const lightColors: Palette = {
 
 export const palettes: Record<Scheme, Palette> = { dark: darkColors, light: lightColors };
 
+/**
+ * Invest market icons, in market order (BTC, ETH, BNB, SOL, PAXG, BCH, LTC, AAVE, LINK, AVAX): each
+ * brand's color with its lightness moved until the letter is at least 4.5:1 on the icon's 15% tint
+ * of itself over the surface or the background (Theme.test). Lighter in dark, darker in light.
+ */
+export const marketAvatarColors: Record<Scheme, readonly string[]> = {
+  dark: ['#F7931A', '#748DEC', '#F3BA2F', '#14F195', '#D4AF37', '#8DC351', '#BFBBBB', '#C778B4', '#7090E6', '#EC6364'],
+  light: ['#8F5105', '#2A50E2', '#7D5B07', '#076D42', '#755F19', '#4A6B25', '#655F5F', '#984084', '#2555D5', '#BC1718'],
+};
+
+/** People avatars: white initials on the fill, at least 4.5:1, the same in both themes (Theme.test). */
+export const personAvatarColors: readonly string[] = ['#3B5BDB', '#7048E8', '#0A8560', '#C84D0A', '#C2255C', '#0D7F91', '#50810B', '#AE3EC9'];
+
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 } as const;
 
 export const radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
