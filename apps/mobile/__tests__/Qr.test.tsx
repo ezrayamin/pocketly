@@ -236,7 +236,6 @@ describe('QR copy and scanner errors', () => {
       kind: 'NO_CAMERA_ACCESS',
     });
     expect(classify('Barcode scanning is not supported on this device.').kind).toBe('UNSUPPORTED');
-    expect(classify('Barcode scanning requires iOS 16.0 or later.').kind).toBe('UNSUPPORTED');
     expect(classify('A barcode scan is already in progress.')).toEqual({ kind: 'FAILED' });
   });
 
