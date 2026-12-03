@@ -1,11 +1,19 @@
+import { Platform } from 'react-native';
 import type { BiometricKind, BiometricPromptText, BiometricUnlockOutcome } from '@pocketly/core-contract';
 
 export function capitalized(text: string): string {
   return text.length === 0 ? text : text[0].toUpperCase() + text.slice(1);
 }
 
-/** "fingerprint", "face" or "biometrics": what the user calls the sensor. */
-export function biometricNoun(kind: BiometricKind | undefined): string {
+/**
+ * What the user calls the sensor: on iOS "Face ID" or "Touch ID" (Apple's names, the ones in the
+ * system prompt and Settings), on Android "fingerprint" or "face"; "biometrics" otherwise.
+ */
+export function biometricNoun(kind: BiometricKind | undefined, os: string = Platform.OS): string {
+  if (os === 'ios') {
+    if (kind === 'FACE') return 'Face ID';
+    if (kind === 'FINGERPRINT') return 'Touch ID';
+  }
   if (kind === 'FINGERPRINT') return 'fingerprint';
   if (kind === 'FACE') return 'face';
   return 'biometrics';

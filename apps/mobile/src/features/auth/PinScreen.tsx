@@ -1,8 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { BiometricKind } from '@pocketly/core-contract';
 import { useSecureScreen } from '@pocketly/native-secure-screen';
-import { Fingerprint, LockKeyhole, ShieldCheck, TriangleAlert } from '../../components/icons';
+import { LockKeyhole, ShieldCheck, TriangleAlert } from '../../components/icons';
+import { BiometricIcon } from '../../components/BiometricIcon';
 import { radius, spacing, type } from '../../theme/tokens';
 import { PinDots, PinPad, type PinPadAction } from './PinPad';
 import { FitScroll } from '../../components/FitScroll';
@@ -41,8 +43,8 @@ export function PinScreen(props: {
   onErase: () => void;
   /** Bottom-left key, e.g. "Forgot PIN?". */
   action?: PinPadAction;
-  /** The full-width button above the keypad, e.g. "Unlock with fingerprint". */
-  biometricAction?: PinPadAction;
+  /** The full-width button above the keypad, e.g. "Unlock with Face ID"; `kind` picks its icon. */
+  biometricAction?: PinPadAction & { kind?: BiometricKind };
   testID: string;
 }) {
   const styles = useStyles();
@@ -83,7 +85,7 @@ export function PinScreen(props: {
               accessibilityRole="button"
               testID={props.biometricAction.testID}
             >
-              <Fingerprint color={colors.primary} size={22} />
+              <BiometricIcon kind={props.biometricAction.kind} color={colors.primary} size={22} />
               <Text style={styles.biometricText} maxFontSizeMultiplier={FONT_CAP.control}>
                 {props.biometricAction.label}
               </Text>

@@ -33,6 +33,7 @@ export { default as Inbox } from 'lucide-react-native/icons/inbox';
 export { default as Landmark } from 'lucide-react-native/icons/landmark';
 export { default as LockKeyhole } from 'lucide-react-native/icons/lock-keyhole';
 export { default as QrCode } from 'lucide-react-native/icons/qr-code';
+export { default as ScanFace } from 'lucide-react-native/icons/scan-face';
 export { default as RefreshCw } from 'lucide-react-native/icons/refresh-cw';
 export { default as ScanLine } from 'lucide-react-native/icons/scan-line';
 export { default as Search } from 'lucide-react-native/icons/search';

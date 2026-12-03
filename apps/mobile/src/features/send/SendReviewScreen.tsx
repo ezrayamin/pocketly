@@ -13,7 +13,7 @@ import { toUserError } from '../errors';
 import { PrimaryButton, ProcessingView, SendHeader, Summary, TextButton, useSendStyles } from './components';
 import type { Payment } from './payment';
 import { paymentPrompt } from './payment';
-import { biometricFallbackNotice } from './sendCopy';
+import { biometricFallbackNotice, confirmCaption } from './sendCopy';
 import { useConfirmTransfer } from './useConfirmTransfer';
 import { ThemedStatusBar, makeStyles } from '../../theme/theme';
 import { FONT_CAP } from '../../theme/scale';
@@ -93,7 +93,9 @@ export function SendReviewScreen({ navigation, route }: Props) {
             {error}
           </Text>
         )}
-        <Text style={sendStyles.caption}>Nothing is sent until you confirm with your fingerprint or PIN.</Text>
+        <Text style={sendStyles.caption} testID="review-caption">
+          {confirmCaption('sent', biometrics)}
+        </Text>
         <View style={sendStyles.footer}>
           <PrimaryButton label="Confirm and send" onPress={onConfirm} busy={sending} testID="review-confirm" />
           <TextButton label="Edit amount" onPress={() => navigation.goBack()} testID="review-edit" accent />

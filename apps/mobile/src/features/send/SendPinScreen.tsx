@@ -98,7 +98,7 @@ export function SendPinScreen({ navigation, route }: Props) {
         action={{ label: 'Cancel', onPress: () => navigation.goBack(), testID: 'send-pin-cancel' }}
         biometricAction={
           biometrics?.enabled && biometrics.available
-            ? { label: `Use ${biometricNoun(biometrics.kind)}`, onPress: useBiometrics, testID: 'send-pin-biometric' }
+            ? { label: `Use ${biometricNoun(biometrics.kind)}`, onPress: useBiometrics, testID: 'send-pin-biometric', kind: biometrics.kind }
             : undefined
         }
       />

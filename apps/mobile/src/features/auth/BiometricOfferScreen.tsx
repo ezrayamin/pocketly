@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { BiometricKind } from '@pocketly/core-contract';
-import { Fingerprint, Grid3x3, LockKeyhole, ShieldCheck, Zap } from '../../components/icons';
+import { Grid3x3, LockKeyhole, ShieldCheck, Zap } from '../../components/icons';
+import { BiometricIcon } from '../../components/BiometricIcon';
 import { core } from '../../core';
 import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError } from '../errors';
@@ -66,7 +67,7 @@ export function BiometricOfferScreen({
         <View style={styles.top}>
           <View style={styles.ring}>
             <View style={styles.ringInner}>
-              <Fingerprint color={colors.primary} size={44} />
+              <BiometricIcon kind={kind} color={colors.primary} size={44} />
             </View>
             <View style={styles.lock}>
               <LockKeyhole color={colors.onPrimary} size={14} />
@@ -118,7 +119,7 @@ export function BiometricOfferScreen({
               <ActivityIndicator color={colors.onPrimary} />
             ) : (
               <>
-                <Fingerprint color={colors.onPrimary} size={18} />
+                <BiometricIcon kind={kind} color={colors.onPrimary} size={18} />
                 <Text style={styles.primaryText} maxFontSizeMultiplier={FONT_CAP.control}>
                   Turn on {noun} unlock
                 </Text>
