@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { toCoreError } from '@pocketly/core-contract';
 import { CircleAlert, ScanLine } from '../../components/icons';
@@ -30,6 +30,9 @@ export function QrScanScreen({ navigation, route }: Props) {
   const sendStyles = useSendStyles();
   const styles = useStyles();
   const { colors } = useTheme();
+  // A fullScreenModal on iOS: the native SafeAreaView can measure zero insets here (the header ended
+  // up under the status bar), so the screen pads itself with the window's insets.
+  const insets = useSafeAreaInsets();
   const handedIn = route.params?.code;
   const [phase, setPhase] = useState<Phase>({ kind: handedIn !== undefined ? 'RESOLVING' : 'SCANNING' });
   const started = useRef(false);
@@ -92,7 +95,7 @@ export function QrScanScreen({ navigation, route }: Props) {
   }, [handedIn, handle, scan]);
 
   return (
-    <SafeAreaView style={sendStyles.root} edges={['top', 'bottom']} testID="qr-scan">
+    <View style={[sendStyles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]} testID="qr-scan">
       <ThemedStatusBar />
       <SendHeader onBack={() => navigation.goBack()} backLabel="Close" title="Pay" />
       <View style={styles.body}>
@@ -130,7 +133,7 @@ export function QrScanScreen({ navigation, route }: Props) {
           <TextButton label="Close" onPress={() => navigation.goBack()} testID="qr-scan-close" />
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
