@@ -9,6 +9,7 @@ import { PIN_LOCKOUT_MS, PIN_MAX_ATTEMPTS } from '@pocketly/core-contract';
 import { useSecureScreen } from '@pocketly/native-secure-screen';
 import { verifyTestPhone } from '@pocketly/core-contract/src/testing/onboarding';
 import App from '../App';
+import { BiometricIcon } from '../src/components/BiometricIcon';
 import { core } from '../src/core';
 
 /** Slice 5 steps 2–3: PIN creation, unlock and the app-lock lifecycle through the real jsCore. */
@@ -460,6 +461,7 @@ describe('biometric unlock (FR-AUTH-04)', () => {
     expect(has(tree, 'unlock')).toBe(true);
     expect(has(tree, 'pin-message')).toBe(false);
     expect(tree.root.findAll((n) => n.props.children === 'Unlock with Touch ID').length).toBeGreaterThan(0);
+    expect(has(tree, 'biometric-icon-fingerprint')).toBe(true);
     await press(tree, 'pin-use-biometrics');
     await until(tree, () => has(tree, 'balance'));
     tree.unmount();
@@ -569,5 +571,24 @@ describe('biometric unlock (FR-AUTH-04)', () => {
     expect(biometrics.__scans).toEqual([]); // the CANCEL scan was used: the prompt was shown
     appState.mockRestore();
     tree.unmount();
+  });
+});
+
+describe('BiometricIcon', () => {
+  it('shows a face for Face ID / face unlock and a fingerprint otherwise', async () => {
+    const ids = async (kind?: 'FACE' | 'FINGERPRINT' | 'OTHER') => {
+      let tree!: ReactTestRenderer.ReactTestRenderer;
+      await ReactTestRenderer.act(async () => {
+        tree = ReactTestRenderer.create(<BiometricIcon kind={kind} color="#000" size={18} />);
+      });
+      const found = tree.root.findAll((n) => typeof n.props.testID === 'string' && n.props.testID.startsWith('biometric-icon-'));
+      const id = found.map((n) => n.props.testID as string)[0];
+      tree.unmount();
+      return id;
+    };
+    expect(await ids('FACE')).toBe('biometric-icon-face');
+    expect(await ids('FINGERPRINT')).toBe('biometric-icon-fingerprint');
+    expect(await ids('OTHER')).toBe('biometric-icon-fingerprint');
+    expect(await ids(undefined)).toBe('biometric-icon-fingerprint');
   });
 });

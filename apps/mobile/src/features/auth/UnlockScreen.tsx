@@ -161,7 +161,7 @@ export function UnlockScreen({
         locked={locked || scanning}
         biometricAction={
           biometricOn && !busy && !scanning
-            ? { label: `Unlock with ${biometricNoun(biometric?.kind)}`, onPress: scanBiometrics, testID: 'pin-use-biometrics' }
+            ? { label: `Unlock with ${biometricNoun(biometric?.kind)}`, onPress: scanBiometrics, testID: 'pin-use-biometrics', kind: biometric?.kind }
             : undefined
         }
         shakeToken={shakeToken}
