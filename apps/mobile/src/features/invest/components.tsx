@@ -3,16 +3,15 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import type { PriceCandle } from '@pocketly/core-contract';
 import type { LucideIcon } from '../../components/icons';
-import { radius, spacing, type Palette } from '../../theme/tokens';
+import { marketAvatarColors, radius, spacing, type Palette } from '../../theme/tokens';
 import { makeStyles, useTheme } from '../../theme/theme';
 import { FONT_CAP } from '../../theme/scale';
 
 /** A lettered circle per market: no exchange or asset logos (ADR-0019 §1). */
-const AVATAR_COLORS = ['#F7931A', '#627EEA', '#F3BA2F', '#14F195', '#D4AF37', '#8DC351', '#BFBBBB', '#B6509E', '#2A5ADA', '#E84142'];
-
 export function MarketAvatar({ code, index, size = 36 }: { code: string; index: number; size?: number }) {
   const styles = useStyles();
-  const color = AVATAR_COLORS[index % AVATAR_COLORS.length];
+  const palette = marketAvatarColors[useTheme().scheme];
+  const color = palette[index % palette.length];
   return (
     // Decorative, like the people avatars: the name is always beside it.
     <View

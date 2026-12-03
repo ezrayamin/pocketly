@@ -32,8 +32,11 @@ yet". The audit found:
    - Amber, red and the muted grays are darkened the same way. Values in `tokens.ts`.
    - The colors that were hard-coded (balance gradient, card border, chip and track overlays)
      became tokens, so neither theme has a literal color outside `tokens.ts`. The exceptions are
-     colors that mean the same in both themes: the QR code (black on white, for scanners), the
-     avatar and market-logo colors (white letters on a saturated fill), and shadows.
+     colors that mean the same in both themes: the QR code (black on white, for scanners) and
+     shadows. The avatar and market-icon colors started here as exceptions too; since M5 they're in
+     `tokens.ts` with contrast tests: people avatars (`personAvatarColors`, white initials, one set)
+     and Invest market icons (`marketAvatarColors`, a lighter and a darker set, because the letter
+     sits on a 15% tint of its own color over the theme's surface).
 3. **Styles are built once per theme, not per render.** `makeStyles((colors) => ({ … }))`
    replaces module-level `StyleSheet.create` and returns a `useStyles()` hook. It creates each
    theme's sheet the first time that theme is used and caches it. Components read colors for

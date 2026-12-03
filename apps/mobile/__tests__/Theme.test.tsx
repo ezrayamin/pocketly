@@ -9,7 +9,7 @@ import React from 'react';
 import { StatusBar, Text, useColorScheme } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import { ThemeProvider, ThemedStatusBar, makeStyles, useTheme } from '../src/theme/theme';
-import { darkColors, lightColors, palettes, type Palette, type Scheme } from '../src/theme/tokens';
+import { darkColors, lightColors, marketAvatarColors, palettes, personAvatarColors, type Palette, type Scheme } from '../src/theme/tokens';
 
 type Rgb = [number, number, number];
 
@@ -80,6 +80,26 @@ describe.each(['dark', 'light'] as Scheme[])('%s palette', (scheme) => {
   test.each(pairs(c))('%s meets WCAG AA (4.5:1)', (_name, fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(AA_TEXT);
   });
+});
+
+/** `color` at the icon circle's 15% (0x26) opacity, as rgba. */
+function tint(color: string): string {
+  const { rgb } = parse(color);
+  return `rgba(${rgb.join(', ')}, ${0x26 / 255})`;
+}
+
+describe.each(['dark', 'light'] as Scheme[])('%s Invest market icons', (scheme) => {
+  const c = palettes[scheme];
+  test.each(marketAvatarColors[scheme].map((color, i) => [i, color]))(
+    'icon %i (%s): the letter is 4.5:1 on its tint, over the surface and the background',
+    (_i, color) => {
+      for (const under of [c.surface, c.background]) expect(contrast(color, over(tint(color), under))).toBeGreaterThanOrEqual(AA_TEXT);
+    },
+  );
+});
+
+test.each(personAvatarColors.map((color) => [color]))('person avatar %s: white initials are 4.5:1', (color) => {
+  expect(contrast('#FFFFFF', color)).toBeGreaterThanOrEqual(AA_TEXT);
 });
 
 test('both palettes define the same tokens', () => {
