@@ -9,7 +9,7 @@ import type { PriceStats } from '@pocketly/core-contract';
 import { AppHeader } from '../../components/AppHeader';
 import { NoticeBanner } from '../../components/NoticeBanner';
 import { TAB_BAR_HEIGHT } from '../../components/TabBar';
-import { Bell, ShoppingBag, WifiOff, Zap } from '../../components/icons';
+import { ArrowDown, ArrowUp, Bell, ShoppingBag, WifiOff, Zap } from '../../components/icons';
 import type { RootStackParamList } from '../../navigation';
 import { radius, spacing, type } from '../../theme/tokens';
 import { ComingSoonButton, MarketAvatar, Sparkline } from './components';
@@ -18,6 +18,7 @@ import { useInvest } from './InvestProvider';
 import { priceStore, useMarketPrice } from './priceStore';
 import { ThemedStatusBar, makeStyles, useTheme } from '../../theme/theme';
 import { FONT_CAP, useLargeText } from '../../theme/scale';
+import { useReducedMotion } from '../../theme/motion';
 
 /**
  * F10 Invest tab (FR-INV-01, FR-INV-03; design: "Live Market Stream"): the ten markets with a
@@ -57,7 +58,7 @@ function RowIdentity({ code, name, index, stale }: { code: string; name: string;
 /** The lighter rendering (ADR-0021): the identity skips the batch's re-render. */
 const MemoRowIdentity = memo(RowIdentity);
 
-const MarketRow = memo(function MarketRow({
+export const MarketRow = memo(function MarketRow({
   code,
   name,
   index,
@@ -82,16 +83,24 @@ const MarketRow = memo(function MarketRow({
   const flash = useRef(new Animated.Value(0)).current;
   const previous = useRef<number | undefined>(undefined);
   const up = useRef(true);
+  const lastTick = useRef<'up' | 'down' | undefined>(undefined);
+  const reducedMotion = useReducedMotion();
+  // NFR-A11Y-03: the last tick's direction as a shape, not only the flash's color. Worked out in
+  // render from the previous price, so the arrow comes with the new price and costs no extra render.
+  if (price !== undefined && previous.current !== undefined && price !== previous.current) {
+    lastTick.current = price > previous.current ? 'up' : 'down';
+  }
   useEffect(() => {
     if (price === undefined) return;
-    if (previous.current !== undefined && price !== previous.current) {
-      up.current = price > previous.current;
+    if (previous.current !== undefined && price !== previous.current) up.current = price > previous.current;
+    // No flash with reduced motion: the new price and the arrow show the change.
+    if (previous.current !== undefined && price !== previous.current && !reducedMotion) {
       flash.setValue(1);
       // FR-INV-01: the flash runs on the UI thread (native driver); JS only starts it.
       Animated.timing(flash, { toValue: 0, duration: 450, useNativeDriver: true }).start();
     }
     previous.current = price;
-  }, [price, flash]);
+  }, [price, flash, reducedMotion]);
 
   const shown = price ?? stats?.last;
   const change = stats && shown !== undefined ? changeBps(stats.open, shown) : undefined;
@@ -113,9 +122,16 @@ const MarketRow = memo(function MarketRow({
       {/* ADR-0024: at large text sizes the decorative sparkline gives its width to the name and price. */}
       {!large && <Sparkline closes={spark ?? []} live={price} up={positive} />}
       <View style={styles.prices}>
-        <Text style={[styles.price, stale && styles.stale]} testID={`invest-price-${code}`}>
-          {shown !== undefined ? formatUsdt(shown) : '—'}
-        </Text>
+        <View style={styles.priceLine}>
+          {lastTick.current && (
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID={`invest-tick-${code}-${lastTick.current}`}>
+              {lastTick.current === 'up' ? <ArrowUp color={colors.primary} size={12} strokeWidth={3} /> : <ArrowDown color={colors.danger} size={12} strokeWidth={3} />}
+            </View>
+          )}
+          <Text style={[styles.price, stale && styles.stale]} testID={`invest-price-${code}`}>
+            {shown !== undefined ? formatUsdt(shown) : '—'}
+          </Text>
+        </View>
         {change !== undefined ? (
           <Text style={[styles.change, { color: positive ? colors.primary : colors.danger, backgroundColor: positive ? colors.primaryDim : colors.dangerDim }]}>
             {formatBps(change)}
@@ -340,6 +356,7 @@ const useStyles = makeStyles((colors) => ({
   dot: { width: 6, height: 6, borderRadius: 3 },
   name: { color: colors.textSecondary, fontSize: 12 },
   prices: { alignItems: 'flex-end', gap: 4, minWidth: 92 },
+  priceLine: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   price: { color: colors.textPrimary, fontWeight: '700', fontSize: 15, ...mono },
   stale: { color: colors.textMuted },
   change: { fontSize: 11, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.sm, overflow: 'hidden', ...mono },

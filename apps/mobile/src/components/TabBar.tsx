@@ -43,6 +43,8 @@ export function TabBar({ active, onSelect }: { active: TabKey; onSelect: (tab: T
               accessibilityHint={enabled ? undefined : 'Coming soon'}
               testID={`tab-${key}`}
             >
+              {/* NFR-A11Y-03: the active tab is marked by more than its color: a bar at the top edge. */}
+              {selected && !isPay && <View style={styles.indicator} testID={`tab-${key}-indicator`} />}
               {isPay ? (
                 <View style={styles.payButton}>
                   <Icon color={colors.onPrimary} size={24} />
@@ -82,6 +84,8 @@ const useStyles = makeStyles((colors) => ({
   tab: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   label: { color: colors.textSecondary, fontSize: 11, fontWeight: '600' },
   labelActive: { color: colors.primary },
+  // Absolute, so the bar's height (TAB_BAR_HEIGHT, which screens pad by) doesn't change.
+  indicator: { position: 'absolute', top: -10, width: 20, height: 3, borderRadius: 2, backgroundColor: colors.primary },
   payButton: {
     width: 54,
     height: 54,
