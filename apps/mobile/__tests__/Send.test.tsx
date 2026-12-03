@@ -8,7 +8,8 @@ import { CoreError, LIVE_DATASET, NETWORK_NORMAL } from '@pocketly/core-contract
 import { verifyTestPhone } from '@pocketly/core-contract/src/testing/onboarding';
 import App from '../App';
 import { core } from '../src/core';
-import { amountMessage, canOfferMax, resultCopy } from '../src/features/send/sendCopy';
+import { biometricNoun } from '../src/features/auth/biometricCopy';
+import { amountMessage, canOfferMax, confirmCaption, resultCopy } from '../src/features/send/sendCopy';
 
 /** Slice 6 (F5): the Send flow through the real jsCore, Home → recipient → amount → review → PIN → result. */
 const PIN = '482915';
@@ -90,6 +91,7 @@ describe('Send flow (F5, jsCore)', () => {
     expect(text(tree, 'review-amount')).toBe('$150.00');
     expect(text(tree, 'review-fee')).toBe('Free');
     expect(text(tree, 'review-balance-after')).toBe('$14,440.85');
+    expect(text(tree, 'review-caption')).toBe('Nothing is sent until you confirm with your PIN.');
 
     await press(tree, 'review-confirm'); // biometrics are off: straight to the PIN
     await until(tree, () => has(tree, 'send-pin'));
@@ -258,5 +260,21 @@ describe('send copy', () => {
       message: "Your balance isn't enough for this transfer.",
     });
     expect(resultCopy({ id: 'x', state: 'PENDING', auth: 'OK' }).title).toBe('Still processing');
+  });
+
+  it('names the sensor the way the platform does (Face ID / Touch ID on iOS)', () => {
+    expect(biometricNoun('FACE', 'ios')).toBe('Face ID');
+    expect(biometricNoun('FINGERPRINT', 'ios')).toBe('Touch ID');
+    expect(biometricNoun('FACE', 'android')).toBe('face');
+    expect(biometricNoun('FINGERPRINT', 'android')).toBe('fingerprint');
+    expect(biometricNoun(undefined, 'ios')).toBe('biometrics');
+  });
+
+  it('the review caption names biometrics only when they will be asked for', () => {
+    const on = { available: true, enabled: true, kind: 'FINGERPRINT' as const };
+    expect(confirmCaption('sent', on)).toBe(`Nothing is sent until you confirm with your ${biometricNoun('FINGERPRINT')} or PIN.`);
+    expect(confirmCaption('paid', { ...on, enabled: false })).toBe('Nothing is paid until you confirm with your PIN.');
+    expect(confirmCaption('sent', { ...on, available: false })).toBe('Nothing is sent until you confirm with your PIN.');
+    expect(confirmCaption('paid', null)).toBe('Nothing is paid until you confirm with your PIN.');
   });
 });

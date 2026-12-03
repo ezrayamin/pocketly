@@ -1,6 +1,7 @@
 import type {
   AmountCheck,
   BiometricKind,
+  BiometricStatus,
   TransferAuthOutcome,
   TransferDraft,
   TransferResult,
@@ -42,6 +43,15 @@ export function canOfferMax(check: AmountCheck, draft: Limits): boolean {
     (check.reason === 'INSUFFICIENT_FUNDS' || check.reason === 'DAILY_LIMIT_EXCEEDED') &&
     draft.maxAmount >= draft.minAmount
   );
+}
+
+/**
+ * The review screen's line above the buttons: how the payment will be confirmed. While the
+ * biometric status is still loading, or with biometrics off or unavailable, it's the PIN.
+ */
+export function confirmCaption(action: 'sent' | 'paid', biometrics: BiometricStatus | null): string {
+  const how = biometrics?.enabled && biometrics.available ? `${biometricNoun(biometrics.kind)} or PIN` : 'PIN';
+  return `Nothing is ${action} until you confirm with your ${how}.`;
 }
 
 /** The PIN screen's line after a biometric attempt that didn't approve the transfer. null: nothing to explain. */

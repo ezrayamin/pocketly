@@ -9,7 +9,7 @@ import { radius, spacing } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { PrimaryButton, ProcessingView, SendHeader, Summary, TextButton, useSendStyles } from '../send/components';
 import { paymentPrompt, type Payment } from '../send/payment';
-import { biometricFallbackNotice } from '../send/sendCopy';
+import { biometricFallbackNotice, confirmCaption } from '../send/sendCopy';
 import { useConfirmTransfer } from '../send/useConfirmTransfer';
 import { ThemedStatusBar, makeStyles } from '../../theme/theme';
 import { FONT_CAP } from '../../theme/scale';
@@ -80,7 +80,9 @@ export function QrReviewScreen({ navigation, route }: Props) {
             {error}
           </Text>
         )}
-        <Text style={sendStyles.caption}>Nothing is paid until you confirm with your fingerprint or PIN.</Text>
+        <Text style={sendStyles.caption} testID="review-caption">
+          {confirmCaption('paid', biometrics)}
+        </Text>
         <View style={sendStyles.footer}>
           <PrimaryButton label={`Pay ${amount}`} onPress={onConfirm} busy={sending} testID="qr-review-confirm" />
           <TextButton label="Cancel" onPress={() => navigation.popToTop()} testID="qr-review-cancel" />

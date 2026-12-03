@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { BiometricStatus } from '@pocketly/core-contract';
@@ -24,7 +24,10 @@ const TAP_WINDOW_MS = 3_000;
 
 const UNAVAILABLE: Record<NonNullable<BiometricStatus['reason']>, string> = {
   NO_HARDWARE: "This phone doesn't have a sensor Pocketly can use.",
-  NOT_ENROLLED: "Set up a fingerprint or face in your phone's settings first.",
+  NOT_ENROLLED:
+    Platform.OS === 'ios'
+      ? 'Set up Face ID or Touch ID in Settings first.'
+      : "Set up a fingerprint or face in your phone's settings first.",
   NOT_STRONG: "This phone's sensor isn't secure enough to protect your wallet.",
   TEMPORARILY_UNAVAILABLE: "The sensor isn't available right now.",
 };

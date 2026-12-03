@@ -452,14 +452,14 @@ describe('biometric unlock (FR-AUTH-04)', () => {
     tree.unmount();
   });
 
-  it('cancelling the prompt shows the keypad and an "Unlock with fingerprint" button that tries again', async () => {
+  it('cancelling the prompt shows the keypad and an "Unlock with Touch ID" button that tries again (Jest runs as iOS)', async () => {
     await setUpWithBiometrics();
     biometrics.__scans.push('CANCEL');
     const tree = await launch();
     await until(tree, () => has(tree, 'pin-use-biometrics'));
     expect(has(tree, 'unlock')).toBe(true);
     expect(has(tree, 'pin-message')).toBe(false);
-    expect(tree.root.findAll((n) => n.props.children === 'Unlock with fingerprint').length).toBeGreaterThan(0);
+    expect(tree.root.findAll((n) => n.props.children === 'Unlock with Touch ID').length).toBeGreaterThan(0);
     await press(tree, 'pin-use-biometrics');
     await until(tree, () => has(tree, 'balance'));
     tree.unmount();
@@ -519,9 +519,9 @@ describe('biometric unlock (FR-AUTH-04)', () => {
     await press(tree, 'tab-profile');
     await until(tree, () => has(tree, 'profile-biometric-switch'));
     const sw = tree.root.findAll((n) => n.props.testID === 'profile-biometric-switch' && n.props.onValueChange)[0];
-    expect(sw.props.accessibilityLabel).toMatch(/^Unlock with \w+$/); // the row's own words, not "Biometrics unlock"
+    expect(sw.props.accessibilityLabel).toMatch(/^Unlock with [\w ]+$/); // the row's own words, not "Biometrics unlock"
     expect(sw.props.disabled).toBe(true);
-    expect(sw.props.accessibilityHint).toMatch(/settings/);
+    expect(sw.props.accessibilityHint).toMatch(/settings/i);
     tree.unmount();
   });
 
