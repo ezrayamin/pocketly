@@ -2,7 +2,8 @@
 # The dev link makes the fake server fail, then lets the retry through.
 #   maestro test -e APP_ID=com.pocketly.js -e PIN=482915 apps/mobile/e2e/transfer-failure-retry.yaml
 # Maestro 2.11's driver dies on the vivo V2538 (benchmarking.md §5 note); there the same
-# checks were run with adb input (2026-10-17). This flow is for devices where Maestro works.
+# checks were run with adb input (2026-10-17). This flow is for devices where Maestro works;
+# CI runs it on an emulator (.github/workflows/e2e-android.yml).
 appId: ${APP_ID}
 ---
 - stopApp
@@ -14,6 +15,10 @@ appId: ${APP_ID}
       pocketly.transactionCount: 200
       pocketly.network.mode: ALWAYS_FAIL
       pocketly.network.failureRatePercent: 0
+- extendedWaitUntil:
+    visible:
+      id: "balance"
+    timeout: 30000
 - tapOn:
     id: "quick-send"
 - tapOn:
@@ -28,10 +33,14 @@ appId: ${APP_ID}
     id: "review-confirm"
 - runFlow:
     file: enter-pin.yaml
-- assertVisible: "Transfer didn't go through"
+- extendedWaitUntil:
+    visible: "Transfer didn't go through"
+    timeout: 30000
 - assertVisible: "Trying again is safe. You won't be charged twice."
 - openLink: "pocketly://dev/network?mode=NORMAL"
 - tapOn:
     id: "result-retry"
-- assertVisible:
-    id: "send-result-success"
+- extendedWaitUntil:
+    visible:
+      id: "send-result-success"
+    timeout: 30000

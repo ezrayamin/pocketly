@@ -1,5 +1,10 @@
 name: CI
 
+# A new push to a PR cancels its older run (minutes); runs on main always finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   pull_request:
   push:

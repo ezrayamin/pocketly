@@ -252,7 +252,7 @@ run by the JVM tests. SQLDelight's generated code is excluded. `androidMain`/`io
 | NFR-TEST-01 | Done | `domain/` 98.1% lines (table above) | Phase 3: report in CI |
 | NFR-TEST-02 | Done | Shared module 95.1% lines | Phase 3: report in CI |
 | NFR-TEST-03 | Done | State machine (state-machine.json, both cores), idempotency (transferServer, transfer/topup fixtures), money (money.json) | |
-| NFR-TEST-04 | Partial | 9 Maestro flows written (transfer success, transfer failure + retry, top-up ×2, QR ×2, My QR, notification, enter PIN), **never run**. **Onboarding and offline Home not written.** They need perf builds (launch arguments) | Phase 3 |
+| NFR-TEST-04 | Partial | The 4 required flows run on an Android emulator in CI (`e2e-android.yml`, perf builds; kmpCore on PRs, both builds on `main`): `onboarding.yaml` and `offline-home.yaml` (new in Phase 3), `transfer-success.yaml`, `transfer-failure-retry.yaml`, all in `apps/mobile/e2e/`. Offline is the developer simulator's mode: the backend is in-process, so the device's connectivity doesn't change Home. The other 7 flows still haven't run | Done once the first CI run passes |
 | NFR-TEST-05 | Partial | CI: typecheck, SQL check, Jest, JVM tests, Android release builds of both flavors, release-clean. **No lint step, no iOS build** | Phase 3 |
 
 ## Definition of Done (§6) for slices 7 and 8

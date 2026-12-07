@@ -1,0 +1,56 @@
+# NFR-TEST-04: onboarding (F1, ADR-0013): phone, OTP, a PIN entered twice, the biometric offer if
+# the device shows one, then Home. Starts from a cleared app; any build of either core. The PIN
+# is Pocketly's in-app test PIN, which later flows unlock with.
+#   maestro test -e APP_ID=com.pocketly.kmp -e PIN=482915 apps/mobile/e2e/onboarding.yaml
+# CI runs it on an emulator first (.github/workflows/e2e-android.yml).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-phone"
+    timeout: 30000
+- runFlow:
+    file: type-digits.yaml
+    env:
+      DIGITS: "081234567890" # +62 812-3456-7890, as people type it
+- tapOn:
+    id: "phone-send"
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-otp"
+    timeout: 15000
+- runFlow:
+    file: type-digits.yaml
+    env:
+      DIGITS: "123456" # the fake server's code (FAKE_OTP_CODE)
+- tapOn:
+    id: "otp-verify"
+- extendedWaitUntil:
+    visible: "Set up your PIN"
+    timeout: 15000
+- runFlow:
+    file: enter-pin.yaml
+- extendedWaitUntil:
+    visible: "Confirm your PIN"
+    timeout: 15000
+- runFlow:
+    file: enter-pin.yaml
+# PBKDF2 runs once the PIN is confirmed: slow on an emulator.
+- extendedWaitUntil:
+    notVisible:
+      id: "create-pin"
+    timeout: 60000
+# Offered only where biometrics can be used (an emulator usually has none enrolled).
+- runFlow:
+    when:
+      visible:
+        id: "biometric-offer"
+    commands:
+      - tapOn:
+          id: "biometric-offer-skip"
+- extendedWaitUntil:
+    visible:
+      id: "balance"
+    timeout: 30000

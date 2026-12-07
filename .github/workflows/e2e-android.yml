@@ -1,0 +1,103 @@
+name: E2E (Android emulator)
+
+# NFR-TEST-04: the Maestro flows (onboarding, transfer success, transfer failure + retry, offline
+# Home, plus BM-01's smoke flow) on perf builds, on an emulator. Emulators run in CI only.
+# PRs run one build to save minutes; main and manual runs (Actions → Run workflow, any branch)
+# run both unless one is picked.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      flavors:
+        description: Builds to run
+        type: choice
+        options: [both, kmpCore, jsCore]
+        default: both
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels its older run; runs on main always finish.
+concurrency:
+  group: e2e-android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  API_LEVEL: 34
+  # Pinned Maestro; the checksum is the release asset's sha256 as GitHub records it.
+  MAESTRO_VERSION: 2.12.1
+  MAESTRO_SHA256: 54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7
+
+jobs:
+  maestro:
+    name: Maestro (${{ matrix.flavor }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        # PRs: kmpCore only (the Kotlin bridge is where the two builds differ).
+        flavor: ${{ fromJSON(github.event_name == 'pull_request' && '["kmpCore"]' || (github.event_name == 'workflow_dispatch' && inputs.flavors != 'both') && format('["{0}"]', inputs.flavors) || '["jsCore","kmpCore"]') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: yarn }
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with: { distribution: zulu, java-version: 17, cache: gradle }
+      - run: yarn install --frozen-lockfile
+      - name: Create debug keystore (git-ignored)
+        run: keytool -genkeypair -keystore apps/mobile/android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      # Perf: release in every respect plus launch arguments, which the flows use (benchmarking.md §5.3).
+      - name: Build the perf APK for the emulator (x86_64)
+        run: cd apps/mobile/android && ./gradlew assemble${{ matrix.flavor == 'kmpCore' && 'KmpCore' || 'JsCore' }}Perf -PreactNativeArchitectures=x86_64 --console=plain
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: AVD cache
+        id: avd-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-google_apis-x86_64
+      - name: Create the AVD and its boot snapshot (cache miss only)
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "AVD and snapshot created"
+
+      - name: Install Maestro ${{ env.MAESTRO_VERSION }} (checksum checked)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Run the flows
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: apps/mobile/e2e/run-ci.sh ${{ matrix.flavor }} apps/mobile/android/app/build/outputs/apk/${{ matrix.flavor }}/perf/app-${{ matrix.flavor }}-perf.apk ${{ runner.temp }}/maestro-out
+      - name: Maestro reports and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: maestro-${{ matrix.flavor }}
+          path: ${{ runner.temp }}/maestro-out
+          if-no-files-found: ignore
