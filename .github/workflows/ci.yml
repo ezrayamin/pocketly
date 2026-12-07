@@ -5,12 +5,17 @@ on:
   push:
     branches: [main]
 
+# Every job only reads the repository.
+permissions:
+  contents: read
+
+# Actions are pinned to commit SHAs (the comment is the release); Dependabot keeps both in step.
 jobs:
   js:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22, cache: yarn }
       - run: yarn install --frozen-lockfile
       - run: yarn typecheck
@@ -20,19 +25,52 @@ jobs:
   shared:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with: { distribution: zulu, java-version: 17 }
       - run: cd shared && ./gradlew jvmTest :pocketly-shared-bench:jvmTest --console=plain
+
+  # Supply chain (M5 Phase 3). Gradle dependency verification is left out on purpose: the Android
+  # build pulls in hundreds of artifacts through React Native and AGP, so every bump would mean
+  # regenerating verification-metadata.xml, and verifying only shared/ would be half the
+  # protection for the same upkeep. Wrapper validation covers the main Gradle risk.
+  supply-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { fetch-depth: 0 } # the audit step diffs against the PR's base
+      - name: Gradle wrappers are the published ones (shared/ and apps/mobile/android/)
+        uses: gradle/actions/wrapper-validation@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: yarn }
+      # No install scripts here: this job only needs lockfile-lint.
+      - run: yarn --version && yarn install --frozen-lockfile --ignore-scripts
+      - name: yarn.lock resolves only from registry.yarnpkg.com, over https, with sha512 integrity
+        run: yarn lockfile:lint
+      # A blocking audit on every PR would fail PRs for advisories published after they were
+      # opened; the weekly audit (audit.yml) reports those. Here it blocks only the PRs that
+      # change dependencies.
+      - name: Does this PR change dependencies?
+        id: deps
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE" HEAD | grep -E '(^|/)(yarn\.lock|package\.json)$' || true)
+          echo "$changed"
+          echo "changed=$([ -n "$changed" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: No high or critical advisories (yarn audit)
+        if: steps.deps.outputs.changed == 'true'
+        run: yarn audit:deps
 
   android:
     runs-on: ubuntu-latest
     needs: [js, shared]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22, cache: yarn }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with: { distribution: zulu, java-version: 17 }
       - run: yarn install --frozen-lockfile
       - name: Create debug keystore (git-ignored)

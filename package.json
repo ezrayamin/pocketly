@@ -18,7 +18,9 @@
     "android:kmp": "yarn workspace @pocketly/mobile android:kmp",
     "ios:framework": "yarn workspace @pocketly/core-kmp build:ios-framework",
     "sql:generate": "yarn workspace @pocketly/core-js sql:generate",
-    "sql:check": "yarn workspace @pocketly/core-js sql:generate --check"
+    "sql:check": "yarn workspace @pocketly/core-js sql:generate --check",
+    "lockfile:lint": "lockfile-lint --path yarn.lock --type yarn --allowed-hosts yarn --validate-https --validate-package-names --validate-integrity-strict --empty-hostname false",
+    "audit:deps": "node scripts/audit-deps.js"
   },
   "engines": {
     "node": ">= 22.13.0"
@@ -26,6 +28,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/ws": "^7.4.7",
+    "lockfile-lint": "5.1.0",
     "typescript": "^6.0.3",
     "ws": "7.5.14"
   },

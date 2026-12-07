@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # Actions: weekly version updates. Workflows pin commit SHAs with the release as a comment;
+  # Dependabot updates both.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+
+  # npm and Gradle: security updates only. Those come from the repository setting
+  # (Settings → Code security → Dependabot security updates); a limit of 0 turns off the
+  # version-update PRs. Versions are pinned on purpose (React Native, AGP and Kotlin move together).
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+  - package-ecosystem: gradle
+    directory: /shared
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+  - package-ecosystem: gradle
+    directory: /apps/mobile/android
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0

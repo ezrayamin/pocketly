@@ -1,0 +1,22 @@
+name: Dependency audit
+
+# Weekly, and by hand: reports advisories published since the last change to yarn.lock. It
+# blocks nothing; a failed run is the report (GitHub notifies about failed scheduled runs).
+# PRs that change dependencies run the blocking audit in ci.yml's supply-chain job.
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      # yarn audit reads yarn.lock only: no install needed. Moderate or worse fails the run.
+      - run: yarn --version && node scripts/audit-deps.js moderate
