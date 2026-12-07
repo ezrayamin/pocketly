@@ -111,6 +111,34 @@ run by the JVM tests. SQLDelight's generated code is excluded. `androidMain`/`io
 (Keystore, Keychain, biometrics, OkHttp/NSURLSession) aren't measured here. Their logic is in
 `commonMain`, and they're checked on devices. TS: `jest --coverage`.
 
+### In CI since M5 Phase 3 (2026-12-07)
+
+The JaCoCo setup is now in the build (`shared/build.gradle.kts`, JaCoCo 0.8.16):
+`./gradlew jvmTest jacocoJvmTestCoverageVerification` fails if `domain/` is under 90% of lines
+(NFR-TEST-01) or the module is under 70% (NFR-TEST-02), and writes the report
+(`build/reports/jacoco/jacocoJvmTestReport`). It measures what the audit did: `commonMain` and
+`jvmMain` (the JVM actuals and test drivers: about 80 lines, which take the overall figure from
+96.2% to 95.2%), without SQLDelight's generated code. They stay counted so the figures can be
+compared with the table above; leaving them out would only raise them. The JS side runs
+`yarn test:coverage` (thresholds in each `jest.config.js`, about 3 points under the figures
+below, so a drop fails CI). CI's job summary shows the figures, and the reports are artifacts.
+
+| Module | Lines | Branches |
+|---|---:|---:|
+| KMP shared `domain/` | 98.2% (503/512) | 81.8% |
+| KMP shared overall | 95.2% (2,758/2,897) | 82.3% |
+| TS core (`packages/core-js`) | 94.1% (1,993/2,117) | 87.9% |
+| App (`apps/mobile/src` without `bench/`) | 88.3% (1,856/2,101) | 78.8% |
+
+**Why the KMP figures differ from the table above.** The audit's init script isn't in the repo,
+and it counted a few more lines (516 in `domain/`, 2,952 overall). The in-repo setup gives the
+same totals on the audit's own commit (`b355aa6`: 503/512, 2,726/2,863) as on `main`, so the
+difference is in how lines were counted (JaCoCo version and settings), not in the code. On
+`b355aa6`, JaCoCo 0.8.11 counts 517 and 2,870 lines, and 0.8.12–0.8.16 count 512 and 2,863. The
+percentages agree within 0.1 points, so both targets are still met. The app's figure counts
+every file under `src/` (`collectCoverageFrom`), including any no test imports; counting only the
+files the tests load gives 88.2%, so the two ways agree here.
+
 ## Functional requirements
 
 ### F1 Onboarding & Auth (P0)
@@ -249,8 +277,8 @@ run by the JVM tests. SQLDelight's generated code is excluded. `androidMain`/`io
 | NFR-A11Y-02 | Partial | Never checked at 200%. `numberOfLines={1}` on rows and `adjustsFontSizeToFit` on amounts could clip or shrink | Phase 1 |
 | NFR-A11Y-03 | Partial | Contrast on `background`/`surface`/`surfaceRaised`: text and accent colors 5.3–17.8:1. **`textMuted` 3.5 / 3.2 / 2.9:1 fails AA** (30 uses); `border` 1.1–1.4:1. Price flash is color only | Phase 1 |
 | NFR-A11Y-04 | Missing | Dark tokens only (`theme/tokens.ts`: "Light mode is not designed yet") | Phase 1: build it (ADR-0023) → see Decisions |
-| NFR-TEST-01 | Done | `domain/` 98.1% lines (table above) | Phase 3: report in CI |
-| NFR-TEST-02 | Done | Shared module 95.1% lines | Phase 3: report in CI |
+| NFR-TEST-01 | Done | `domain/` 98.2% lines; CI fails under 90% (`jacocoJvmTestCoverageVerification`) | |
+| NFR-TEST-02 | Done | Shared module 95.2% lines; CI fails under 70% | |
 | NFR-TEST-03 | Done | State machine (state-machine.json, both cores), idempotency (transferServer, transfer/topup fixtures), money (money.json) | |
 | NFR-TEST-04 | Partial | 9 Maestro flows written (transfer success, transfer failure + retry, top-up ×2, QR ×2, My QR, notification, enter PIN), **never run**. **Onboarding and offline Home not written.** They need perf builds (launch arguments) | Phase 3 |
 | NFR-TEST-05 | Partial | CI: typecheck, SQL check, Jest, JVM tests, Android release builds of both flavors, release-clean. **No lint step, no iOS build** | Phase 3 |
