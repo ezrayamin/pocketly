@@ -253,7 +253,7 @@ run by the JVM tests. SQLDelight's generated code is excluded. `androidMain`/`io
 | NFR-TEST-02 | Done | Shared module 95.1% lines | Phase 3: report in CI |
 | NFR-TEST-03 | Done | State machine (state-machine.json, both cores), idempotency (transferServer, transfer/topup fixtures), money (money.json) | |
 | NFR-TEST-04 | Partial | The 4 required flows run on an Android emulator in CI (`e2e-android.yml`, perf builds; kmpCore on PRs, both builds on `main`): `onboarding.yaml` and `offline-home.yaml` (new in Phase 3), `transfer-success.yaml`, `transfer-failure-retry.yaml`, all in `apps/mobile/e2e/`. Offline is the developer simulator's mode: the backend is in-process, so the device's connectivity doesn't change Home. The other 7 flows still haven't run | Done once the first CI run passes |
-| NFR-TEST-05 | Partial | CI: typecheck, SQL check, Jest, JVM tests, Android release builds of both flavors, release-clean. **No lint step, no iOS build** | Phase 3 |
+| NFR-TEST-05 | Partial | On every PR: lint with 0 warnings, typecheck, SQL check, Jest with coverage, JVM tests with coverage, Android Release builds of both flavors and release-clean (`ci.yml`); iOS: Kotlin/Native tests on the simulator and Release simulator builds of both cores (`ios.yml`, `pod install --deployment` for kmpCore). The repo is public, so macOS runners cost no minutes | Done once `ios.yml`'s first run passes |
 
 ## Definition of Done (§6) for slices 7 and 8
 
