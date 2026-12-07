@@ -18,6 +18,10 @@ import { core } from '../src/core';
 declare const performance: { now(): number };
 declare const process: { hrtime: { bigint(): bigint } };
 
+// Each PIN entry hashes it (600,000 PBKDF2 iterations), the lockout test six times: with
+// coverage on, a loaded machine goes over Jest's 5 s default (M5 Phase 3).
+jest.setTimeout(20_000);
+
 const GOOD = '482915';
 const WRONG = '731048';
 
