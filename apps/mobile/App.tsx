@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -9,6 +9,7 @@ import { DEV_TOOLS_ENABLED } from './src/devtools';
 import { AuthGate, useAppLocked } from './src/features/auth/AuthGate';
 import { BiometricSetupScreen } from './src/features/auth/BiometricSetupScreen';
 import { DevMenu } from './src/features/devmenu/DevMenu';
+import { devLinks } from './src/features/devmenu/devLinkQueue';
 import { applyDevLink } from './src/features/devmenu/devLinks';
 import { HistoryScreen } from './src/features/history/HistoryScreen';
 import { TransactionDetailScreen } from './src/features/history/TransactionDetailScreen';
@@ -94,11 +95,11 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
   // FR-TRF-07: a finished transfer reloads Home and History behind the result screen.
   useEffect(() => onTransferFinished(() => setHomeRefresh((n) => n + 1)), []);
 
-  // pocketly://dev/... links (ADR-0008): scriptable dev controls for Maestro and runners.
+  // pocketly://dev/... links (ADR-0008): scriptable dev controls for Maestro and runners. They
+  // wait in devLinks while the app is locked or covered, then fire once (devLinkQueue.ts).
   useEffect(() => {
-    if (!DEV_TOOLS_ENABLED) return;
-    const handle = (url: string | null | undefined) => {
-      if (!url) return;
+    if (!DEV_TOOLS_ENABLED || locked) return;
+    return devLinks.attach((url) => {
       applyDevLink(url).then(
         (result) => {
           if (!result) return;
@@ -110,11 +111,10 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
         },
         (e: unknown) => console.warn(`[Pocketly] dev link rejected: ${url}`, e),
       );
-    };
-    Linking.getInitialURL().then(handle, () => {});
-    const sub = Linking.addEventListener('url', ({ url }) => handle(url));
-    return () => sub.remove();
-  }, []);
+    });
+  }, [locked, navigationRef]);
+  // Logout, "Forgot PIN" and reset onboarding unmount the app: links waiting behind the lock go too.
+  useEffect(() => () => devLinks.clear(), []);
 
   const tabs = () => (
     <View style={styles.root}>
@@ -262,6 +262,8 @@ function AppRoot({ launchArgs }: { launchArgs?: Record<string, string> }) {
 
 /** The theme follows the system appearance (ADR-0023). */
 function App(props: { launchArgs?: Record<string, string> }) {
+  // Dev links are listened for from the start, before the lock screen (devLinkQueue.ts).
+  useEffect(() => (DEV_TOOLS_ENABLED ? devLinks.start() : undefined), []);
   return (
     <ThemeProvider>
       <AppRoot {...props} />
