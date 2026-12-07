@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 /** Must match FULLY_DRAWN_MARKER in android/.../FullyDrawnReporter.kt. */
 export const FULLY_DRAWN_TEST_ID = 'pocketly.fullyDrawn';
@@ -14,5 +14,7 @@ export const FULLY_DRAWN_TEST_ID = 'pocketly.fullyDrawn';
  */
 export function FullyDrawnMarker() {
   // collapsable={false}: Fabric would otherwise flatten an empty view away.
-  return <View testID={FULLY_DRAWN_TEST_ID} collapsable={false} style={{ width: 0, height: 0 }} />;
+  return <View testID={FULLY_DRAWN_TEST_ID} collapsable={false} style={styles.marker} />;
 }
+
+const styles = StyleSheet.create({ marker: { width: 0, height: 0 } });

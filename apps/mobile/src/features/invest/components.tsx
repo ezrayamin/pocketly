@@ -25,7 +25,7 @@ export function MarketAvatar({ code, index, size = 36 }: { code: string; index: 
 }
 
 /** The last hour as a line; `live` replaces the newest close as prices arrive. */
-export const Sparkline = memo(function Sparkline({
+export const Sparkline = memo(function SparklineView({
   closes,
   live,
   up,
@@ -59,7 +59,7 @@ export const Sparkline = memo(function Sparkline({
  * FR-INV-02: candlesticks over volume bars (design: asset detail). The newest candle follows the
  * live price; the chart redraws at most once per batch (4×/s).
  */
-export const CandleChart = memo(function CandleChart({ candles, width, height = 220 }: { candles: PriceCandle[]; width: number; height?: number }) {
+export const CandleChart = memo(function CandleChartView({ candles, width, height = 220 }: { candles: PriceCandle[]; width: number; height?: number }) {
   const { colors } = useTheme();
   const shapes = useMemo(() => {
     if (candles.length === 0 || width <= 0) return null;
@@ -130,7 +130,7 @@ function candleShape(c: PriceCandle, i: number, g: ChartGeometry, colors: Palett
 }
 
 /** Every candle but the newest: re-renders only when the history, the size or a scale changes. */
-const PastCandles = memo(function PastCandles({ candles, width, height, count, lo, hi, maxVol }: { candles: PriceCandle[] } & ChartGeometry) {
+const PastCandles = memo(function PastCandlesView({ candles, width, height, count, lo, hi, maxVol }: { candles: PriceCandle[] } & ChartGeometry) {
   const { colors } = useTheme();
   const g = { width, height, count, lo, hi, maxVol };
   return <>{candles.slice(0, -1).map((c, i) => candleShape(c, i, g, colors))}</>;
@@ -143,7 +143,7 @@ const PastCandles = memo(function PastCandles({ candles, width, height, count, l
  * it, as in `CandleChart`; they change, and the past candles with them, only when the live price
  * leaves the history's range.
  */
-export const LiveCandleChart = memo(function LiveCandleChart({ candles, price, width, height = 220 }: { candles: PriceCandle[]; price?: number; width: number; height?: number }) {
+export const LiveCandleChart = memo(function LiveCandleChartView({ candles, price, width, height = 220 }: { candles: PriceCandle[]; price?: number; width: number; height?: number }) {
   const { colors } = useTheme();
   const base = useMemo(
     () => ({

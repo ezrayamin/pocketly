@@ -125,6 +125,8 @@ export function localMonth(ms: number): string {
 /** A stable avatar color per counterparty id (white initials on it; tokens.ts personAvatarColors). */
 export function avatarColor(id: string): string {
   let h = 0;
+  // `| 0` keeps the hash a 32-bit int (Java's String.hashCode); another hash would recolor every avatar.
+  // eslint-disable-next-line no-bitwise
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
   return personAvatarColors[Math.abs(h) % personAvatarColors.length];
 }

@@ -58,7 +58,7 @@ function RowIdentity({ code, name, index, stale }: { code: string; name: string;
 /** The lighter rendering (ADR-0021): the identity skips the batch's re-render. */
 const MemoRowIdentity = memo(RowIdentity);
 
-export const MarketRow = memo(function MarketRow({
+export const MarketRow = memo(function MarketRowView({
   code,
   name,
   index,
@@ -149,12 +149,12 @@ export const MarketRow = memo(function MarketRow({
  * a batch re-renders the rows whose price changed and not the screen; paused while the screen is
  * covered (the asset detail on top), so nothing under the detail renders.
  */
-const LiveMarketRow = memo(function LiveMarketRow(props: Omit<React.ComponentProps<typeof MarketRow>, 'price'>) {
+const LiveMarketRow = memo(function LiveMarketRowView(props: Omit<React.ComponentProps<typeof MarketRow>, 'price'>) {
   const price = useMarketPrice(props.code, { enabled: true, paused: !useIsFocused() });
   return <MarketRow {...props} price={price} />;
 });
 
-const LiveTickerChip = memo(function LiveTickerChip({ code, stats }: { code: string; stats?: PriceStats }) {
+const LiveTickerChip = memo(function LiveTickerChipView({ code, stats }: { code: string; stats?: PriceStats }) {
   const price = useMarketPrice(code, { enabled: true, paused: !useIsFocused() });
   return <TickerChip code={code} price={price} stats={stats} />;
 });
