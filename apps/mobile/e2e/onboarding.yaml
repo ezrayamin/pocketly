@@ -37,11 +37,11 @@ appId: ${APP_ID}
     timeout: 15000
 - runFlow:
     file: enter-pin.yaml
-# PBKDF2 runs once the PIN is confirmed: slow on an emulator.
+# PBKDF2 (600,000 iterations) runs once the PIN is confirmed: slow on a CI emulator.
 - extendedWaitUntil:
     notVisible:
       id: "create-pin"
-    timeout: 60000
+    timeout: 120000
 # Offered only where biometrics can be used (an emulator usually has none enrolled).
 - runFlow:
     when:

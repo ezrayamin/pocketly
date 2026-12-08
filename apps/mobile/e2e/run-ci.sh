@@ -26,19 +26,40 @@ flows=(
   apps/mobile/e2e/offline-home.yaml
   benchmarks/maestro/bm-01-start.yaml
 )
+# On a failure: what was on screen, the view tree, the app's log, and Maestro's own output, all
+# in the artifact, and the reason printed outside the collapsed log group.
+evidence() {
+  local dir=$1
+  mkdir -p "$dir"
+  adb exec-out screencap -p > "$dir/screen.png" || true
+  adb exec-out uiautomator dump --compressed /dev/tty > "$dir/hierarchy.xml" 2>/dev/null || true
+  adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' > "$dir/focus.txt" || true
+  adb logcat -d -t 2000 > "$dir/logcat.txt" || true
+}
+
+adb logcat -c || true
 failed=()
 for flow in "${flows[@]}"; do
   name=$(basename "$flow" .yaml)
   echo "::group::$name"
   start=$SECONDS
   if maestro test -e APP_ID="$app" -e PIN="$pin" --format JUNIT --output "$out/$name.xml" \
-      --debug-output "$out/$name" "$flow"; then
+      --debug-output "$out/$name/debug" --test-output-dir "$out/$name/output" --flatten-debug-output \
+      "$flow" 2>&1 | tee "$out/$name.log"; then
     echo "✓ $name ($((SECONDS - start)) s)"
+    echo "::endgroup::"
   else
-    echo "::error title=Maestro $flavor::$name failed"
+    echo "::endgroup::"
+    evidence "$out/$name"
+    echo "::error title=Maestro $flavor::$name failed after $((SECONDS - start)) s"
+    echo "--- $name: last lines of Maestro's output"
+    tail -n 40 "$out/$name.log"
+    echo "--- $name: focused window"
+    cat "$out/$name/focus.txt" || true
+    echo "--- $name: React Native / Pocketly log lines"
+    grep -E "ReactNativeJS|Pocketly|AndroidRuntime|FATAL" "$out/$name/logcat.txt" | tail -n 40 || true
     failed+=("$name")
   fi
-  echo "::endgroup::"
   # Without onboarding there's no PIN: the other flows can't pass.
   if [[ $name == onboarding && ${#failed[@]} -gt 0 ]]; then break; fi
 done
