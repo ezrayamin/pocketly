@@ -17,7 +17,18 @@ pin=482915 # Pocketly's in-app test PIN (the one the bench sessions use), never 
 
 cd "$(dirname "$0")/../../.."
 mkdir -p "$out"
+
+# A CI emulator is slow right after boot: the launcher can go "not responding" while the APK is
+# installed and compiled, and its dialog covers the app (seen in CI). Wait for the boot, then turn
+# error and ANR dialogs off (this throwaway emulator only) and close any that are open.
+adb wait-for-device
+adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+adb shell settings put global hide_error_dialogs 1
+close_dialogs() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true; }
+
 adb install -r "$apk"
+close_dialogs
+adb shell input keyevent KEYCODE_HOME
 
 flows=(
   apps/mobile/e2e/onboarding.yaml
@@ -41,6 +52,7 @@ adb logcat -c || true
 failed=()
 for flow in "${flows[@]}"; do
   name=$(basename "$flow" .yaml)
+  close_dialogs
   echo "::group::$name"
   start=$SECONDS
   if maestro test -e APP_ID="$app" -e PIN="$pin" --format JUNIT --output "$out/$name.xml" \
