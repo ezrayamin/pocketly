@@ -16,7 +16,7 @@ The **M5** column says which phase picks up the gap.
 | | Done | Partial | Missing |
 |---|---:|---:|---:|
 | Functional (FR-*, FR-FAKE-*) | 57 | 0 | 1 (FR-SYNC-01, P2) |
-| Non-functional (NFR-*) | 20 | 10 | 1 (NFR-A11Y-04) |
+| Non-functional (NFR-*) | 21 | 9 | 1 (NFR-A11Y-04) |
 
 What M5 has to close:
 
@@ -28,7 +28,8 @@ What M5 has to close:
   on the vivo). Of the 4 required, onboarding and offline Home aren't written. → Phase 3 (done:
   all 4 pass on an emulator in CI).
 - **CI (NFR-TEST-05):** no lint step and no iOS build. ESLint reports 1 error (`App.tsx`) and 9
-  warnings, 7 of them from slice 8's Invest code. → Phase 3.
+  warnings, 7 of them from slice 8's Invest code. → Phase 3 (done: lint 0/0 and both iOS
+  builds run on every PR).
 - **Coverage (NFR-TEST-01/02):** both targets are met, but this is the first time they've been
   measured, and CI doesn't report them. → Phase 3.
 - **iOS:** slices 6–8 (transfers, top-up, QR, notifications, Invest) have only been built for the
@@ -282,7 +283,7 @@ files the tests load gives 88.2%, so the two ways agree here.
 | NFR-TEST-02 | Done | Shared module 95.2% lines; CI fails under 70% | |
 | NFR-TEST-03 | Done | State machine (state-machine.json, both cores), idempotency (transferServer, transfer/topup fixtures), money (money.json) | |
 | NFR-TEST-04 | Done | The 4 required flows run on an Android emulator in CI (`e2e-android.yml`, perf builds; kmpCore on PRs, both builds on `main`): `onboarding.yaml` and `offline-home.yaml` (new in Phase 3), `transfer-success.yaml`, `transfer-failure-retry.yaml`, all in `apps/mobile/e2e/`. Offline is the developer simulator's mode: the backend is in-process, so the device's connectivity doesn't change Home. First green run 2026-12-08 (run 48121095709: the 4 flows plus BM-01 start, kmpCore). The other 7 flows still haven't run | Phase 3: done |
-| NFR-TEST-05 | Partial | CI: typecheck, SQL check, Jest, JVM tests, Android release builds of both flavors, release-clean. **No lint step, no iOS build** | Phase 3 |
+| NFR-TEST-05 | Done | On every PR: lint with 0 warnings, typecheck, SQL check, Jest with coverage, JVM tests with coverage, Android Release builds of both flavors and release-clean (`ci.yml`); iOS: Kotlin/Native tests on the simulator and Release simulator builds of both cores (`ios.yml`, `pod install --deployment` for kmpCore). The repo is public, so macOS runners cost no minutes. First green run 2026-12-08 (`ios.yml` run 48121093982, `ci.yml` run 48121093866) | Phase 3: done |
 
 ## Definition of Done (§6) for slices 7 and 8
 
