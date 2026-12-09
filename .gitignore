@@ -11,6 +11,9 @@ local.properties
 build/
 !benchmarks/results/**
 
+# Test coverage (jest --coverage)
+coverage/
+
 # TypeScript
 *.tsbuildinfo
 lib/
