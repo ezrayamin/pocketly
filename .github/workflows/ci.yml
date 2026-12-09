@@ -14,6 +14,8 @@ jobs:
         with: { node-version: 22, cache: yarn }
       - run: yarn install --frozen-lockfile
       - run: yarn typecheck
+      # NFR-TEST-05: lint, no errors and no warnings.
+      - run: yarn workspace @pocketly/mobile lint --max-warnings 0
       - run: yarn sql:check
       - run: yarn test
 

@@ -46,7 +46,7 @@ describe('LiveCandleChart (renderOpt=on)', () => {
       tree = ReactTestRenderer.create(<LiveCandleChart candles={history} price={100_00} width={300} />);
     });
     const named = (t: unknown) => (t as { name?: string; type?: { name?: string } } | undefined);
-    const past = () => tree.root.findAll((n) => typeof n.type !== 'string' && (named(n.type)?.name === 'PastCandles' || named(n.type)?.type?.name === 'PastCandles'))[0];
+    const past = () => tree.root.findAll((n) => typeof n.type !== 'string' && (named(n.type)?.name === 'PastCandlesView' || named(n.type)?.type?.name === 'PastCandlesView'))[0];
     const before = past().props;
     ReactTestRenderer.act(() => tree.update(<LiveCandleChart candles={history} price={100_25} width={300} />));
     expect(past().props).toEqual(before); // same scale: the memo skips the past candles
