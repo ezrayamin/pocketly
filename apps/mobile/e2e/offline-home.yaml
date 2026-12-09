@@ -1,0 +1,43 @@
+# NFR-TEST-04: offline Home (product §6.3, ADR-0009): a cold start with the backend out of reach
+# unlocks to Home from the cached replica, with the offline notice and when it last synced.
+# Perf build of either core, onboarded with Pocketly's in-app test PIN (onboarding.yaml).
+#   maestro test -e APP_ID=com.pocketly.kmp -e PIN=482915 apps/mobile/e2e/offline-home.yaml
+# "Offline" is the developer simulator's OFFLINE mode (pocketly.network.mode, as the
+# pocketly://dev/network link sets it). The backend is the in-process fake server and the app
+# doesn't read the device's connectivity, so airplane mode wouldn't change Home: this flow
+# checks the app's offline path, not the radio.
+appId: ${APP_ID}
+---
+# 1. Online: Home loads and fills the replica.
+- stopApp
+- launchApp:
+    arguments:
+      pocketly.skipLock: true
+      pocketly.network.mode: NORMAL
+      pocketly.network.failureRatePercent: 0
+- extendedWaitUntil:
+    visible:
+      id: "balance"
+    timeout: 30000
+# 2. Cold start offline, through the lock screen.
+- stopApp
+- launchApp:
+    arguments:
+      pocketly.network.mode: OFFLINE
+- extendedWaitUntil:
+    visible:
+      id: "unlock"
+    timeout: 30000
+- runFlow:
+    file: enter-pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "balance"
+    timeout: 60000
+# The replica answered: the offline notice, dated from the last sync (Maestro matches text as a regex).
+- assertVisible:
+    id: "home-error"
+- assertVisible: "You're offline.*"
+- assertVisible:
+    id: "home-last-updated"
+    text: "Last updated .*"

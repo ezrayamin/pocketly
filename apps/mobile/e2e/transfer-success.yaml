@@ -2,7 +2,8 @@
 # in-app test PIN, biometrics off.
 #   maestro test -e APP_ID=com.pocketly.kmp -e PIN=482915 apps/mobile/e2e/transfer-success.yaml
 # Maestro 2.11's driver dies on the vivo V2538 (benchmarking.md §5 note); there the same
-# checks were run with adb input (2026-10-17). This flow is for devices where Maestro works.
+# checks were run with adb input (2026-10-17). This flow is for devices where Maestro works;
+# CI runs it on an emulator (.github/workflows/e2e-android.yml).
 appId: ${APP_ID}
 ---
 - stopApp
@@ -14,8 +15,10 @@ appId: ${APP_ID}
       pocketly.transactionCount: 200
       pocketly.network.mode: NORMAL
       pocketly.network.failureRatePercent: 0
-- assertVisible:
-    id: "balance"
+- extendedWaitUntil:
+    visible:
+      id: "balance"
+    timeout: 30000
 - tapOn:
     id: "quick-send"
 - tapOn:
@@ -34,8 +37,10 @@ appId: ${APP_ID}
     id: "review-confirm"
 - runFlow:
     file: enter-pin.yaml
-- assertVisible:
-    id: "send-result-success"
+- extendedWaitUntil:
+    visible:
+      id: "send-result-success"
+    timeout: 30000
 - assertVisible: "Sent"
 - tapOn:
     id: "result-done"

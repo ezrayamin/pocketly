@@ -1,0 +1,12 @@
+# Taps DIGITS (env) on the app's own keypad (PinPad: pin-key-<digit>), one key at a time:
+# phone numbers and OTP codes. Pocketly's in-app PIN goes through enter-pin.yaml.
+appId: ${APP_ID}
+---
+- evalScript: ${output.keys = DIGITS.split('')}
+- repeat:
+    while:
+      true: ${output.keys.length > 0}
+    commands:
+      - evalScript: ${output.key = output.keys.shift()}
+      - tapOn:
+          id: "pin-key-${output.key}"
