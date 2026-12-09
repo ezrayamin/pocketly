@@ -27,6 +27,10 @@
     "@types/node": "^22.0.0",
     "@types/ws": "^7.4.7",
     "typescript": "^6.0.3",
-    "ws": "^7.5.10"
+    "ws": "7.5.14"
+  },
+  "resolutions": {
+    "cross-spawn": "7.1.1",
+    "terser": "5.51.3"
   }
 }
