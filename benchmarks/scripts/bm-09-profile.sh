@@ -168,7 +168,7 @@ adb shell cmd package compile -f -m verify "$PKG" >/dev/null
 before=$(ref_methods)
 [ "$before" = 0 ] || { echo "✗ reference profile isn't empty before the journey ($before methods)" >&2; exit 1; }
 
-for i in $(seq 1 "$ITERATIONS"); do
+for ((i = 1; i <= ITERATIONS; i++)); do # not seq: on macOS `seq 1 0` counts down
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell am force-stop "$PKG"
   sleep 2
@@ -192,7 +192,7 @@ done
 # taps are blind (no uiautomator inside the recorded part), after a foreground check. Home is
 # checked once the profile is saved: the process is killed right after, so the dump's own
 # accessibility traversal never reaches a saved profile.
-for i in $(seq 1 "$LOCK_ITERATIONS"); do
+for ((i = 1; i <= LOCK_ITERATIONS; i++)); do
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell am force-stop "$PKG"
   sleep 2
