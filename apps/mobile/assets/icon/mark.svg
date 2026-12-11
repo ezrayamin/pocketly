@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <!-- The Pocketly app-icon mark: a wallet with a card tucked in and a clasp. Drawn on Android's
+       108dp adaptive-icon canvas, inside its 66dp safe circle (center 54,54), on a transparent
+       background. scripts/generate-app-icons.js recolors #card per flavor (jsCore amber,
+       kmpCore violet, white elsewhere), turns every fill black for the monochrome (themed-icon)
+       layer, and adds the #090D16 background for the full icons. See README.md here. -->
+  <path id="card" fill="#F2F5F9" d="M38 31h32a4 4 0 0 1 4 4v3H34v-3a4 4 0 0 1 4-4z"/>
+  <path id="wallet" fill="#00E599" fill-rule="evenodd" d="M36 41h36a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V49a8 8 0 0 1 8-8zM65.5 51a7.5 7.5 0 0 0 0 15H76V51z"/>
+  <circle id="clasp" fill="#00E599" cx="66" cy="58.5" r="3"/>
+</svg>

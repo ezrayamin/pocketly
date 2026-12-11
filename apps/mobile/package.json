@@ -15,7 +15,8 @@
     "android:release:kmp": "cd android && ./gradlew assembleKmpCoreRelease",
     "pods:js": "cd ios && bundle exec pod install",
     "pods:kmp": "yarn --cwd ../.. workspace @pocketly/core-kmp build:ios-framework && cd ios && CORE_IMPL=kmp bundle exec pod install",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "icons": "node scripts/generate-app-icons.js"
   },
   "dependencies": {
     "@op-engineering/op-sqlite": "18.2.5",
