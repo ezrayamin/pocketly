@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
+import { UnlockMarksProbe, unlockMark } from '@pocketly/bench-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FullyDrawnMarker } from '../../FullyDrawnMarker';
 import { useFirstScreenReady, useMarkFirstScreenReady } from '../../firstScreen';
@@ -27,6 +28,14 @@ export function HomeScreen({ refreshToken = 0, onSeeAll }: { refreshToken?: numb
   // Home showing real data is the app's first screen ready: deferred work (notifications) starts then.
   useMarkFirstScreenReady(data !== null);
   const firstScreenReady = useFirstScreenReady();
+  // NFR-PERF-02 (perf bundles only): Home's data on screen, then the next frame.
+  const shown = data !== null;
+  useEffect(() => {
+    if (!shown) return;
+    unlockMark('home-shown');
+    const frame = requestAnimationFrame(() => unlockMark('home-drawn'));
+    return () => cancelAnimationFrame(frame);
+  }, [shown]);
 
   // Reload when asked from outside (e.g. after the developer menu changed the backend).
   const firstToken = useRef(refreshToken);
@@ -77,6 +86,9 @@ export function HomeScreen({ refreshToken = 0, onSeeAll }: { refreshToken?: numb
         {/* BM-01: Home is "fully drawn" once it shows real data (the same moment as firstScreen's signal). */}
         {data && firstScreenReady && <FullyDrawnMarker />}
       </ScrollView>
+      {/* NFR-PERF-02 (perf bundles only): outside the scroll view, so it's always on screen, where
+          uiautomator can read it. */}
+      {UnlockMarksProbe && <UnlockMarksProbe />}
     </SafeAreaView>
   );
 }

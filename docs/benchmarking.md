@@ -1015,6 +1015,51 @@ iOS has no equivalent yet.
     −18.8% to the drawn lock screen) → H6 holds for Home, not for the lock screen. BM-02: the
     control holds (no metric meaningful), so it ran once. BM-08: `2026-11-21_mid-01`.
 
+- **NFR-PERF-02: unlock to Home, a requirement check** (M5 Phase 4, decided 2026-12-11 and
+  committed before any counted round; `requirements-audit.md`, Decisions). Not a benchmark: no
+  hypothesis, nothing for the report's claims, which stay pinned to `67a9c71`.
+  - **What is measured.** NFR-PERF-02 asks "unlock to Home with cached data < 500 ms". Each round
+    is a cold start (no launch arguments) to the lock screen, then one unlock to Home, on perf
+    builds of `bench/nfr-perf-02` (the profiles of ADR-0022 §6), each installed fresh, onboarded
+    through its screens, and compiled `speed-profile` from the APK's profile (`INSTALL_PROFILE` =
+    1, filter checked before and after). The wallet is the one onboarding seeds, read from the
+    core's local database (the "cached data"). The app marks the steps itself
+    (`bench/flowMarks.tsx`, perf bundles only), all with `performance.now()` in JS:
+    `unlock-start` (the 6th digit handled) or `biometric-start` (the system prompt asked for),
+    `pin-verified` / `biometric-verified` (the core says UNLOCKED), `home-shown` (Home's first
+    effect with its data), `home-drawn` (the next frame). Home shows them for the runner
+    (`uiautomator`).
+  - **Not in the numbers.** Touch → JS dispatch before `unlock-start` (about one frame), the frame
+    after `home-drawn`, and for biometrics the system prompt itself (sensor, signature and the
+    person's touch sit inside `biometric-start` → `biometric-verified`). Unlocking after the app
+    re-locked in the background (Home already mounted) is **not measured**: a cold start is the
+    worst case, and the result says so.
+  - **Runs.** `nfr-perf-02-unlock.sh … prepare`, then `pin` (2 warm-up rounds, then 10 counted
+    rounds per build), then `biometric` (1 warm-up, then 5 counted per build), builds alternating
+    with the order flipped every round. Biometric unlock is on only for the biometric rounds: you
+    turn it on in each build's Profile and touch the sensor when the prompt shows, then turn it off.
+  - **The rule.** Per build and path, met if the **median** is under 500 ms. PIN:
+    `unlock-start` → `home-drawn`. Biometric: `biometric-verified` → `home-drawn` (what the app
+    does once the system says yes; the prompt's time is a person's). The p90 (nearest rank) and
+    max are reported next to it; with 10 rounds the p90 is the second-slowest, so it doesn't
+    decide. The split (verify vs Home) is reported for each, so a miss is explained by
+    measurement, not by BM-11. PBKDF2 iterations are not changed to pass.
+  - **The audit status, decided now.** All four rows met → NFR-PERF-02 **Done**. Any row not met →
+    it stays **Partial** (the audit's own meaning: built, part of the criteria unmet), with the
+    measured medians in its row and the miss named (build, path, which part). No new status.
+  - **Phone state (§4.2, plus what earlier sessions taught).** Restarted; airplane mode on,
+    Bluetooth off; Do Not Disturb with pop-ups hidden (`device-info.sh` checks it: the
+    "battery full" heads-up took a runner tap in `2026-11-14_diag-05`); battery > 50%; the
+    `MIN_UPTIME_S=600` wait after boot (the script idles until then) and the warm-up rounds as the
+    settle block; the 40 °C gate (`COOL_C`) before every round, temperatures in the CSVs; a
+    foreground check before the taps and over each round (`foreground.sh`); font size 100% and the
+    same theme for both builds (recorded in `phone.txt`; large text would also move the keypad).
+    Airplane mode: the app reads no connectivity (the fake backend is in-process), so Home must
+    look the same; the first warm-up round checks Home has no notice (`home-error`), and the NOTES
+    say so.
+  - **Output.** `benchmarks/results/<session>/nfr-perf-02/`; `nfr-perf-02-summary.py` writes
+    `summary.md` with the verdicts. Every session's rounds are reported.
+
 ## 7. Results Storage
 
 ```

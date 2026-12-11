@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
+import { unlockMark } from '@pocketly/bench-app';
 import { toCoreError } from '@pocketly/core-contract';
 import type { BiometricKind } from '@pocketly/core-contract';
 import { core } from '../../core';
@@ -53,8 +54,10 @@ export function UnlockScreen({
     setScanning(true);
     setMessage(null);
     try {
+      unlockMark('biometric-start'); // NFR-PERF-02 (perf bundles only)
       const result = await core.unlockWithBiometrics(unlockPrompt(biometric?.kind));
       if (result.outcome === 'UNLOCKED') {
+        unlockMark('biometric-verified');
         onUnlocked({ pinLockedOut: result.pinLockedOut });
         return;
       }
@@ -88,11 +91,13 @@ export function UnlockScreen({
 
   const onComplete = useCallback(
     async (pin: string) => {
+      unlockMark('unlock-start'); // NFR-PERF-02: the 6th digit is handled (perf bundles only)
       setBusy(true);
       setMessage(null);
       try {
         const result = await core.verifyPin(pin); // hashes: a few hundred ms (ADR-0010)
         if (result.outcome === 'UNLOCKED') {
+          unlockMark('pin-verified');
           onUnlocked(invalidated.current ? { offerBiometricsWithPin: pin } : {});
           return;
         }
