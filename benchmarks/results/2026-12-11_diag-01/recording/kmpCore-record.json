@@ -1,0 +1,5 @@
+{ "build": "kmpCore", "package": "com.pocketly.kmp", "apk": "app-kmpCore-perf.apk", "apkSha256": "a418081f091f982d52ba69b0efd9581dbd9feb6e7aa983404066d32b33a7b77b",
+  "iterations": 10, "settleSecondsAfterFullyDrawn": 8, "launchArgs": { "pocketly.skipLock": "true" },
+  "lockIterations": 10, "lockJourney": "cold start (no launch arguments) → lock screen → PIN → Home",
+  "embeddedProfileStripped": true, "referenceMethodsBefore": 0,
+  "classes": 0, "methods": 9901, "hotMethods": 10, "at": "2026-12-11T14:52:37Z" }

@@ -1,0 +1,58 @@
+Cmdline: /system/bin/simpleperf record --app com.pocketly.js --add-meta-info app_type=profileable --in-app --tracepoint-events /data/local/tmp/tracepoint_events --out-fd 3 --stop-signal-fd 4 -e cpu-clock -f 4000 --duration 4
+Arch: arm64
+Event: cpu-clock (type 1, config 0)
+Samples: 1738
+Event count: 434500000
+
+Overhead  Shared Object
+20.66%    /apex/com.android.art/lib64/libart.so
+17.15%    /data/app/~~gJXqvAHdZS853muZHnnfPA==/com.pocketly.js-whVrviv2jYgA5RnW2mYV8A==/base.apk!/lib/arm64-v8a/libhermesvm.so
+14.44%    /data/misc/apexdata/com.android.art/dalvik-cache/arm64/boot.oat
+12.43%    /apex/com.android.runtime/lib64/bionic/libc.so
+7.83%     /system/lib64/libhwui.so
+5.35%     /data/app/~~gJXqvAHdZS853muZHnnfPA==/com.pocketly.js-whVrviv2jYgA5RnW2mYV8A==/base.apk!/lib/arm64-v8a/libreactnative.so
+3.91%     /data/app/~~gJXqvAHdZS853muZHnnfPA==/com.pocketly.js-whVrviv2jYgA5RnW2mYV8A==/oat/arm64/base.odex
+1.73%     /system/lib64/libandroidfw.so
+1.38%     /apex/com.android.runtime/bin/linker64
+1.38%     /system/lib64/libbinder.so
+1.38%     /system/lib64/libutils.so
+1.32%     /vendor/lib64/hw/vulkan.adreno.so
+1.27%     /system/lib64/libft2.so
+1.21%     /system/lib64/libgui.so
+1.09%     /apex/com.android.art/lib64/libdexfile.so
+0.86%     /data/app/~~gJXqvAHdZS853muZHnnfPA==/com.pocketly.js-whVrviv2jYgA5RnW2mYV8A==/base.apk!/lib/arm64-v8a/libop-sqlite.so
+0.75%     /system/lib64/libandroid_runtime.so
+0.58%     /data/app/~~gJXqvAHdZS853muZHnnfPA==/com.pocketly.js-whVrviv2jYgA5RnW2mYV8A==/base.apk!/lib/arm64-v8a/libjsi.so
+0.52%     /data/app/~~gJXqvAHdZS853muZHnnfPA==/com.pocketly.js-whVrviv2jYgA5RnW2mYV8A==/base.apk!/lib/arm64-v8a/libfbjni.so
+0.46%     /vendor/lib64/libjsoncpp.so
+0.40%     /data/app/~~gJXqvAHdZS853muZHnnfPA==/com.pocketly.js-whVrviv2jYgA5RnW2mYV8A==/base.apk!/lib/arm64-v8a/libc++_shared.so
+0.40%     /system/lib64/libminikin.so
+0.35%     /system/lib64/libcutils.so
+0.29%     [vdso]
+0.23%     /system/lib64/libc++.so
+0.23%     /vendor/lib64/libllvm-glnext.so
+0.17%     /data/app/~~gJXqvAHdZS853muZHnnfPA==/com.pocketly.js-whVrviv2jYgA5RnW2mYV8A==/base.apk!/lib/arm64-v8a/libappmodules.so
+0.17%     /vendor/lib64/libgrallocutils.so
+0.17%     /vendor/lib64/libgsl.so
+0.17%     /vendor/lib64/libz.so
+0.17%     [JIT app cache]
+0.12%     /apex/com.android.art/lib64/libartbase.so
+0.12%     /apex/com.android.art/lib64/libc++.so
+0.12%     /apex/com.android.i18n/lib64/libicu.so
+0.12%     /apex/com.android.runtime/lib64/bionic/libm.so
+0.12%     /data/app/~~gJXqvAHdZS853muZHnnfPA==/com.pocketly.js-whVrviv2jYgA5RnW2mYV8A==/base.apk!/lib/arm64-v8a/libreact_codegen_rnsvg.so
+0.12%     /system/lib64/libharfbuzz_ng.so
+0.12%     /system/lib64/libtracing_perfetto.so
+0.06%     /apex/com.android.art/lib64/libjavacore.so
+0.06%     /apex/com.android.art/lib64/libnativeloader.so
+0.06%     /apex/com.android.art/lib64/libopenjdk.so
+0.06%     /apex/com.android.art/lib64/libopenjdkjvm.so
+0.06%     /apex/com.android.i18n/lib64/libicuuc.so
+0.06%     /apex/com.android.runtime/lib64/bionic/libdl.so
+0.06%     /data/misc/apexdata/com.android.art/dalvik-cache/arm64/boot-framework-adservices.oat
+0.06%     /system/lib64/libartpalette-system.so
+0.06%     /system/lib64/liblog.so
+0.06%     /system/lib64/libvulkan.so
+0.06%     /system/lib64/libz.so
+0.06%     /vendor/lib64/libc++.so
+0.06%     /vendor/lib64/vendor.qti.hardware.display.snapalloc-impl.so

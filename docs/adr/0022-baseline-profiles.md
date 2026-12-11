@@ -1,6 +1,6 @@
 # ADR-0022: Each build ships its own baseline profile, recorded on the device over adb
 
-**Status:** Accepted · 2026-11-20 · Builds on ADR-0009 (two flavors), benchmarking.md §5 (platform startup logs) · Method: benchmarking.md §6, "BM-09"
+**Status:** Accepted · 2026-11-20 · Amended 2026-12-11 (§6: the journey includes the PIN unlock) · Builds on ADR-0009 (two flavors), benchmarking.md §5 (platform startup logs) · Method: benchmarking.md §6, "BM-09"
 
 ## Context
 
@@ -116,3 +116,47 @@ sessions are reported.
   removed code are dropped; new code has none).
 - BM-09 compares the same APKs under two compilations, so it measures the profile, not the
   dependency change. BM-01 sessions from before this ADR ran without profileinstaller 1.4.1.
+
+## 6. Amendment (2026-12-11, M5 Phase 4): the journey unlocks with the PIN
+
+**Why.** Startup code changed after `67a9c71`: the themed splash and launch screen (ADR-0023),
+text scaling (ADR-0024), the lock screen's biometric icon, dev links listened for from app start,
+and the app icon. The consequence above applies: re-record both builds. Also, the journey in §2
+started with `pocketly.skipLock=true`, so neither profile covered the lock screen. A release
+install always cold-starts into the lock screen (BM-01-lock measures it), and NFR-PERF-02
+measures unlock → Home.
+
+**The journey now** (`bm-09-profile.sh`, both builds alike):
+
+1. Before recording, onboard through the app's own screens (phone, OTP, the PIN twice, biometrics
+   skipped) and read the lock screen's keypad positions. Then clear the app's profiles
+   (`pm art clear-app-profiles`) and check the reference profile is empty, as before.
+2. 10 cold starts of BM-01's journey to Home, as in §2.
+3. 10 cold starts to the lock screen, the PIN typed by adb taps, to Home with its balance on screen.
+   Each is held 8 s, then `SAVE_PROFILE`. Home is confirmed only after the save, and the process
+   is killed right after, so the check's accessibility dump never reaches a saved profile.
+
+This covers the lock screen's startup code, the PIN hash (PBKDF2 in each core) and the path from
+unlock to Home. That is legitimate, not tuning to a measurement: the shipped release APKs carry
+the same profile, so a real user's first unlock runs the same compiled code. NFR-PERF-02 is
+measured on these profiles.
+
+**What doesn't change.** The published numbers stay pinned to `67a9c71` and its profiles (the
+performance report's status line). BM-01, BM-01-lock and BM-09 aren't rerun, and no number in the
+report comes from the new profiles. Recorded on `chore/baseline-profiles`; the counts are in
+"Re-recorded" below.
+
+### Re-recorded (2026-12-11)
+
+Session `2026-12-11_diag-01` (NOTES there; the profile-applied check is in its
+`bm-09-where/`). The reference profile was empty before each journey, and all 20 cold starts per
+build reached their screen.
+
+| Build | Methods (before → now) | Hot | Classes |
+|---|---:|---:|---:|
+| kmpCore | 9,411 → 9,901 | 10 | 0 |
+| jsCore | 7,568 → 8,413 | 19 | 0 |
+
+kmpCore now has rules for `verifyPin` and its PBKDF2 (none before). jsCore's PIN hash runs in
+react-native-quick-crypto's C++ and its check in JS, so its lock path adds secure-storage and
+biometric-check rules instead.
