@@ -79,3 +79,12 @@ describe('iOS: launch screen, root view and covers', () => {
     expect(cover).toContain(`PocketlyThemed(${hex(lightColors.textSecondary)}, ${hex(darkColors.textSecondary)})`);
   });
 });
+
+describe('App icon (assets/icon/README.md)', () => {
+  it('is the dark theme: the primary wallet on colors.background', () => {
+    expect(androidColor('android/app/src/main/res/values/ic_launcher_background.xml', 'ic_launcher_background')).toBe(
+      darkColors.background,
+    );
+    expect(/id="wallet" fill="(#[0-9A-Fa-f]{6})"/.exec(read('assets/icon/mark.svg'))?.[1]?.toUpperCase()).toBe(darkColors.primary);
+  });
+});
