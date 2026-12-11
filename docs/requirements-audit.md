@@ -70,7 +70,7 @@ The tables are as audited at `b355aa6`, except where a row points to Decisions. 
 | FR-HIST-05 | Amended: copy ID through the share sheet plus selectable text; no clipboard library | `requirements.md` |
 | NFR-MONEY-04 | Checked first, then amended to "rejected with a typed error (`SERVER_ERROR`) in every build". The check found an iOS crash path ("Found by the audit" above), now fixed with a bridge-wide catch-all | code, tests, `requirements.md` |
 | NFR-PERF-04 | Amended: animations run on the UI thread through the native driver (`useNativeDriver`), not Reanimated. Same intent, no extra dependency; transitions held 58.4 fps in BM-07 | `requirements.md` |
-| FR-DEV-01 | **Not amended yet.** The store switch exists in the build config (Android `-PproductionBuild`, iOS `POCKETLY_DEV_TOOLS=NO`) and gates the menu, the 7-tap entry, the `pocketly://dev/…` links and the OTP hint at runtime. But no store build has been produced or checked, `check-release-clean.sh` doesn't look at it, the dev-tools code still ships in that bundle (unreachable), and the README doesn't say which build is which | Phase 4: **strip, don't hide**: remove the developer-menu code from the store bundle at bundle time (as perf-only code is kept out of release bundles), produce both store builds, add a release-clean `store` check that the menu's strings (e.g. "Trigger incoming transfer") and the `pocketly://dev/` handler are absent, a test that the menu and links stay shut, a README "demo vs store build" section; then amend |
+| FR-DEV-01 | **Amended (Phase 4).** The switch alone only hid the tools: the menu, the links and the OTP hint shipped in the store bundle, unreachable. Now store builds leave them out of the JS bundle at bundle time (`@pocketly/dev-tools`, as perf-only code is kept out of release), Android drops the `pocketly://dev` intent filter and iOS the `pocketly` URL type, and store APKs build into `app/build-store/`. `check-release-clean.sh store` checks both store APKs in CI (and `release` checks the tools are there, so the check can see them); `StoreBuild.test.tsx` checks that the menu and links stay shut. README: "Demo vs store build" (gives the OTP). ADR-0025 | code, CI, tests, `requirements.md`, README |
 | NFR-A11Y-04 | Build light mode (ADR-0023) | Phase 1 |
 | NFR-PERF-02 | Measure once in both builds (scripted PIN unlock → Home fully drawn, and biometric). Verifying a requirement, not a benchmark claim. Report kmpCore's PIN path as not met if it isn't; no lower PBKDF2 iterations to pass | Phase 4, on the vivo |
 | FR-SYNC-01 | Out of M5 (P2) | |
@@ -227,7 +227,7 @@ files the tests load gives 88.2%, so the two ways agree here.
 ### F11 Developer Menu (P0)
 | ID | Status | Evidence | Gap / M5 |
 |---|---|---|---|
-| FR-DEV-01 | Done | Version tapped 7×; **in every build we produce** (ADR-0008 refines "debug/demo only"; store builds turn it off) | Not amended yet: store builds first (Phase 4) → see Decisions |
+| FR-DEV-01 | Done | Version tapped 7×; **in every demo build** (ADR-0008 refines "debug/demo only"); store builds leave the menu, links and OTP hint out of the bundle (ADR-0025) | Amended in Phase 4 → see Decisions |
 | FR-DEV-02 | Done | Normal / slow / fail / timeout / offline | |
 | FR-DEV-03 | Done | 0–100% failure rate | |
 | FR-DEV-04 | Done | "Trigger incoming transfer", `pocketly://dev/incoming` | |

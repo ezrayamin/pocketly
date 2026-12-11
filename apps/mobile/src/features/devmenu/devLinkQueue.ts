@@ -15,7 +15,8 @@ import { Linking } from 'react-native';
  * - MainApp unmounting (logout, "Forgot PIN", reset onboarding) clears what's waiting, so a link
  *   opened behind the lock never fires into the next onboarding.
  *
- * Developer tools only (DEV_TOOLS_ENABLED). Phase 4's store build must strip this with the menu.
+ * Developer tools only (DEV_TOOLS_ENABLED), and demo bundles only: store bundles leave it out
+ * with the menu (@pocketly/dev-tools, ADR-0025).
  */
 export type DevLinkHandler = (url: string) => void;
 export type LinkingSource = Pick<typeof Linking, 'getInitialURL' | 'addEventListener'>;

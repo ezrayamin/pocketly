@@ -37,16 +37,29 @@ function devServerPort() {
  * Gradle passes metro.bench.config.js / metro.kmp.bench.config.js for perf bundles
  * (android/app/build.gradle). Release, debug and the dev server get no benchmark code; CI checks
  * the release builds (benchmarks/scripts/check-release-clean.sh).
+ *
+ * Store bundles (ADR-0025) leave out the developer tools the same way:
+ *
+ *   @pocketly/dev-tools   → src/devtools/index.ts (demo: everything else) | src/devtools/disabled.ts (store)
+ *
+ * Android: Gradle passes metro.store.config.js / metro.kmp.store.config.js for release bundles
+ * built with -PproductionBuild. iOS: the Xcode bundle phase runs with the build settings in its
+ * environment, so POCKETLY_DEV_TOOLS=NO (the store switch) picks the store bundle here. CI checks
+ * the Android store builds (check-release-clean.sh store).
  */
-function createConfig(coreImpl, { bench = false } = {}) {
+function createConfig(coreImpl, { bench = false, store = false } = {}) {
   if (coreImpl !== 'js' && coreImpl !== 'kmp') {
     throw new Error(`CORE_IMPL must be "js" or "kmp", got "${coreImpl}"`);
   }
+  // Benchmark runners drive perf builds through the developer tools (dev links, launch arguments).
+  if (bench && store) throw new Error('a store bundle has no benchmark code: bench and store exclude each other');
   const corePackage = coreImpl === 'kmp' ? '@pocketly/core-kmp' : '@pocketly/core-js';
   const benchPackage = coreImpl === 'kmp' ? '@pocketly/core-kmp-bench' : '@pocketly/core-js-bench';
   const benchApp = path.join(__dirname, 'src/bench', bench ? 'index.ts' : 'disabled.ts');
+  const devTools = path.join(__dirname, 'src/devtools', store ? 'disabled.ts' : 'index.ts');
   const resolveVirtual = (moduleName) => {
     if (moduleName === '@pocketly/core-impl') return corePackage;
+    if (moduleName === '@pocketly/dev-tools') return devTools;
     if (moduleName === '@pocketly/bench-app') return benchApp;
     if (moduleName === '@pocketly/bench-impl') {
       if (!bench) throw new Error('@pocketly/bench-impl is only available in perf (bench) bundles');
@@ -65,5 +78,7 @@ function createConfig(coreImpl, { bench = false } = {}) {
   });
 }
 
-module.exports = createConfig(process.env.CORE_IMPL ?? (devServerPort() === KMP_DEV_PORT ? 'kmp' : 'js'));
+module.exports = createConfig(process.env.CORE_IMPL ?? (devServerPort() === KMP_DEV_PORT ? 'kmp' : 'js'), {
+  store: process.env.POCKETLY_DEV_TOOLS === 'NO',
+});
 module.exports.createConfig = createConfig;

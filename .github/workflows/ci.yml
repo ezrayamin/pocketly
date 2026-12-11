@@ -108,6 +108,13 @@ jobs:
         run: keytool -genkeypair -keystore apps/mobile/android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - run: cd apps/mobile/android && ./gradlew assembleJsCoreRelease assembleKmpCoreRelease -PreactNativeArchitectures=arm64-v8a --console=plain
       # Benchmark-only code (BenchCore, the harness, @noble/hashes, KotlinCrypto, PocketlyBench) is
-      # for perf builds only: fail if any of it reached a release build.
+      # for perf builds only: fail if any of it reached a release build. The developer tools must be
+      # there (the demo build), which also shows the store check below can see them.
       - name: Release builds contain no benchmark code
         run: benchmarks/scripts/check-release-clean.sh release
+      # Store builds (FR-DEV-01, ADR-0025): no developer menu, no pocketly://dev/ handler or intent
+      # filter, no OTP hint, native switch off, and no benchmark code. They build into
+      # app/build-store/, apart from the demo APKs above.
+      - run: cd apps/mobile/android && ./gradlew assembleJsCoreRelease assembleKmpCoreRelease -PproductionBuild -PreactNativeArchitectures=arm64-v8a --console=plain
+      - name: Store builds contain no developer tools
+        run: benchmarks/scripts/check-release-clean.sh store
