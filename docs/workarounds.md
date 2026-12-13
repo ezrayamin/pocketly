@@ -186,7 +186,7 @@ cores), point the job at it, and run it with `--deployment`. It's fixed when bot
 ## 14. 20 s Jest timeouts in the app's flow tests
 
 **Why.** These suites run the real jsCore, so each PIN entry hashes 600,000 PBKDF2 iterations
-(NFR-SEC-01) on the libuv pool. With coverage on, a loaded machine went over Jest's 5 s default
+(FR-AUTH-05, ADR-0010) on the libuv pool. With coverage on, a loaded machine went over Jest's 5 s default
 (M5 Phase 3). The iteration count stays: it's a security requirement, not a test setting.
 
 **Check before removing.** Only with a test-only hasher behind the core's contract (and a
