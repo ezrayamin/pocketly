@@ -18,6 +18,9 @@ The **M5** column says which phase picks up the gap.
 | Functional (FR-*, FR-FAKE-*) | 57 | 0 | 1 (FR-SYNC-01, P2) |
 | Non-functional (NFR-*) | 21 | 9 | 1 (NFR-A11Y-04) |
 
+Phase 4 changed no status: FR-DEV-01 stays Done (amended, ADR-0025) and NFR-PERF-02 stays Partial
+(measured; kmpCore's PIN unlock misses 500 ms).
+
 What M5 has to close:
 
 - **Accessibility (NFR-A11Y-01..03):** labels exist on most controls but were never checked with
@@ -84,12 +87,13 @@ check) and non-color cues for price changes and pending items. Phase 2: slices 6
 fires exactly once in both cases: opened on a cold start (once, after unlock; iOS dropped this one in
 Phase 2) and opened while the app runs; then lint in CI with `--max-warnings 0`; Maestro on an Android emulator in CI (perf
 builds; plus onboarding and offline Home flows); coverage in CI with the JaCoCo setup moved into
-the build. Phase 4: the store builds with the developer-menu code stripped, their release-clean
-check and test, then FR-DEV-01 amended; NFR-PERF-02 measured once on the vivo (PIN and biometric
-unlock to Home); the report's status line, re-recorded baseline profiles if startup code changed (it has: Phase 2
-changed the lock screen's biometric button, on the path BM-01-lock measures; the published numbers
-stay pinned to `67a9c71`),
-the workarounds list and an ADR index. Phase 5: the README (pitch and screenshots, architecture
+the build. Phase 4 (**done**, 2026-12-13): the store builds with the developer-menu code stripped,
+their release-clean check and test, then FR-DEV-01 amended ([ADR-0025](adr/0025-store-builds-strip-developer-tools.md));
+NFR-PERF-02 measured once on the vivo (PIN and biometric unlock to Home: kmpCore's PIN path not
+met, so it stays Partial); the report's status line (claims pinned to `67a9c71`); baseline profiles
+re-recorded with the lock screen and PIN unlock (ADR-0022 §6; the published numbers stay pinned);
+the workarounds list (14 entries, each with a "remove when" and a check) and the
+[ADR index](adr/README.md). Phase 5: the README (pitch and screenshots, architecture
 diagram, build steps from a fresh clone, findings, how the benchmarking works, limitations).
 Phase 6: the 2–3 minute demo video (product.md §12).
 

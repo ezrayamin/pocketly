@@ -20,6 +20,17 @@
 > rendering shipped before ADR-0021). The final pass didn't rerun those, so they describe the code
 > named in their sections (BM-05's rendering change was measured by its own before/after). Earlier
 > sessions stay below as history.
+>
+> **Pinned to `67a9c71`.** Every claim here is about `main` at `67a9c71` (the app the final pass
+> measured) or the earlier code its section names, and stays that way. M5's later work (PRs #11
+> onward: themes, text scaling, screen readers, splash, iOS parity, quality gates, store builds)
+> changed the app after the final pass and was not re-measured, so it doesn't update any number
+> here. Two later measurements are outside the report's claims. The **baseline profiles were
+> re-recorded** on 2026-12-11 with the PIN unlock in the journey (ADR-0022 §6); later builds ship
+> them, but every BM-09 and final-pass number is from the profiles committed at `67a9c71`.
+> **NFR-PERF-02** (unlock to Home under 500 ms) is a requirement check, not a hypothesis: its rule
+> is in [benchmarking.md](benchmarking.md) §6 ("NFR-PERF-02: unlock to Home"), and its result is in
+> [requirements-audit.md](requirements-audit.md).
 
 ## TL;DR
 - **KMP pays off when the work happens where the data already is, and only results cross the
