@@ -843,6 +843,10 @@ iOS has no equivalent yet.
     (no SDK upper limit). `BaselineProfileRule` was tried first and **hangs** on the vivo like
     Macrobenchmark (no progress after 3 s, app never launched, killed at 10 min; diag-06).
     A first recording with library rules in it was discarded (ADR-0022 §3).
+    **Re-recorded 2026-12-11 (M5 Phase 4, ADR-0022 §6)**, after startup code changed. The
+    journey adds 10 cold starts to the lock screen, unlocked with the PIN, to Home. Onboarding runs
+    first and the app's profiles are cleared before recording. The numbers this section reports
+    (BM-09, the final pass) stay those of `67a9c71`'s profiles; the new ones measure nothing here.
   - **The comparison.** Same APKs (built once from this commit's profiles; SHA-256 in each
     block's `compile-<build>.json`, the same in all four blocks), two compilations: `verify` (the BM-01 block) and
     `speed-profile` from the APK's profile (the BM-09 block). Each block is a fresh install and

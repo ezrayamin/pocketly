@@ -1,0 +1,5 @@
+{ "build": "jsCore", "package": "com.pocketly.js", "apk": "app-jsCore-perf.apk", "apkSha256": "bfbb1759ca283cf6cba6c08193472d74290f276278d6d77cf11ba657db68472d",
+  "iterations": 10, "settleSecondsAfterFullyDrawn": 8, "launchArgs": { "pocketly.skipLock": "true" },
+  "lockIterations": 10, "lockJourney": "cold start (no launch arguments) → lock screen → PIN → Home",
+  "embeddedProfileStripped": true, "referenceMethodsBefore": 0,
+  "classes": 0, "methods": 8413, "hotMethods": 19, "at": "2026-12-11T14:59:04Z" }
