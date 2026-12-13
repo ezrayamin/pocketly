@@ -1,0 +1,4 @@
+▸ biometric: 1 warm-up round(s), not counted
+  ▸ w1 jsCore: touch the fingerprint sensor when the prompt shows
+✗ com.pocketly.js left the foreground or lost input:
+12-13 16:47:24.615  2166  3750 I input_interaction: Interaction with: Window:a46e416 type=2009 BiometricPrompt, [Gesture Monitor] global_gesture_monitor, PointerEventDispatcher0, 

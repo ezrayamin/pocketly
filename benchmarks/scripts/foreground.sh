@@ -4,12 +4,13 @@
 # it opened the vivo's power-saving manager over the app.)
 #
 #   benchmarks/scripts/foreground.sh mark                  → the phone's clock (epoch s.ms), for check
-#   benchmarks/scripts/foreground.sh check <package> <since>
+#   benchmarks/scripts/foreground.sh check <package> <since> [allowed]
 #
 # check reads the system event log since <since> and fails, listing the lines, if any input went to
 # a window that isn't the app's (`input_interaction`: the notification shade, another app, a
 # system dialog), or if another activity was resumed (`wm_set_resumed_activity`). Read-only: it
-# changes no setting on the phone.
+# changes no setting on the phone. [allowed] is an extended regex for lines the round expects, such
+# as the system fingerprint prompt in NFR-PERF-02's biometric rounds.
 set -euo pipefail
 
 case "${1:-}" in
@@ -18,9 +19,11 @@ case "${1:-}" in
     ;;
   check)
     PKG="${2:?usage: foreground.sh check <package> <since>}"
-    SINCE="${3:?usage: foreground.sh check <package> <since>}"
+    SINCE="${3:?usage: foreground.sh check <package> <since> [allowed]}"
+    ALLOWED="${4:-}"
     lines=$(adb logcat -d -b events -T "$SINCE" 2>/dev/null | tr -d '\r' |
-      grep -E " (input_interaction|wm_set_resumed_activity): " | grep -vF "$PKG/" || true)
+      grep -E " (input_interaction|wm_set_resumed_activity): " | grep -vF "$PKG/" |
+      { if [ -n "$ALLOWED" ]; then grep -vE "$ALLOWED"; else cat; fi; } || true)
     if [ -n "$lines" ]; then
       echo "✗ $PKG left the foreground or lost input:" >&2
       cut -c1-180 <<<"$lines" >&2
@@ -28,7 +31,7 @@ case "${1:-}" in
     fi
     ;;
   *)
-    echo "usage: foreground.sh mark | check <package> <since>" >&2
+    echo "usage: foreground.sh mark | check <package> <since> [allowed]" >&2
     exit 1
     ;;
 esac

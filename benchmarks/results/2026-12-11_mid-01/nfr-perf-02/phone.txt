@@ -1,0 +1,4 @@
+fontScale=1.0
+nightMode=Night mode: yes
+airplane=0
+uptime=158329.76

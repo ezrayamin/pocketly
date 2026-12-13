@@ -17,6 +17,9 @@ export const BenchScreen: ComponentType<{
 /** BM-07 step marks: nothing outside perf bundles. */
 export const flowMark: (name: string) => void = () => {};
 export const FlowMarksProbe: ComponentType | null = null;
+/** NFR-PERF-02 unlock marks: nothing outside perf bundles. */
+export const unlockMark: (name: string) => void = () => {};
+export const UnlockMarksProbe: ComponentType | null = null;
 /** BM-05 (ADR-0020): no stream runs, so InvestProvider runs as shipped. */
 export const STREAM_RUNS: readonly string[] = [];
 export const configureStreamBench: (value: string, trace?: boolean, profile?: boolean) => void = () => {};
