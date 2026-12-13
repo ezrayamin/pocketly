@@ -16,17 +16,19 @@ The **M5** column says which phase picks up the gap.
 | | Done | Partial | Missing |
 |---|---:|---:|---:|
 | Functional (FR-*, FR-FAKE-*) | 57 | 0 | 1 (FR-SYNC-01, P2) |
-| Non-functional (NFR-*) | 21 | 9 | 1 (NFR-A11Y-04) |
+| Non-functional (NFR-*) | 24 | 7 | 0 |
 
 Phase 4 changed no status: FR-DEV-01 stays Done (amended, ADR-0025) and NFR-PERF-02 stays Partial
-(measured; kmpCore's PIN unlock misses 500 ms).
+(measured; kmpCore's PIN unlock misses 500 ms). Phase 1's rows were brought up to date on
+2026-12-13: NFR-A11Y-01, -02 and -04 are Done; NFR-A11Y-03 stays Partial (borders and input
+outlines not checked).
 
 What M5 has to close:
 
 - **Accessibility (NFR-A11Y-01..03):** labels exist on most controls but were never checked with
   TalkBack or VoiceOver, amounts have no spoken form, `textMuted` fails WCAG AA, and nothing
-  respects reduced motion. → Phase 1.
-- **Light mode (NFR-A11Y-04):** missing; built in Phase 1 ([ADR-0023](adr/0023-light-and-dark-themes.md)).
+  respects reduced motion. → Phase 1 (done, except the non-text contrast of borders: NFR-A11Y-03).
+- **Light mode (NFR-A11Y-04):** missing; built in Phase 1 ([ADR-0023](adr/0023-light-and-dark-themes.md)): done.
 - **End-to-end flows (NFR-TEST-04):** 9 Maestro flows exist but have **never run** (the driver dies
   on the vivo). Of the 4 required, onboarding and offline Home aren't written. → Phase 3 (done:
   all 4 pass on an emulator in CI).
@@ -279,10 +281,10 @@ files the tests load gives 88.2%, so the two ways agree here.
 | NFR-REL-01 | Done | 10 s read timeout, backoff for reads; ADR-0007 | |
 | NFR-REL-02 | Done | DTO validators, `parseQr`, typed `AppError` | |
 | NFR-REL-03 | Done | Pending recheck on relaunch (`PaymentFlow`); transferFlow tests | |
-| NFR-A11Y-01 | Partial | 86 labels, 112 roles, PIN dots announce a count. **No spoken form for amounts**; never checked with TalkBack/VoiceOver | Phase 1 |
-| NFR-A11Y-02 | Partial | Never checked at 200%. `numberOfLines={1}` on rows and `adjustsFontSizeToFit` on amounts could clip or shrink | Phase 1 |
-| NFR-A11Y-03 | Partial | Contrast on `background`/`surface`/`surfaceRaised`: text and accent colors 5.3–17.8:1. **`textMuted` 3.5 / 3.2 / 2.9:1 fails AA** (30 uses); `border` 1.1–1.4:1. Price flash is color only | Phase 1 |
-| NFR-A11Y-04 | Missing | Dark tokens only (`theme/tokens.ts`: "Light mode is not designed yet") | Phase 1: build it (ADR-0023) → see Decisions |
+| NFR-A11Y-01 | Done | Phase 1 (PR #20): each screen's accessibility tree read on the vivo and fixed where it split one fact into several stops or read a label twice; then listened to with TalkBack by the user on the vivo, where amounts, numbers and the PIN count read naturally, so amounts keep their on-screen text (no custom spoken form). iOS: the tree read with `maestro hierarchy` (the Simulator has no VoiceOver), three more fixes. `ScreenReader.test`, `Auth.test` | Done in Phase 1. VoiceOver itself never heard (no iPhone). Prices aren't announced as they tick (not required) |
+| NFR-A11Y-02 | Done | Phase 1 (PR #19, ADR-0024): caps on large text, rows that stack, screens that scroll. Checked on the iOS Simulator at accessibility-large (`fontScale` 2.14, over 200%) and on the vivo at its largest font (`fontScale` 1.54) and display size, both builds, every screen through the biometric offer; two labels fixed there. `TextScaling.test` | Done in Phase 1. Android above 154% not checked: the vivo's largest font |
+| NFR-A11Y-03 | Partial | Phase 1 (PRs #13, #21, #22): `Theme.test` checks every text color on every surface, tinted pills, market icons and person avatars at 4.5:1 in both palettes (`textMuted` and `danger` changed to pass). Status is never color alone: every status has a text label (rows, detail, receipts), Invest prices show the last tick's direction as an arrow, the active tab has a bar, the chosen chart range an outline (simulator and vivo). **Not checked:** the non-text contrast (WCAG 1.4.11, 3:1) of borders and input outlines, 1.1–1.4:1 at the audit | Left: check borders and input outlines against 3:1, or show that each is decorative |
+| NFR-A11Y-04 | Done | Phase 1 (PRs #13, #17, ADR-0023): light and dark palettes, following the system and restyling live; the splash and launch screen themed too. Checked on the vivo (both builds' splash in light and dark; kmpCore's screens in both and a live switch) and on the iOS Simulator (launch screen; Home, Send review and Invest in light). `Theme.test`, `NativeTheme.test` | Done in Phase 1 |
 | NFR-TEST-01 | Done | `domain/` 98.2% lines; CI fails under 90% (`jacocoJvmTestCoverageVerification`) | |
 | NFR-TEST-02 | Done | Shared module 95.2% lines; CI fails under 70% | |
 | NFR-TEST-03 | Done | State machine (state-machine.json, both cores), idempotency (transferServer, transfer/topup fixtures), money (money.json) | |
