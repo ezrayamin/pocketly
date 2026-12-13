@@ -210,7 +210,12 @@ run_round() { # <label> <build> <csv>
     sleep 1
   done
   [[ "$line" == *home-drawn=* ]] || { echo "✗ $label $build: no unlock marks on Home" >&2; exit 1; }
-  "$HERE/foreground.sh" check "$pkg" "$since"
+  # Biometric rounds expect input on the system fingerprint prompt (and only there).
+  if [ "$MODE" = pin ]; then
+    "$HERE/foreground.sh" check "$pkg" "$since"
+  else
+    "$HERE/foreground.sh" check "$pkg" "$since" ' input_interaction: Interaction with: Window:[0-9a-f]+ type=2009 BiometricPrompt,'
+  fi
   # Home must be the normal one: no offline or stale notice (airplane mode can't cause one).
   if grep -q 'resource-id="home-error"' "$UI"; then echo "✗ $label $build: Home shows a notice (home-error)" >&2; exit 1; fi
   echo "$line" >"$OUT/raw/$MODE-$label-$build.txt"

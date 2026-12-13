@@ -1,0 +1,1 @@
+biometric-start=1218178.8;biometric-verified=1220968.4;home-shown=1221088.4;home-drawn=1221109.4
