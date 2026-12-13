@@ -28,16 +28,8 @@ docs/                     product, requirements, benchmarking plan, architecture
 
 **Specs:** [product](docs/product.md) · [requirements](docs/requirements.md) · [benchmarking plan](docs/benchmarking.md)
 
-Start with [docs/architecture.md](docs/architecture.md), then read the ADRs:
-[0001 two cores](docs/adr/0001-one-contract-two-cores.md) ·
-[0002 Nitro](docs/adr/0002-nitro-modules-bridge.md) ·
-[0003 linking](docs/adr/0003-linking-and-build-selection.md) ·
-[0004 parity](docs/adr/0004-parity-rules-in-practice.md) ·
-[0005 where state lives](docs/adr/0005-where-state-lives.md) ·
-[0006 time zones & clocks](docs/adr/0006-time-zones-and-clocks.md) ·
-[0007 timeouts](docs/adr/0007-timeouts-and-late-responses.md) ·
-[0008 dev tools in release](docs/adr/0008-developer-tools-in-release-builds.md) ·
-[0009 storage](docs/adr/0009-storage-two-databases-two-engines.md).
+Start with [docs/architecture.md](docs/architecture.md), then read the ADRs: the
+[index](docs/adr/README.md) lists each one with its status, date, and what it refines or amends.
 Temporary workarounds, and when to remove each one, are listed in [docs/workarounds.md](docs/workarounds.md).
 
 ## Prerequisites
@@ -108,6 +100,13 @@ cd apps/mobile/ios && bundle exec pod install                # jsCore
 yarn workspace @pocketly/mobile start:kmp                    # Metro :8082 for kmpCore
 yarn workspace @pocketly/mobile ios --port 8082
 ```
+
+From the command line: run `pod install` with `LANG=en_US.UTF-8` (CocoaPods fails on Ruby's
+encoding otherwise), and pass `ARCHS=arm64` to `xcodebuild` for a generic simulator destination
+(`shared/` has no x86_64 simulator slice). `pod install` rewrites the tracked
+`Pocketly/PrivacyInfo.xcprivacy`, and a jsCore install rewrites `Podfile.lock` (the committed one
+is kmpCore's): restore both with `git checkout --` before committing
+([workarounds 11–13](docs/workarounds.md)).
 
 A Release build bundles the core that the installed Pods link: the bundle build phase sources
 `apps/mobile/scripts/ios-core-impl.sh`, which reads `Pods/Manifest.lock`, so no `CORE_IMPL` is

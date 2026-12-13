@@ -2,7 +2,7 @@
 
 Things in this repo that exist only to get around a bug or a device limitation. Each one has a
 trigger for removing it and a way to check. Review this list when upgrading React Native,
-react-native-svg, Nitro, Xcode or the test device.
+react-native-svg, Nitro, Xcode, CocoaPods, the CI images or the test device.
 
 | # | Workaround | Where | Remove when |
 |---|---|---|---|
@@ -13,6 +13,13 @@ react-native-svg, Nitro, Xcode or the test device.
 | 5 | Nitro `resetData(DatasetSeed, Transaction[])` instead of `resetData(DatasetConfig)` | `packages/core-kmp/src/specs/PocketlyCore.nitro.ts`, `src/index.ts` | Swift's C++ interop handles an optional array of structs inside a struct |
 | 6 | react-native-sensitive-info patched: iOS `WhenUnlockedThisDeviceOnly`, Android `commit()` | `patches/react-native-sensitive-info+6.1.5.patch`, applied by `scripts/apply-patches.js` (root `postinstall`) | The library offers both itself (an accessibility option for unprompted items, synchronous writes) |
 | 7 | @sbaiahmed1/react-native-biometrics patched: Android `KEY_INVALIDATED` error code | `patches/@sbaiahmed1+react-native-biometrics+0.16.1.patch`, applied by `scripts/apply-patches.js` | The library reports `KeyPermanentlyInvalidatedException` with its own code |
+| 8 | Baseline profiles recorded over adb (`bm-09-profile.sh`) instead of `BaselineProfileRule` (vivo) | `benchmarks/scripts/bm-09-profile.sh`; ADR-0022 §3 | `BaselineProfileRule` runs to the end on this ROM (same cause as #3) |
+| 9 | BM-07 and NFR-PERF-02 marks rendered in an accessibility element and read with `uiautomator`, not logged | `apps/mobile/src/bench/flowMarks.tsx` | The test device stops rate-limiting app logs, or the runs move to a device that doesn't |
+| 10 | CI emulator: error and ANR dialogs hidden and closed before the flows | `apps/mobile/e2e/run-ci.sh` | Three `main` runs in a row with those lines removed show no "not responding" dialog over the app |
+| 11 | iOS simulator builds from the command line pass `ARCHS=arm64` | `.github/workflows/ios.yml`; README, iOS | `shared/` builds an `iosX64` target too, or the project states it doesn't support Intel simulators |
+| 12 | After `pod install`, restore `PrivacyInfo.xcprivacy` (and, after a jsCore install, `Podfile.lock`) | README, iOS (a manual step, no code) | `pod install` leaves `PrivacyInfo.xcprivacy` unchanged, and each core has a committed lockfile |
+| 13 | jsCore's iOS CI job runs a plain `pod install` (no `--deployment`) | `.github/workflows/ios.yml` | A lockfile is committed per core (or one resolves both), so both jobs can use `--deployment` |
+| 14 | Jest suites that unlock or confirm with the PIN raise the timeout to 20 s | `apps/mobile/__tests__/{Auth,Notifications,Qr,Send,TopUp}.test.tsx` | The app's tests stop running the real PBKDF2 (600,000 iterations), e.g. with a test-only hasher behind the core's contract |
 
 ## 1. `androidx.collection` 1.4.4 (Android, both builds)
 
@@ -108,6 +115,83 @@ patch gives it the code `KEY_INVALIDATED` (in `verifyKeySignature`'s outer catch
 **Check before removing.** On a library upgrade, look at `ReactNativeBiometricsSharedImpl.kt`'s
 `verifyKeySignature` error handling. Drop the patch once a permanently invalidated key gets its
 own code, and update `INVALIDATED` in `packages/core-js/src/security/rnBiometricsSigner.ts`.
+
+## 8. Baseline profiles without `BaselineProfileRule` (vivo V2538)
+
+**Why.** `BaselineProfileRule` is part of the Macrobenchmark library and hangs on this ROM the same
+way (#3): in `2026-11-20_diag-06` it stopped after its first shell call and never launched the
+app. `bm-09-profile.sh` runs the same steps over adb (clear the profiles, run the journey, ask the
+app to save its profile, dump it) and was re-run on 2026-12-11 with the PIN unlock in the journey
+(ADR-0022 §6).
+
+**Check before removing.** Run `BaselineProfileGenerator` in `benchmarks/macrobenchmark` against
+the kmpCore perf APK. It's fixed when it finishes and writes a profile. Then compare its method
+count with the committed `baseline-prof.txt`: a large gap means the journeys differ, so record
+both builds with the new tool before replacing either profile.
+
+## 9. Marks on screen, not in the log (vivo V2538)
+
+**Why.** This phone rate-limits app logs (`persist.log.ratelimit`) and dropped BM-07's
+`console.log` marks. The bench build renders the marks as text in an accessibility element, and
+the runner reads them with `uiautomator dump` once the measured part is over, so reading them
+costs nothing inside the measurement. NFR-PERF-02's unlock marks use the same element. Store and
+demo builds have none of it: `@pocketly/bench-app` resolves to `disabled.ts` outside perf builds.
+
+**Check before removing.** On the device, `adb shell getprop persist.log.ratelimit` and a burst
+of 200 `console.log` lines from a perf build, read with `adb logcat -d`. It's fixed when all 200
+arrive. Then switch the runners to `logcat` and remove the text element.
+
+## 10. CI emulator: error and ANR dialogs
+
+**Why.** A CI emulator is slow right after boot. While the APK installs and compiles, the
+launcher can go "not responding", and its dialog covered the app and failed the Maestro flows (M5
+Phase 3). `run-ci.sh` waits for the boot, sets `hide_error_dialogs` on that throwaway emulator
+only, and closes open dialogs after the install.
+
+**Check before removing.** After an emulator image or runner change, remove the
+`hide_error_dialogs` and `close_dialogs` lines on a branch and run the E2E job three times. Keep
+them if any run shows a dialog over the app in its failure screenshot.
+
+## 11. `ARCHS=arm64` for iOS simulator builds
+
+**Why.** `shared/` builds `iosArm64` and `iosSimulatorArm64` only. A build for the generic iOS
+simulator destination asks for arm64 and x86_64, CocoaPods finds no x86_64 slice of
+`PocketlyShared`, and the kmpCore build fails with "no such module PocketlyShared". The CI runners
+and our Macs are Apple silicon.
+
+**Check before removing.** Not needed while Intel simulators are unsupported. If they become
+supported, add `iosX64()` to `shared/`, rebuild the framework, and build the generic simulator
+destination without `ARCHS`.
+
+## 12. Restoring `PrivacyInfo.xcprivacy` after `pod install`
+
+**Why.** `pod install` (React Native's post-install step) rewrites the app's tracked
+`PrivacyInfo.xcprivacy` with the reasons its pods declare, and only kmpCore's `Podfile.lock` is committed (see #13), so a jsCore install rewrites
+that too. Neither change belongs in a commit. Restore both with `git checkout --` after
+`pod install`.
+
+**Check before removing.** After a CocoaPods upgrade, run `pod install` for each core and then
+`git status apps/mobile/ios`. It's fixed when neither file has changed.
+
+## 13. jsCore's iOS CI job without `--deployment`
+
+**Why.** The two cores resolve different pods (kmpCore leaves op-sqlite out, jsCore leaves
+`PocketlyShared` out), and the committed `Podfile.lock` is kmpCore's. `--deployment` fails when the
+lockfile doesn't match, so the jsCore job runs a plain `pod install` (chosen in M5 Phase 3). Its
+pods can drift from what a local build resolves.
+
+**Check before removing.** Commit a second lockfile for jsCore (or make one Podfile resolve both
+cores), point the job at it, and run it with `--deployment`. It's fixed when both jobs pass.
+
+## 14. 20 s Jest timeouts in the app's flow tests
+
+**Why.** These suites run the real jsCore, so each PIN entry hashes 600,000 PBKDF2 iterations
+(FR-AUTH-05, ADR-0010) on the libuv pool. With coverage on, a loaded machine went over Jest's 5 s default
+(M5 Phase 3). The iteration count stays: it's a security requirement, not a test setting.
+
+**Check before removing.** Only with a test-only hasher behind the core's contract (and a
+contract test that the real one uses 600,000 iterations). Then remove each `jest.setTimeout`
+and run `yarn test --coverage` twice under load.
 
 ## Not a workaround: the Hermes engine swap (local only)
 

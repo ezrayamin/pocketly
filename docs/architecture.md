@@ -2,6 +2,8 @@
 
 Pocketly is **one React Native app with two interchangeable business cores**. The UI only
 knows the `Core` interface; which implementation it gets is decided at build time.
+The decisions behind this page are recorded as ADRs; [adr/README.md](adr/README.md) lists them
+all, with their status and what each one refines or amends.
 
 ```mermaid
 flowchart TB
