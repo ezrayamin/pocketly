@@ -251,3 +251,10 @@ of the merged fixes. There is no iPhone, so anything that needs real hardware is
 ## Known issues
 
 - **iOS has no benchmark launch arguments yet** (Android perf builds only).
+- **kmpCore's PIN unlock misses NFR-PERF-02's 500 ms** on the vivo: 777 ms from the last digit to
+  Home drawn, against 394 ms in jsCore (median of 10 cold starts, `2026-12-11_mid-01`). Biometric
+  unlock meets it in both builds. Almost all of the gap is checking the PIN: PBKDF2-HMAC-SHA256 at
+  600,000 iterations (OWASP's figure, ADR-0010). javax.crypto's PBKDF2 (BouncyCastle in Java) takes
+  about 550 ms there, quick-crypto's OpenSSL about 200 ms. That's a library effect, not KMP, as with
+  SQLite (ADR-0009). The iterations were not lowered to pass, and the lock screen shows a spinner
+  while it checks. A faster PBKDF2 for kmpCore is future work.

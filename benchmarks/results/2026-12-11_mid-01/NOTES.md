@@ -18,21 +18,45 @@ a miss were written in benchmarking.md §6 ("NFR-PERF-02: unlock to Home") and c
 **Audit status, as decided before the run:** one row not met, so NFR-PERF-02 stays **Partial**,
 with these medians and the miss named: kmpCore, PIN path, the verify step.
 
-**Where kmpCore's PIN time goes.** Verify (`unlock-start` → `pin-verified`) has a median of
-639 ms in kmpCore and 226 ms in jsCore. Home (`pin-verified` → `home-drawn`) is 141 vs 166 ms. The
-whole gap is in verifying the PIN. BM-11 put the hash alone at ~550 vs ~200 ms, so the 600,000
-PBKDF2 iterations (NFR-SEC-01) are most of it; secure storage and the bridge are the rest. The
-iteration count was not changed. kmpCore's Home step alone (141 ms) is well under 500 ms, so only
-the PIN path misses.
+**Where kmpCore's PIN time goes.** The verify step (`unlock-start` → `pin-verified`) has a
+median of 639 ms in kmpCore and 226 ms in jsCore; the table in `summary.md` has the Home step
+too. The step checks the PIN with PBKDF2-HMAC-SHA256 at 600,000 iterations (FR-AUTH-05,
+ADR-0010). BM-11 timed the same core call, `verifyPin` (554 / 201 ms), in another session on
+another build (2026-10-12, in-app harness). It accounts for most of the step; the remaining
+~85 / ~25 ms wasn't split. The gap is the PBKDF2 library, as in ADR-0010: kmpCore uses
+javax.crypto (BouncyCastle in Java on ART), jsCore quick-crypto (OpenSSL in C). The iteration
+count was not lowered to pass.
 
-**Biometric.** The rule times what the app does once the system says yes. The prompt itself
-(`biometric-start` → `biometric-verified`: sensor, signature, and the time a person takes to
-touch) was 2.7–4.0 s in counted rounds. That is reported in `biometric.csv`, not judged: it's a
-person's time. Only 5 rounds per build were run, so the p90 is the max.
+While the PIN is checked, the screen doesn't look frozen: the dots give way to a spinner
+(`pin-busy`), "Checking…" shows under them, the keypad is disabled, and TalkBack hears "Checking
+your PIN" (`UnlockScreen.tsx`, `PinPad.tsx`; `Auth.test.tsx` waits on `pin-busy`). This was read
+from the code and tests, not captured on the phone during the rounds.
+
+**Biometric.** The rule times `biometric-verified` → `home-drawn`. `biometric-verified` is
+marked when `core.unlockWithBiometrics` returns UNLOCKED, and in both cores that call does all of
+the following before it returns:
+1. Read the stored public key.
+2. Show the system prompt.
+3. Sign the challenge in the Keystore, which is the app's work.
+4. Check the signature in the core (P-256).
+5. Read the PIN lockout state.
+
+So the rule leaves out the app's own signing, signature check and storage reads, not only the
+person's touch. The pre-registered text named the signature among what's left out, but not the
+core's signature check or the storage reads. That's **an exclusion of the rule as pre-registered**:
+the verdict stands as measured. The left-out time is probably small (the lock-screen trace put
+jsCore's 22 extra Keystore calls at +78 ms, ~3.5 ms each), but this session didn't measure it.
+
+`biometric-start` → `biometric-verified`, mostly the time a person took to touch the sensor, is
+in `biometric.csv`. Only 5 rounds per build were run, so the p90 is the max.
 
 **Scope.** Cold start to the lock screen, then one unlock. Unlocking after the app re-locked in
-the background (Home already mounted) was **not measured**. A cold start is the worst case, so
-the PIN miss stands for both.
+the background (Home already mounted) was **not measured**.
+- kmpCore's verify step alone (639 ms) is over 500 ms, and verifying runs the same hash whether
+  or not Home is mounted. So the miss very likely holds after a re-lock too.
+- jsCore passed in the worst case, so it very likely passes there as well.
+
+Both remain unmeasured.
 
 ## Builds and phone
 

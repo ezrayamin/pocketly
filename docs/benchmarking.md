@@ -1060,8 +1060,11 @@ iOS has no equivalent yet.
   - **Output.** `benchmarks/results/<session>/nfr-perf-02/`; `nfr-perf-02-summary.py` writes
     `summary.md` with the verdicts. Every session's rounds are reported.
   - **Result** (`2026-12-11_mid-01`, rounds on 2026-12-13). PIN: jsCore 394 ms met, kmpCore
-    777 ms **not met** (verify 639 ms; Home 141 ms). Biometric: jsCore 149 ms, kmpCore 136 ms, met.
-    NFR-PERF-02 stays Partial. A runner fix came after the rule and before any counted biometric
+    777 ms **not met** (the verify step is 639 ms). Biometric: jsCore 149 ms, kmpCore 136 ms, met.
+    NFR-PERF-02 stays Partial. An exclusion stated after the run: `biometric-verified` is marked
+    when the core's whole biometric unlock returns, so besides the signature (named above) the
+    rule leaves out the core's signature check and its storage reads (NOTES). The verdict
+    stands as measured. A runner fix came after the rule and before any counted biometric
     round: `foreground.sh` had counted the touch on the system fingerprint prompt as input to
     another window, so biometric rounds now allow that one window (the session's NOTES).
 
