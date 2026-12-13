@@ -4,7 +4,7 @@ import { BENCH_SCENARIOS, STREAM_RUNS } from '@pocketly/bench-app';
 import type { BenchScenario } from './bench/harness';
 import type { TabKey } from './components/TabBar';
 import { core } from './core';
-import { applyNetworkParams } from './features/devmenu/devLinks';
+import { applyNetworkParams } from './networkParams';
 
 /**
  * Benchmark launch arguments (docs/benchmarking.md §5.3). Perf builds pass the

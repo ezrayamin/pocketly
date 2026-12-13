@@ -10,7 +10,7 @@ import { radius, spacing, type } from '../../theme/tokens';
 import { core } from '../../core';
 import { version } from '../../../package.json';
 
-import { DEV_TOOLS_ENABLED } from '../../devtools';
+import { DEV_TOOLS_ENABLED, TAPS_TO_OPEN, TAP_WINDOW_MS, devMenuTapHint } from '@pocketly/dev-tools';
 import type { RootStackParamList } from '../../navigation';
 import { useAuthControls } from '../auth/AuthGate';
 import { biometricNoun } from '../auth/biometricCopy';
@@ -18,9 +18,6 @@ import { formatPhone } from '../auth/phoneFormat';
 import { toUserError } from '../errors';
 import { ThemedStatusBar, makeStyles } from '../../theme/theme';
 import { FONT_CAP } from '../../theme/scale';
-
-const TAPS_TO_OPEN = 7;
-const TAP_WINDOW_MS = 3_000;
 
 const UNAVAILABLE: Record<NonNullable<BiometricStatus['reason']>, string> = {
   NO_HARDWARE: "This phone doesn't have a sensor Pocketly can use.",
@@ -140,7 +137,7 @@ export function ProfileScreen({ onOpenDevMenu, lockSkipped = false }: { onOpenDe
       setHint(null);
       onOpenDevMenu();
     } else if (left <= 3) {
-      setHint(`${left} more ${left === 1 ? 'tap' : 'taps'} to open the developer menu`);
+      setHint(devMenuTapHint(left));
     }
   };
 

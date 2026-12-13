@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSecureScreen } from '@pocketly/native-secure-screen';
-import { FAKE_OTP_CODE, OTP_LENGTH } from '@pocketly/core-contract';
+import { OTP_LENGTH } from '@pocketly/core-contract';
 import type { OtpSendResult } from '@pocketly/core-contract';
 import { CircleCheck, RefreshCw, Smartphone } from '../../components/icons';
 import { core } from '../../core';
-import { DEV_TOOLS_ENABLED } from '../../devtools';
+import { DEV_TOOLS_ENABLED, OTP_HINT } from '@pocketly/dev-tools';
 import { radius, spacing, type } from '../../theme/tokens';
 import { toUserError } from '../errors';
 import { PinPad } from './PinPad';
@@ -145,7 +145,7 @@ export function OtpScreen({
             accessibilityLiveRegion="assertive"
             testID="otp-message"
           >
-            {shownMessage?.text ?? (DEV_TOOLS_ENABLED ? `Demo build: the code is ${FAKE_OTP_CODE}.` : ' ')}
+            {shownMessage?.text ?? ((DEV_TOOLS_ENABLED && OTP_HINT) || ' ')}
           </Text>
           <Pressable
             style={[styles.button, (code.length !== OTP_LENGTH || busy || coolingDown) && styles.buttonOff]}

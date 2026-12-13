@@ -107,7 +107,7 @@ Priority follows `product.md`: **P0** MVP · **P1** should · **P2** stretch.
 
 | ID | Requirement | Acceptance criteria |
 |---|---|---|
-| FR-DEV-01 | Hidden entry point | Opened by tapping the app version in Settings 7 times; only available in debug/demo builds |
+| FR-DEV-01 | Hidden entry point | Opened by tapping the app version in Settings 7 times; available in every demo build (debug, release demo, benchmark), and absent from store builds, whose bundle leaves the menu, the `pocketly://dev/…` links and the OTP hint out (ADR-0008, ADR-0025). *Amended in M5: was "only available in debug/demo builds"; release builds are demo builds too, and store builds strip the tools rather than hide them.* |
 | FR-DEV-02 | Network simulation | Toggles: normal / slow (2–5 s) / always fail / timeout / offline |
 | FR-DEV-03 | Failure rate slider | 0–100% random failure rate for the fake API |
 | FR-DEV-04 | Trigger incoming transfer | Button to simulate receiving money |

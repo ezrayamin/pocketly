@@ -25,6 +25,8 @@ DerivedData
 # Android/IntelliJ
 #
 build/
+# Store builds (-PproductionBuild) build into their own folder (android/app/build.gradle).
+build-store/
 .idea
 .gradle
 local.properties

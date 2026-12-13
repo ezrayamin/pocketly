@@ -134,7 +134,7 @@ kmpCore Metro instead:
 
 ### Developer menu (F11)
 
-In every build we produce (debug, demo, benchmarks; ADR-0008): **Profile → tap the app version 7 times**. It drives the fake backend
+In every build we produce except store builds (debug, demo, benchmarks; ADR-0008, ADR-0025): **Profile → tap the app version 7 times**. It drives the fake backend
 (network mode: normal / slow 2–5 s / always fail / timeout / offline, a failure-rate slider,
 "Trigger incoming transfer", "Reset data"). Settings last for the app session. Both cores
 implement the same controls (`setNetworkSimulation`, `simulateIncomingTransfer`) with the
@@ -148,6 +148,39 @@ for an offline demo, turn on **Simulated prices** in the developer menu (or
 `pocketly://dev/prices?source=SIMULATED`): the core's seeded feed sends the same message format.
 **Drop price connection** (`pocketly://dev/prices?drop=1`) shows the reconnect with backoff, and
 the offline and always-fail modes hold the connection down.
+
+### Demo vs store build
+
+Every build above is a **demo build**: the developer menu, the `pocketly://dev/…` links and the
+OTP hint are in it. A **store build** is what would go to Google Play or the App Store: the same
+app with the developer tools **left out of the JS bundle at bundle time** (not just hidden), and
+the developer link scheme unregistered (ADR-0025).
+
+| | Demo build | Store build |
+|---|---|---|
+| Developer menu (7 taps on the version) | yes | not in the bundle |
+| `pocketly://dev/…` links | handled | not in the bundle; Android has no intent filter, iOS no `pocketly` URL type |
+| OTP screen | "Demo build: the code is 123456." | no hint |
+| Native switch (`pocketly_dev_tools` / `PocketlyDevTools`) | on | off |
+| Benchmark code | perf builds only | none |
+
+**The OTP is `123456` in every build.** The backend is a fake (ADR-0013), and the store build
+doesn't say so on screen, so this is how you get past onboarding.
+
+```bash
+# Android: both store APKs, built into app/build-store/ (never the demo build/ folder)
+cd apps/mobile/android && ./gradlew assembleJsCoreRelease assembleKmpCoreRelease -PproductionBuild
+#   → app/build-store/outputs/apk/{jsCore,kmpCore}/release/*.apk
+benchmarks/scripts/check-release-clean.sh store   # from the repo root; CI runs it on every PR
+
+# iOS: a Release build with the store switch (the core follows the installed Pods, as above)
+cd apps/mobile/ios && LANG=en_US.UTF-8 xcodebuild -workspace Pocketly.xcworkspace -scheme Pocketly \
+  -configuration Release -sdk iphonesimulator ARCHS=arm64 POCKETLY_DEV_TOOLS=NO build
+```
+
+Store and demo Android builds of a flavor share the package id and the debug signing key, so one
+installs over the other with its data. On iOS only Release builds bundle JS. A Debug build with
+`POCKETLY_DEV_TOOLS=NO` loads the demo bundle from Metro, and the native switch keeps the tools shut.
 
 ## Verified so far
 

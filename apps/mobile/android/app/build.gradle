@@ -1,3 +1,12 @@
+/**
+ * Store builds (ADR-0025): `-PproductionBuild` turns the developer tools off natively and leaves
+ * their code out of the JS bundle (metro.store.config.js) and their link out of the manifest
+ * (src/store). They build into their own folder, app/build-store/, so a store APK and a demo
+ * APK of the same variant never share a path: a check can't read a stale one by mistake.
+ */
+def productionBuild = project.hasProperty("productionBuild")
+if (productionBuild) layout.buildDirectory = file("build-store")
+
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
@@ -87,8 +96,8 @@ android {
         versionCode 1
         versionName "1.0"
         // ADR-0008: developer tools (menu + pocketly://dev links) in every build we produce
-        // (debug, demo, benchmarks). A store build passes -PproductionBuild to remove them.
-        resValue "bool", "pocketly_dev_tools", project.hasProperty("productionBuild") ? "false" : "true"
+        // (debug, demo, benchmarks). A store build passes -PproductionBuild to remove them (ADR-0025).
+        resValue "bool", "pocketly_dev_tools", productionBuild ? "false" : "true"
         // Benchmark launch arguments (LaunchArgs.kt): read by perf builds only.
         resValue "bool", "pocketly_launch_args", "false"
         // The benchmark Nitro object's package (MainApplication.kt): kmpCorePerf only, below.
@@ -132,6 +141,10 @@ android {
             keyPassword 'android'
         }
     }
+    // ADR-0025: in store builds the release manifest drops the pocketly://dev intent filter
+    // (tools:node="remove"); check-release-clean.sh store checks the merged manifest in the APK.
+    if (productionBuild) sourceSets.release.manifest.srcFile "src/store/AndroidManifest.xml"
+
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -210,17 +223,22 @@ tasks.matching { it.name ==~ /createBundle.*JsAndAssets/ }.configureEach {
 }
 
 // Each bundle picks its Metro config (metro.config.js): kmpCore bundles resolve
-// `@pocketly/core-impl` to core-kmp, and only perf bundles include the benchmark harness and
-// BenchCore. Applied once the task graph is ready: the RN plugin `set()`s extraPackagerArgs when
-// it registers the task, which would overwrite a plain configureEach.
+// `@pocketly/core-impl` to core-kmp, only perf bundles include the benchmark harness and
+// BenchCore, and store release bundles (-PproductionBuild) leave out the developer tools.
+// Applied once the task graph is ready: the RN plugin `set()`s extraPackagerArgs when it
+// registers the task, which would overwrite a plain configureEach.
 gradle.taskGraph.whenReady { graph ->
     graph.allTasks
         .findAll { it.project == project && it.name ==~ /createBundle(JsCore|KmpCore).*JsAndAssets/ }
         .each { task ->
             def kmp = task.name.startsWith("createBundleKmpCore")
             def perf = task.name.contains("Perf")
-            def config = kmp ? (perf ? "metro.kmp.bench.config.js" : "metro.kmp.config.js")
-                             : (perf ? "metro.bench.config.js" : null)
+            if (productionBuild && perf) {
+                throw new GradleException("-PproductionBuild builds store bundles, which have no benchmark code: build perf without it")
+            }
+            def config = perf ? (kmp ? "metro.kmp.bench.config.js" : "metro.bench.config.js")
+                       : productionBuild ? (kmp ? "metro.kmp.store.config.js" : "metro.store.config.js")
+                       : (kmp ? "metro.kmp.config.js" : null)
             if (config != null) task.extraPackagerArgs.addAll(["--config", file("../../$config").absolutePath])
         }
 }

@@ -112,6 +112,7 @@
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */,
 				E235C05ADACE081382539298 /* [CP] Copy Pods Resources */,
+				A4D25F0B2E1C4B7700C0FFEE /* Store build: drop the developer link scheme */,
 			);
 			buildRules = (
 			);
@@ -199,6 +200,22 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pocketly/Pods-Pocketly-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
+		};
+		A4D25F0B2E1C4B7700C0FFEE /* Store build: drop the developer link scheme */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Store build: drop the developer link scheme";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\n# ADR-0025: POCKETLY_DEV_TOOLS=NO (store) unregisters the pocketly URL scheme before signing.\n\"$SRCROOT/../scripts/ios-store-url-types.sh\"\n";
 		};
 		C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;

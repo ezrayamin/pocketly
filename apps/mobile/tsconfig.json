@@ -12,6 +12,9 @@
     "paths": {
       "@pocketly/bench-app": [
         "./src/bench/index.ts"
+      ],
+      "@pocketly/dev-tools": [
+        "./src/devtools/index.ts"
       ]
     }
   }

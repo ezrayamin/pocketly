@@ -4,13 +4,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BenchScreen, configureRenderOpt, configureStreamBench } from '@pocketly/bench-app';
+// Demo bundles: the menu, the links and their queue. Store bundles: nothing (ADR-0025).
+import { DEV_TOOLS_ENABLED, DevMenu, applyDevLink, devLinks } from '@pocketly/dev-tools';
 import { TabBar, type TabKey } from './src/components/TabBar';
-import { DEV_TOOLS_ENABLED } from './src/devtools';
 import { AuthGate, useAppLocked } from './src/features/auth/AuthGate';
 import { BiometricSetupScreen } from './src/features/auth/BiometricSetupScreen';
-import { DevMenu } from './src/features/devmenu/DevMenu';
-import { devLinks } from './src/features/devmenu/devLinkQueue';
-import { applyDevLink } from './src/features/devmenu/devLinks';
 import { HistoryScreen } from './src/features/history/HistoryScreen';
 import { TransactionDetailScreen } from './src/features/history/TransactionDetailScreen';
 import { HomeScreen } from './src/features/home/HomeScreen';
@@ -181,7 +179,7 @@ function MainApp({ initialTab, lockSkipped = false }: { initialTab: TabKey; lock
         </NavigationContainer>
       </NotificationsProvider>
       </InvestProvider>
-      {DEV_TOOLS_ENABLED && (
+      {DEV_TOOLS_ENABLED && DevMenu && (
         <DevMenu
           visible={devMenuOpen && !locked}
           lockSkipped={lockSkipped}

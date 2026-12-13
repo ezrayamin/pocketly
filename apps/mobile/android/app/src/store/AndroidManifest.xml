@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Store builds only (-PproductionBuild, ADR-0025): the release source set's manifest. It removes
+  the pocketly://dev intent filter that src/main/AndroidManifest.xml declares (ADR-0008), so a
+  store build doesn't answer developer links at all. benchmarks/scripts/check-release-clean.sh store
+  checks the merged manifest in the APK.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity android:name=".MainActivity">
+            <intent-filter tools:node="remove">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pocketly" android:host="dev" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

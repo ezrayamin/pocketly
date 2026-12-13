@@ -1,6 +1,6 @@
 # ADR-0008: Developer tools ship in every build we produce
 
-**Status:** Accepted · 2026-10-04 · Refines FR-DEV-01
+**Status:** Accepted · 2026-10-04 · Refines FR-DEV-01 · Refined by [ADR-0025](0025-store-builds-strip-developer-tools.md) (store builds strip the tools at bundle time)
 
 ## Context
 
@@ -28,3 +28,5 @@ and Maestro flows shouldn't depend on tapping a hidden version row 7 times to se
 
 - Dev-tools state is per app session (in the core's memory); flows set it at the start of each run.
 - Benchmark builds now contain the menu code; it's inert unless used.
+- **Refined by ADR-0025 (2026-12-11):** the switch alone only hid the tools. Store builds now leave
+  them out of the JS bundle and unregister the link scheme, and CI checks the store APKs.

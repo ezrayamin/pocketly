@@ -6,6 +6,8 @@ module.exports = {
     // Tests always include the benchmark harness (perf bundles do; release bundles don't).
     '^@pocketly/bench-app$': '<rootDir>/src/bench/index.ts',
     '^@pocketly/bench-impl$': '@pocketly/core-js-bench',
+    // Demo bundles' developer tools; StoreBuild.test maps it to disabled.ts, as store bundles do.
+    '^@pocketly/dev-tools$': '<rootDir>/src/devtools/index.ts',
   },
   transform: {
     // lucide-react-native ships per-icon ES modules (.mjs).
