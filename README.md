@@ -32,6 +32,9 @@ The report's claims are pinned to `67a9c71`, the app the final benchmark pass me
 work (themes, accessibility, iOS parity, CI, store builds) wasn't re-measured.
 
 <p>
+  <img src="docs/images/demo.gif" width="300" alt="A 26-second screen recording on Android: Home hides and shows the balance; Send picks Andi, enters $25 on the keypad, reviews, confirms and shows the success screen; History scrolls; Invest prices update live; the Bitcoin chart opens">
+</p>
+<p>
   <img src="docs/images/android-home.png" width="200" alt="Home in the dark theme: balance card, quick actions and recent transactions">
   <img src="docs/images/android-history.png" width="200" alt="History grouped by day, with type and status filters">
   <img src="docs/images/android-send-review.png" width="200" alt="Send money: the review screen with recipient, amount, fee and resulting balance">
@@ -42,8 +45,10 @@ work (themes, accessibility, iOS parity, CI, store builds) wasn't re-measured.
   <img src="docs/images/ios-home.png" width="200" alt="Home on the iOS Simulator, in the dark theme">
 </p>
 
-Android (vivo V2538); the last screenshot is the iOS Simulator. Dark theme; the app follows the
-system theme.
+The recording and the first five screenshots are Android (vivo V2538, the kmpCore demo build); the
+last screenshot is the iOS Simulator. Dark theme; the app follows the system theme. The recording is
+silent, with live Binance prices; the system fingerprint prompt records as black, so that second is
+cut.
 
 ## Contents
 

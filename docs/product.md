@@ -32,7 +32,7 @@ Users want to send money, pay merchants and check their balance quickly. They al
 | Persona | Description | What they care about |
 |---|---|---|
 | **Rina, everyday user** (fictional) | 24, pays for coffee by QR, splits bills with friends | Speed, clarity, "did my payment go through?" |
-| **Hiring manager / tech lead** (real audience) | Reviews the repo, README and demo video for 10–15 minutes | Architecture, correctness, tests, polish, decision-making |
+| **Hiring manager / tech lead** (real audience) | Reviews the repo, README and demo recording for 10–15 minutes | Architecture, correctness, tests, polish, decision-making |
 
 The second persona is the one the project actually serves. Every feature should give them something to notice.
 
@@ -43,7 +43,7 @@ The second persona is the one the project actually serves. Every feature should 
 2. Keep **100% of money and transaction logic in the KMP shared module**. React Native only renders state.
 3. Handle every transaction outcome visibly: pending, success, failed, retry.
 4. Reach smooth UI: 60fps scrolling and animations on a mid-range Android device.
-5. Produce strong documentation: README, architecture diagram, decision records, demo video.
+5. Produce strong documentation: README, architecture diagram, decision records, a short demo recording.
 
 ### Non-Goals
 - Real money movement, real KYC or regulatory compliance
@@ -187,7 +187,7 @@ RootStack
 | **M2: Bridge** | RN app reads balance and history from Kotlin | Home and History render real data from the shared module on both platforms |
 | **M3: Money moves** | Auth, App Lock, P2P Transfer with every outcome state | Transfer flow handles success, fail, timeout and retry; no double charge in tests |
 | **M4: Payments** | Top-Up, QR Pay, My QR, Developer Menu | All P0 and P1 features are demoable |
-| **M5: Polish** | Live prices (P2), animations, accessibility pass, docs | README, architecture diagram, ADRs and a 2–3 min demo video are published |
+| **M5: Polish** | Live prices (P2), animations, accessibility pass, docs | README, architecture diagram, ADRs and a short silent demo recording in the README are published |
 
 ## 11. Risks & Open Questions
 
@@ -203,6 +203,8 @@ RootStack
 ## 12. Success Criteria (for the portfolio)
 
 - A reviewer can clone, build and run the app on both platforms by following the README.
-- The demo video shows a success, a failure, a retry and offline mode in under 3 minutes.
+- The README opens with a short silent screen recording (Home, a send, History, Invest) instead of a
+  narrated video. It shows the happy path; failure, retry and offline are covered by the tests and
+  the developer menu, not the recording.
 - The README explains **why** behind the key decisions, with at least 4 ADRs.
 - Shared-module test coverage is ≥90% for `domain/` and ≥70% overall.

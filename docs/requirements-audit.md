@@ -1,6 +1,6 @@
 # Requirements audit (M5, Phase 0)
 
-**Last updated 2026-12-14** (after M5 Phase 5). **Audited:** 2026-11-22, `main` at `b355aa6` (the code the benchmarks describe is `67a9c71`; nothing
+**Last updated 2026-12-14** (after M5 Phase 6). **Audited:** 2026-11-22, `main` at `b355aa6` (the code the benchmarks describe is `67a9c71`; nothing
 between the two changes the app). **Against:** [requirements.md](requirements.md) as of that commit.
 
 One pass over every FR and NFR, using the code, the tests, the ADRs, the README's "Verified so far"
@@ -109,7 +109,8 @@ done (pitch and screenshots from the vivo and the iOS Simulator, the findings by
 Mermaid architecture diagram, how the benchmarking works, build steps checked from a fresh clone
 on Android and iOS, and limitations with every Partial or Missing row here); the long iOS status
 moved to [ios-status.md](ios-status.md); architecture.md's M2/M3-era diagram labels and sections
-brought up to date; NFR-ARCH-04 and NFR-MONEY-04 marked Done (amended, and met). Phase 6: the 2–3 minute demo video (product.md §12).
+brought up to date; NFR-ARCH-04 and NFR-MONEY-04 marked Done (amended, and met). Phase 6 (**done**, 2026-12-14): a short silent screen recording in the README instead of a narrated
+video (product.md §12): a send, History and Invest on the vivo, as a GIF above the screenshots.
 
 ## Coverage (NFR-TEST-01/02), measured 2026-11-22
 
