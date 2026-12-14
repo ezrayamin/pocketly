@@ -15,8 +15,8 @@ differ only in where the core runs:
 | `jsCore` | TypeScript on the JS thread (Hermes) | `com.pocketly.js` |
 | `kmpCore` | Kotlin (KMP), called through a [Nitro](https://nitro.margelo.com) HybridObject | `com.pocketly.kmp` |
 
-**The short answer**, from nine scenarios on one mid-range Android phone
-([performance report](docs/performance-report.md)):
+**The short answer**, from nine scenarios and two cost checks of the PIN hash (BM-10, BM-11) on
+one mid-range Android phone ([performance report](docs/performance-report.md)):
 
 - **KMP pays off when the work happens where the data already is, and only results cross the
   bridge.** A spending summary over 10,000 entries runs 20% faster end to end in kmpCore. When
@@ -25,8 +25,8 @@ differ only in where the core runs:
   start, inside the 10% the hypothesis allowed, and scrolling and screen transitions match.
   kmpCore is 3.9 MB (30%) smaller to download, but none of that comes from KMP: KMP itself adds
   about 240 KB.
-- **Library choices moved the numbers more than the language did.** PIN crypto, secure storage
-  and a baseline profile each mattered more than where the core runs.
+- **For startup and unlock, library and build choices mattered more than where the core runs**:
+  PIN crypto, secure storage and a baseline profile.
 
 The report's claims are pinned to `67a9c71`, the app the final benchmark pass measured. Later
 work (themes, accessibility, iOS parity, CI, store builds) wasn't re-measured.
@@ -42,7 +42,8 @@ work (themes, accessibility, iOS parity, CI, store builds) wasn't re-measured.
   <img src="docs/images/ios-home.png" width="200" alt="Home on the iOS Simulator, in the dark theme">
 </p>
 
-Android (vivo V2538) and, last, the iOS Simulator. Dark theme; the app follows the system theme.
+Android (vivo V2538); the last screenshot is the iOS Simulator. Dark theme; the app follows the
+system theme.
 
 ## Contents
 
@@ -57,6 +58,7 @@ Android (vivo V2538) and, last, the iOS Simulator. Dark theme; the app follows t
 - [Tests and CI](#tests-and-ci)
 - [iOS status](#ios-status)
 - [Limitations](#limitations)
+- [Repository layout](#repository-layout)
 
 ## What's in the app
 
@@ -73,7 +75,7 @@ Android (vivo V2538) and, last, the iOS Simulator. Dark theme; the app follows t
   core, with reconnect and backoff.
 - **A developer menu** that drives the fake backend: slow, failing, timing-out or offline network,
   incoming transfers, a data reset.
-- **Polish:** light and dark themes (WCAG AA), TalkBack-checked labels, text up to 200%, reduced
+- **Polish:** light and dark themes (text contrast meets WCAG AA in both), TalkBack-checked labels, text up to 200%, reduced
   motion.
 
 The backend is a fake that runs inside each core, with its own database, so the app works with no
@@ -91,8 +93,8 @@ One device, release builds, both builds alternated in every session.
 | H2 | JS-thread CPU is lower during streams in kmpCore | Live price stream (BM-05): JS-thread CPU −5 points at 200 messages/s, −9 at 1,000. No tap-response or JS-lag metric moved by a frame | **Confirmed for CPU only** |
 | H3 | Many tiny calls are slower in kmpCore | An empty bridge call costs 0.42 µs vs 0.12 µs in JS (BM-06). With real work behind it Kotlin wins: 10,000 money formats take 10.6 vs 13.3 ms | **Confirmed for trivial calls**, rejected for realistic ones |
 | H4 | Scrolling and animation are the same (control) | History scroll over 1,000 entries (BM-02): −0.1 fps, −0.1 points of janky frames. Transfer flow (BM-07): 58.4 fps in both | **Confirmed** |
-| H5 | kmpCore is slightly larger | KMP itself: +877 KB of APK, about +240 KB of download (BM-08). With each build's libraries, kmpCore is 3.9 MB *smaller*: jsCore ships its own SQLite, OpenSSL and secure-storage library | **Confirmed for the architecture** |
-| H6 | Cold start differs by less than 10% | Cold start to Home fully drawn: −3.9% and −3.7% in kmpCore, every 95% CI inside ±6% (two pre-registered sessions). The lock screen draws 16–19% sooner in kmpCore, a secure-storage library effect | **Confirmed for Home** |
+| H5 | kmpCore is slightly larger | KMP itself: +877 KB of APK, about +240 KB of download (BM-08). With each build's libraries, kmpCore is 3.9 MB *smaller to download*: jsCore ships its own SQLite, OpenSSL and secure-storage library | **Confirmed for the architecture** |
+| H6 | Cold start differs by less than 10% | Cold start to Home fully drawn: −3.9% and −3.7% in kmpCore, every 95% CI inside ±6% (two pre-registered sessions). The lock screen (one session): 16–19% sooner in kmpCore, consistent with a secure-storage library effect | **Confirmed for Home** |
 | H7 | A baseline profile helps kmpCore more | The profile cuts time to fully drawn by 7–10% in **both** builds (BM-09); kmpCore's extra gain is inconclusive in three sessions | **Not confirmed** (open) |
 
 **When I'd choose each:** move work to Kotlin when it can run where the data lives and send only
@@ -104,7 +106,9 @@ the parsing: in BM-05, rendering less cut slow taps in both builds and moving th
 
 Benchmarking also found two bugs that would have shipped: a React Native view-registry crash in
 both builds, and a kmpCore price-feed race that dropped about 1 trade in 2,000
-([Found by benchmarking](docs/performance-report.md#found-by-benchmarking)).
+([Found by benchmarking](docs/performance-report.md#found-by-benchmarking)). And the requirements
+audit found an iOS crash path at the KMP bridge, fixed before it shipped
+([Found by the audit](docs/requirements-audit.md#found-by-the-audit)).
 
 ## Architecture
 
@@ -162,9 +166,10 @@ flowchart LR
   with R8, or `perf` builds (release plus launch arguments). A checklist before every session:
   restarted, airplane mode, Do Not Disturb, battery over 50%, a temperature gate.
 - **Statistics.** The builds alternate (js, kmp, js…). Warm-up runs are discarded, then 20 cold
-  starts, 10 flow runs or 50 in-app runs are measured per build. Reported as medians with p90, IQR, CV and 95% bootstrap CIs. A
-  difference is meaningful only if it's over 5% with IQRs that don't overlap, and it becomes a
-  finding only when a second session agrees.
+  starts, 10 flow runs or 50 in-app runs are measured per build. Reported as medians with p90,
+  IQR, CV and 95% bootstrap CIs. A difference is meaningful only if it's over 5% with IQRs that
+  don't overlap, and it becomes a finding only when a second session agrees. A result from one
+  session is reported as such (like H6's lock screen).
 - **Tools.** Platform startup logs (Macrobenchmark hangs on this ROM), Flashlight for frames and
   CPU, an in-app harness for timings inside the core, Perfetto traces, and bundletool for download
   size.
@@ -174,7 +179,10 @@ flowchart LR
 
 Scenarios: BM-01 cold start (and the lock screen), BM-02 scrolling, BM-03 aggregation, BM-04
 ingest, BM-05 live price stream, BM-06 bridge calls, BM-07 transfer flow, BM-08 app size, BM-09
-baseline profile. To try one without a phone, measure the APK sizes (BM-08):
+baseline profile. Two cost checks of the PIN hash have no hypothesis of their own: BM-10 (pure JS
+vs pure Kotlin PBKDF2, a what-if) and BM-11 (the libraries each build ships). Their results are
+in their sessions' `NOTES.md`, and BM-07 quotes BM-11. To try a scenario without a phone, measure
+the APK sizes (BM-08):
 
 ```bash
 (cd apps/mobile/android && ./gradlew assembleJsCoreRelease assembleKmpCoreRelease -PsplitApksByAbi)
@@ -262,11 +270,12 @@ iOS has no flavors. The core is chosen at `pod install` time, and both builds us
 `com.pocketly`, so only one is installed at a time.
 
 ```bash
-echo 'export NODE_BINARY=$(command -v node)' > apps/mobile/ios/.xcode.env
-```
-```bash
 (cd apps/mobile && bundle install)
 ```
+
+`pod install` (below) writes `apps/mobile/ios/.xcode.env` and `.xcode.env.local`, both git-ignored,
+pointing Xcode at the `node` you ran it with. If Xcode later can't find node, fix the path in
+`.xcode.env.local`.
 
 **kmpCore:** build the Kotlin framework, then install the pods with `CORE_IMPL=kmp`:
 
@@ -309,12 +318,14 @@ Things to know:
 - For a Debug build with Metro: `yarn workspace @pocketly/mobile start:kmp` (port 8082) and
   `yarn workspace @pocketly/mobile ios --port 8082` for kmpCore, or `start` and `ios` for jsCore.
   If a Debug build fails to link with undefined `facebook::hermes::cdp::…` symbols, run
-  `echo -n Release > apps/mobile/ios/Pods/hermes-engine/.last_build_configuration` and rebuild.
+  `echo -n Release > apps/mobile/ios/Pods/hermes-engine/.last_build_configuration` and rebuild
+  ([the Hermes engine swap](docs/workarounds.md#not-a-workaround-the-hermes-engine-swap-local-only)).
 
 ### Getting in
 
 **The OTP is `123456`** in every build, because the backend is a fake. Pick any 6-digit PIN that
-isn't a run (not `111111`, `123456` or `654321`). Data persists across launches; to start over,
+isn't all one digit and isn't a straight run up or down (`000000`, `123456` and `987654` are
+refused). Data persists across launches; to start over,
 clear the app's storage or use **Reset data** in the developer menu.
 
 ## Demo vs store build
@@ -345,8 +356,10 @@ benchmarks/scripts/check-release-clean.sh store   # CI runs it on every PR
 (cd apps/mobile/ios && xcodebuild -workspace Pocketly.xcworkspace -scheme Pocketly -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 POCKETLY_DEV_TOOLS=NO build)
 ```
 
-Store and demo Android builds of a flavor share the package id and the signing key, so one
-installs over the other with its data. On iOS only Release builds bundle JS; a Debug build with
+These store builds are signed with this repo's debug key on Android, and the iOS simulator build
+isn't signed. A real Google Play or App Store release needs its own signing setup (an upload key,
+or an Apple team and provisioning profile). Store and demo Android builds of a flavor share the
+package id and the signing key, so one installs over the other with its data. On iOS only Release builds bundle JS; a Debug build with
 `POCKETLY_DEV_TOOLS=NO` loads the demo bundle from Metro, and the native switch keeps the tools shut.
 
 ## Everyday commands
@@ -395,20 +408,21 @@ message format. **Drop price connection** (`pocketly://dev/prices?drop=1`) shows
   including screen readers, text scaling, themes and the store build.
 - **Coverage**, enforced in CI (measured 2026-12-07): `shared/` `domain/` 98.2% of lines (target 90%), all of `shared/`
   95.2% (target 70%), `core-js` 94.1%, the app 88.3%.
-- **On every pull request** ([`ci.yml`](.github/workflows/ci.yml),
+- **On every pull request**, with no path filters ([`ci.yml`](.github/workflows/ci.yml),
   [`ios.yml`](.github/workflows/ios.yml), [`e2e-android.yml`](.github/workflows/e2e-android.yml)):
   lint with no warnings, typecheck, the SQL drift check, both test suites with coverage, Android
   release and store builds of both flavors checked for leftover benchmark or developer code, iOS
   Release simulator builds of both cores, and four Maestro flows on an Android emulator
-  (onboarding, offline Home, a transfer, a failed transfer and its retry). Dependency changes are audited,
-  the lockfile is linted, and actions are pinned by SHA.
+  (onboarding, offline Home, a transfer, a failed transfer and its retry; kmpCore on pull requests,
+  both builds on `main`). Dependency changes are audited, the lockfile is linted, and actions are
+  pinned by SHA.
 
 ## iOS status
 
-Checked in the iOS Simulator (iPhone 16 Pro, iOS 18.6) on kmpCore, in Debug and Release builds:
-onboarding, the PIN lock, Send, Top-Up, QR Pay (through the developer link), My QR,
-notifications, Invest on simulated prices, the app-switcher cover, the camera permission text, the
-Keychain classes, light mode and large text. There's no iPhone, so these were **never tested on
+Checked in the iOS Simulator (iPhone 16 Pro, iOS 18.6) on kmpCore, in Debug: onboarding, the PIN
+lock, Send, Top-Up, QR Pay (through the developer link), My QR, notifications, Invest on simulated
+prices, the app-switcher cover, the camera permission text, the Keychain classes, light mode and
+large text. The Release build ran onboarding, unlock, Send, Invest and the Pay screen. There's no iPhone, so these were **never tested on
 iOS**: scanning a code with the camera, My QR's brightness, Face ID (the simulator has no Secure
 Enclave), the screen-recording cover (`UIScreen.isCaptured` never turns on in the simulator) and
 live Binance prices. Slices 6–8 ran on kmpCore only. iOS has no benchmark launch arguments, so
@@ -416,14 +430,15 @@ every benchmark is Android. Details: [docs/ios-status.md](docs/ios-status.md).
 
 ## Limitations
 
-What isn't done or wasn't measured, with the requirement each one leaves Partial or Missing in
-the [audit](docs/requirements-audit.md):
+The [audit](docs/requirements-audit.md) leaves six requirements Partial or Missing, and these are
+the six:
 
 - **NFR-PERF-02, unlock to Home under 500 ms: not met by kmpCore's PIN path.** kmpCore takes 777 ms
   from the last digit to Home drawn, against 394 ms in jsCore (median of 10 cold starts). Biometric
-  unlock meets it in both builds (149 and 136 ms). Almost all of the gap is checking the PIN
-  (639 vs 226 ms): PBKDF2-HMAC-SHA256 at 600,000 iterations, in javax.crypto for kmpCore and in
-  OpenSSL (react-native-quick-crypto) for jsCore. That's a library effect, not KMP. The
+  unlock meets it in both builds, timed after the system prompt: 149 and 136 ms from the core
+  accepting the signed challenge to Home drawn (the prompt and the signing aren't counted). Almost all of the PIN gap is checking the
+  PIN (639 vs 226 ms): PBKDF2-HMAC-SHA256 at 600,000 iterations, in javax.crypto for kmpCore and
+  in OpenSSL (react-native-quick-crypto) for jsCore. That's a library effect, not KMP. The
   iterations weren't lowered to pass; a faster PBKDF2 for kmpCore is future work.
 - **NFR-PERF-03, scrolling at 60 fps: not measured against 60 fps.** BM-02 averages 46.9 fps,
   because each `adb` fling is a separate call (Maestro's driver hangs on the test phone). Janky
@@ -432,19 +447,23 @@ the [audit](docs/requirements-audit.md):
   JS frame rate on Android. The batching holds (4 batches a second over 10 markets) and the UI
   thread ran at 54.7–55.9 fps at 200 messages a second. The JS thread was measured by its CPU, a
   lag probe and tap delay instead.
-- **NFR-SEC-03 and the rest of iOS:** the iOS screen-capture cover is built but untested, and so
-  are camera scanning, My QR's brightness and Face ID (see [iOS status](#ios-status)).
+- **NFR-SEC-03, screenshots and recording blocked on sensitive screens:** done on Android
+  (`FLAG_SECURE` on the PIN and OTP screens). The iOS screen-recording cover is built but untested: `UIScreen.isCaptured`
+  never turns on in the simulator.
 - **NFR-A11Y-03:** text contrast is tested in both themes, but the non-text contrast of borders and
   input outlines (WCAG 1.4.11, 3:1) was never checked.
-- **NFR-ARCH-04 and NFR-MONEY-04** are Partial only because their wording was amended after the
-  audit: wallet and history are request/response calls, not streams, and an invalid state change
-  throws in every build instead of being logged.
 - **FR-SYNC-01, queuing transfers made offline (P2): not built**, and out of scope. Transfers are
   blocked offline with a clear message.
-- **The benchmarks:** one mid-range phone (the low-end one was dropped from the plan, and gaps there
-  could be larger), Android only, and an in-process fake backend instead of a network. H7 is still
-  open. Every number is pinned to `67a9c71`: M5's later changes weren't re-measured. The
-  report's [Limitations](docs/performance-report.md#limitations) list the rest.
+
+Other limits:
+
+- **iOS hardware:** with no iPhone, camera scanning, My QR's brightness and Face ID were never
+  tested on iOS. Their requirements are Done on Android; see [iOS status](#ios-status).
+- **The benchmarks:** one mid-range phone (the low-end one was dropped from the plan; differences
+  there could go either way, and weren't measured), Android only, and an in-process fake backend
+  instead of a network. H7 is still open. Every number is pinned to `67a9c71`: M5's later changes
+  weren't re-measured. The report's [Limitations](docs/performance-report.md#limitations) list
+  the rest.
 
 ## Repository layout
 

@@ -16,12 +16,14 @@ The **M5** column says which phase picks up the gap.
 | | Done | Partial | Missing |
 |---|---:|---:|---:|
 | Functional (FR-*, FR-FAKE-*) | 57 | 0 | 1 (FR-SYNC-01, P2) |
-| Non-functional (NFR-*) | 24 | 7 | 0 |
+| Non-functional (NFR-*) | 26 | 5 | 0 |
 
 Phase 4 changed no status: FR-DEV-01 stays Done (amended, ADR-0025) and NFR-PERF-02 stays Partial
 (measured; kmpCore's PIN unlock misses 500 ms). Phase 1's rows were brought up to date on
 2026-12-13: NFR-A11Y-01, -02 and -04 are Done; NFR-A11Y-03 stays Partial (borders and input
-outlines not checked).
+outlines not checked). Phase 5 (2026-12-14) marked NFR-ARCH-04 and NFR-MONEY-04 Done: both were
+amended after the audit so the requirement says what the code does, and the code meets the new
+text. Still Partial: NFR-PERF-02, -03, -05, NFR-SEC-03, NFR-A11Y-03; Missing: FR-SYNC-01.
 
 What M5 has to close:
 
@@ -100,7 +102,7 @@ done (pitch and screenshots from the vivo and the iOS Simulator, the findings by
 Mermaid architecture diagram, how the benchmarking works, build steps checked from a fresh clone
 on Android and iOS, and limitations with every Partial or Missing row here); the long iOS status
 moved to [ios-status.md](ios-status.md); architecture.md's M2/M3-era diagram labels and sections
-brought up to date; no status changed. Phase 6: the 2–3 minute demo video (product.md §12).
+brought up to date; NFR-ARCH-04 and NFR-MONEY-04 marked Done (amended, and met). Phase 6: the 2–3 minute demo video (product.md §12).
 
 ## Coverage (NFR-TEST-01/02), measured 2026-11-22
 
@@ -265,12 +267,12 @@ files the tests load gives 88.2%, so the two ways agree here.
 | NFR-ARCH-01 | Done | Screens import only `core-contract`; rules live in the cores (ADR-0001) | |
 | NFR-ARCH-02 | Done | `domain/ data/ sync/ security/ bridge/` in both cores; `domain/` imports none of the others (checked) | |
 | NFR-ARCH-03 | Done | `WalletApi` interface, DI in `CoreModule` | |
-| NFR-ARCH-04 | Partial | Streams for prices and notifications. Wallet and history are request/response calls (coarse methods, ADR-0002) | Amended → see Decisions |
+| NFR-ARCH-04 | Done | Streams for prices and notifications. Wallet and history are request/response calls (coarse methods, ADR-0002) | Amended → see Decisions; Done since Phase 5 (the amended text is met) |
 | NFR-ARCH-05 | Done | `core-contract/src/types.ts`; the Nitro spec imports them | |
 | NFR-MONEY-01 | Done | `Long` / integer minor units; contract types | |
 | NFR-MONEY-02 | Done | `MoneyFormatter` in both cores, money.json fixtures | |
 | NFR-MONEY-03 | Done | Event sync and contract suite | |
-| NFR-MONEY-04 | Partial | One transition table per core, exhaustive fixtures. Invalid transitions **throw in every build**; the text says "log in release" | Amended; the check found an iOS crash path, now fixed → see Decisions and Found by the audit |
+| NFR-MONEY-04 | Done | One transition table per core, exhaustive fixtures. Invalid transitions are rejected with `SERVER_ERROR` in every build (as audited, the text said "log in release"); the bridge-wide `boundary { }` keeps iOS from crashing, and `Send.test` shows the error | Amended; the check found an iOS crash path, now fixed → see Decisions and Found by the audit; Done since Phase 5 (the amended text is met) |
 | NFR-PERF-01 | Done | Cold start → lock screen fully drawn 436–544 ms (final pass, vivo, both builds) | |
 | NFR-PERF-02 | Partial | Measured in M5 Phase 4 (`2026-12-11_mid-01`, cold start, median of 10 PIN / 5 biometric rounds): PIN unlock → Home drawn 394 ms (jsCore) and **777 ms (kmpCore, not met)**, of which verifying the PIN (PBKDF2, 600,000 iterations) is 226 / 639 ms. Biometric, from the core's yes to Home drawn: 149 / 136 ms. Unlocking after a background re-lock not measured (the miss very likely holds there: verifying alone is 639 ms) | A library effect, as in ADR-0010: javax.crypto's PBKDF2 (BouncyCastle in Java) vs quick-crypto's OpenSSL. Iterations stay (FR-AUTH-05, ADR-0010); a faster PBKDF2 in kmpCore is future work, not M5. Not a benchmark claim → see Decisions |
 | NFR-PERF-03 | Partial | BM-02, 1,000 entries: janky frames 0.6–0.8%, no difference between builds. Averages 46.9 fps because each adb fling is a separate call, so not measured against 60 fps | Said under the README's Limitations (Phase 5) |
