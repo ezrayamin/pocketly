@@ -116,7 +116,7 @@ The UI only knows a `Core` interface. Which implementation it gets is decided at
 Metro alias (JS) and an Android flavor or a `pod install` switch (native).
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph App["apps/mobile: React Native 0.87, Hermes, New Architecture"]
     Screens["Screens<br/>(features/*)"] --> CoreTs["src/core.ts<br/>imports @pocketly/core-impl"]
   end
