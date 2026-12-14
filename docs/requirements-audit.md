@@ -1,6 +1,6 @@
 # Requirements audit (M5, Phase 0)
 
-**Audited:** 2026-11-22, `main` at `b355aa6` (the code the benchmarks describe is `67a9c71`; nothing
+**Last updated 2026-12-14** (after M5 Phase 5). **Audited:** 2026-11-22, `main` at `b355aa6` (the code the benchmarks describe is `67a9c71`; nothing
 between the two changes the app). **Against:** [requirements.md](requirements.md) as of that commit.
 
 One pass over every FR and NFR, using the code, the tests, the ADRs, the README's "Verified so far"
@@ -9,7 +9,11 @@ and the performance report. **Status:** **Done** = built, tested and checked on 
 "iOS" means checked in the iOS Simulator (there is no iPhone). Unless a row says otherwise, iOS has
 only been checked for slices 1–5 (README); everything later is Phase 2's iOS run.
 
-The **M5** column says which phase picks up the gap.
+**This is the current status of every requirement**, not a snapshot. The Status columns are kept
+up to date as M5's phases land, and each change has its evidence in its row. The **Gap / M5**
+column says what was open at the audit and the phase that closed it ("done in Phase N"), or what
+is still open. Only the Definition of Done table and the lint line at the end are left as audited
+at `b355aa6`, and they say so.
 
 ## Summary
 
@@ -38,11 +42,14 @@ What M5 has to close:
   warnings, 7 of them from slice 8's Invest code. → Phase 3 (done: lint 0/0 and both iOS
   builds run on every PR).
 - **Coverage (NFR-TEST-01/02):** both targets are met, but this is the first time they've been
-  measured, and CI doesn't report them. → Phase 3.
+  measured, and CI doesn't report them. → Phase 3 (done: JaCoCo in the build, CI fails under
+  either target and reports the figures).
 - **iOS:** slices 6–8 (transfers, top-up, QR, notifications, Invest) have only been built for the
-  simulator, not run. → Phase 2.
+  simulator, not run. → Phase 2 (done: run in the simulator on kmpCore, [ios-status.md](ios-status.md);
+  what needs an iPhone is listed there as untested).
 - **Small requirement mismatches** (the code and an ADR agree, the requirement text doesn't):
-  NFR-ARCH-04, NFR-MONEY-04, NFR-PERF-04, FR-DEV-01, FR-HIST-05. → Decided below.
+  NFR-ARCH-04, NFR-MONEY-04, NFR-PERF-04, FR-DEV-01, FR-HIST-05. → Decided below (done: all five
+  amended, and all five are Done).
 
 ## Found by the audit
 
@@ -69,7 +76,7 @@ benchmarking found the kmpCore feed bug (performance-report.md, "Found by benchm
 
 ## Decisions after the audit (2026-11-22)
 
-The tables are as audited at `b355aa6`, except where a row points to Decisions. What was decided since:
+What was decided after the audit (the rows below carry the current status):
 
 | ID | Decision | Done |
 |---|---|---|
@@ -78,7 +85,7 @@ The tables are as audited at `b355aa6`, except where a row points to Decisions. 
 | NFR-MONEY-04 | Checked first, then amended to "rejected with a typed error (`SERVER_ERROR`) in every build". The check found an iOS crash path ("Found by the audit" above), now fixed with a bridge-wide catch-all | code, tests, `requirements.md` |
 | NFR-PERF-04 | Amended: animations run on the UI thread through the native driver (`useNativeDriver`), not Reanimated. Same intent, no extra dependency; transitions held 58.4 fps in BM-07 | `requirements.md` |
 | FR-DEV-01 | **Amended (Phase 4).** The switch alone only hid the tools: the menu, the links and the OTP hint shipped in the store bundle, unreachable. Now store builds leave them out of the JS bundle at bundle time (`@pocketly/dev-tools`, as perf-only code is kept out of release), Android drops the `pocketly://dev` intent filter and iOS the `pocketly` URL type, and store APKs build into `app/build-store/`. `check-release-clean.sh store` checks both store APKs in CI (and `release` checks the tools are there, so the check can see them); `StoreBuild.test.tsx` checks that the menu and links stay shut. README: "Demo vs store build" (gives the OTP). ADR-0025 | code, CI, tests, `requirements.md`, README |
-| NFR-A11Y-04 | Build light mode (ADR-0023) | Phase 1 |
+| NFR-A11Y-04 | Build light mode (ADR-0023) | Phase 1 (done) |
 | NFR-PERF-02 | Measure once in both builds (scripted PIN unlock → Home fully drawn, and biometric). Verifying a requirement, not a benchmark claim. Report kmpCore's PIN path as not met if it isn't; no lower PBKDF2 iterations to pass | **Measured** (`2026-12-11_mid-01`, vivo, rule in benchmarking.md §6 before any counted round). Median unlock → Home: PIN jsCore 394 ms (met), **kmpCore 777 ms (not met: verifying the PIN takes 639 ms)**; biometric, from the core's yes to Home drawn (the prompt and signing excluded), jsCore 149 ms and kmpCore 136 ms (met). One row not met, so it stays Partial, as decided before the run. The 600,000 iterations (FR-AUTH-05, ADR-0010) were not lowered |
 | FR-SYNC-01 | Out of M5 (P2) | |
 
@@ -168,16 +175,16 @@ files the tests load gives 88.2%, so the two ways agree here.
 |---|---|---|---|
 | FR-LOCK-01 | Done | `AuthGate`, `UnlockScreen`; every cold start lands on the lock screen (BM-01-lock) | |
 | FR-LOCK-02 | Done | 60 s default, set in the dev menu; ADR-0011, Auth.test | |
-| FR-LOCK-03 | Done | Android `MainActivity`; iOS `AppDelegate` privacy cover | Phase 2: check the iOS app-switcher cover |
+| FR-LOCK-03 | Done | Android `MainActivity`; iOS `AppDelegate` privacy cover | Done in Phase 2: the iOS app-switcher cover checked in the simulator |
 | FR-LOCK-04 | Done | 5 wrong PINs → 5 min lockout with a countdown; contract suite | |
 
 ### F3 Home & Balance (P0)
 | ID | Status | Evidence | Gap / M5 |
 |---|---|---|---|
-| FR-HOME-01 | Done | `BalanceCard`, `Skeleton`, core `formatMoney` | Phase 1: balance at 200% font (`adjustsFontSizeToFit`) |
+| FR-HOME-01 | Done | `BalanceCard`, `Skeleton`, core `formatMoney` | Done in Phase 1: balance at large text (ADR-0024) |
 | FR-HOME-02 | Done | `••••••` mask, persisted via `native-preferences`; App.test | |
 | FR-HOME-03 | Done | `QuickActions`: Send, Top-Up, Pay (QR), Receive | |
-| FR-HOME-04 | Done | `RECENT_COUNT = 5`, pending marked, tap opens detail | Phase 1: pending marker by more than color |
+| FR-HOME-04 | Done | `RECENT_COUNT = 5`, pending marked, tap opens detail | Done in Phase 1: pending has a text label, not only color |
 | FR-HOME-05 | Done | `RefreshControl` and refresh button, "Last updated hh:mm"; App.test | |
 
 ### F4 Transaction History (P0)
@@ -193,12 +200,12 @@ files the tests load gives 88.2%, so the two ways agree here.
 | ID | Status | Evidence | Gap / M5 |
 |---|---|---|---|
 | FR-TRF-01 | Done | Recent contacts and phone search, self refused (server too); ADR-0014 | |
-| FR-TRF-02 | Done | Min 1.00, max = min(balance, limit), live remaining balance; Send.test | Phase 1: keypad at 200% font |
+| FR-TRF-02 | Done | Min 1.00, max = min(balance, limit), live remaining balance; Send.test | Done in Phase 1: keypad at large text (ADR-0024) |
 | FR-TRF-03 | Done | Recipient, amount, fee, note, resulting balance | |
 | FR-TRF-04 | Done | Biometric signature first, PIN fallback, cancel back to review; ADR-0012 | |
 | FR-TRF-05 | Done | One key per attempt, created at review; transferServer tests | |
 | FR-TRF-06 | Done | Confirm disabled while submitting, processing screen | |
-| FR-TRF-07 | Done | Animated check (native driver), ID, share receipt | Phase 1: reduced motion |
+| FR-TRF-07 | Done | Animated check (native driver), ID, share receipt | Done in Phase 1: reduced motion (`ReducedMotion.test`) |
 | FR-TRF-08 | Done | Message per code (§4.3), Retry reuses the key; Send.test, transfer.json | |
 | FR-TRF-09 | Done | 15 s → "Still processing", pending, status check; ADR-0007 | |
 | FR-TRF-10 | Done | Default 5,000.00, set in the dev menu, blocked at the amount step | |
@@ -214,11 +221,11 @@ files the tests load gives 88.2%, so the two ways agree here.
 ### F7/F8 QR Pay & Receive (P1)
 | ID | Status | Evidence | Gap / M5 |
 |---|---|---|---|
-| FR-QR-01 | Done | Permission asked in context, "Open Settings" on denial; Qr.test | Phase 2: iOS camera permission text, VisionKit's iOS 16+ requirement |
+| FR-QR-01 | Done | Permission asked in context, "Open Settings" on denial; Qr.test | Done in Phase 2: iOS camera permission text; minimum iOS 16 for VisionKit. Scanning itself untested on iOS (no camera) |
 | FR-QR-02 | Done | `parseQr` in both cores; invalid → "Not a valid payment code"; contract suite | |
 | FR-QR-03 | Done | Dynamic locks the amount, static asks for it; checked on the vivo | |
 | FR-QR-04 | Done | Same confirm pipeline (`payment.ts`, `useConfirmTransfer`); ADR-0016 | |
-| FR-QR-05 | Done | `MyQrScreen` + `useMaxBrightness`; checked on the vivo | Phase 2: iOS brightness restored on leaving |
+| FR-QR-05 | Done | `MyQrScreen` + `useMaxBrightness`; checked on the vivo | Phase 2: the iOS code restores brightness on leaving, but it wasn't seen (the simulator ignores brightness) |
 
 ### F9 Notifications (P1)
 | ID | Status | Evidence | Gap / M5 |
@@ -230,8 +237,8 @@ files the tests load gives 88.2%, so the two ways agree here.
 ### F10 Invest (P2)
 | ID | Status | Evidence | Gap / M5 |
 |---|---|---|---|
-| FR-INV-01 | Done | 10 markets, Binance WebSocket, green/red flash; ADR-0019 | Phase 1: flash is color only, ignores reduced motion |
-| FR-INV-02 | Done | Live chart, 1H / 1D / 1W | Phase 1: chart and rows for screen readers |
+| FR-INV-01 | Done | 10 markets, Binance WebSocket, green/red flash; ADR-0019 | Done in Phase 1: an arrow shows the direction; no flash with reduced motion |
+| FR-INV-02 | Done | Live chart, 1H / 1D / 1W | Done in Phase 1: chart and rows labelled for screen readers (prices aren't announced as they tick; not required) |
 | FR-INV-03 | Done | Backoff 1–30 s ±20%, "Reconnecting…", stale marked; Invest.test | |
 | FR-INV-04 | Done | 250 ms batches (4/s) in the core | |
 
@@ -278,9 +285,9 @@ files the tests load gives 88.2%, so the two ways agree here.
 | NFR-PERF-03 | Partial | BM-02, 1,000 entries: janky frames 0.6–0.8%, no difference between builds. Averages 46.9 fps because each adb fling is a separate call, so not measured against 60 fps | Said under the README's Limitations (Phase 5) |
 | NFR-PERF-04 | Done | Animations on the UI thread through `useNativeDriver` (not Reanimated); transitions 58.4 fps (BM-07) | Amended to the native driver → see Decisions |
 | NFR-PERF-05 | Partial | 4 batches/s × 10 markets; UI 54.7–55.9 fps at 200 msg/s (BM-05). "JS frame drops" not measured as such | Said under the README's Limitations (Phase 5) |
-| NFR-SEC-01 | Done | Keychain / Keystore in both cores; ADR-0010 | Phase 2: Keychain accessibility classes |
+| NFR-SEC-01 | Done | Keychain / Keystore in both cores; ADR-0010 | Done in Phase 2: Keychain accessibility classes read in the simulator |
 | NFR-SEC-02 | Done | Shipping logs: 2 `console.warn` (time zone, scanner) and the crypto `Log.i` lines, no user data; no crash reporting or analytics | |
-| NFR-SEC-03 | Partial | Android `FLAG_SECURE` on PIN/OTP screens. iOS capture cover is built, but `isCaptured` never fires in the simulator | Phase 2: write down as untested |
+| NFR-SEC-03 | Partial | Android `FLAG_SECURE` on PIN/OTP screens. iOS capture cover is built, but `isCaptured` never fires in the simulator | Phase 2: written down as untested (README, ios-status.md) |
 | NFR-SEC-04 | Done | Release builds allow only wss/https; pinning waits for a real backend | |
 | NFR-SEC-05 | Done | `logout` wipes the replica and secrets; Auth.test | |
 | NFR-REL-01 | Done | 10 s read timeout, backoff for reads; ADR-0007 | |
@@ -296,7 +303,11 @@ files the tests load gives 88.2%, so the two ways agree here.
 | NFR-TEST-04 | Done | The 4 required flows run on an Android emulator in CI (`e2e-android.yml`, perf builds; kmpCore on PRs, both builds on `main`): `onboarding.yaml` and `offline-home.yaml` (new in Phase 3), `transfer-success.yaml`, `transfer-failure-retry.yaml`, all in `apps/mobile/e2e/`. Offline is the developer simulator's mode: the backend is in-process, so the device's connectivity doesn't change Home. First green run 2026-12-08 (run 48121095709: the 4 flows plus BM-01 start, kmpCore). The other 7 flows still haven't run | Phase 3: done |
 | NFR-TEST-05 | Done | On every PR: lint with 0 warnings, typecheck, SQL check, Jest with coverage, JVM tests with coverage, Android Release builds of both flavors and release-clean (`ci.yml`); iOS: Kotlin/Native tests on the simulator and Release simulator builds of both cores (`ios.yml`, `pod install --deployment` for kmpCore). The repo is public, so macOS runners cost no minutes. First green run 2026-12-08 (`ios.yml` run 48121093982, `ci.yml` run 48121093866) | Phase 3: done |
 
-## Definition of Done (§6) for slices 7 and 8
+## Definition of Done (§6) for slices 7 and 8, as audited at `b355aa6`
+
+*Not updated since the audit.* Since then: screen-reader labels and font scaling were checked in
+Phase 1 (NFR-A11Y-01, -02), lint runs in CI at 0 warnings (Phase 3), and slices 7 and 8 ran on the
+iOS Simulator in Phase 2.
 
 Slice 7 = Top-Up (F6), QR Pay and My QR (F7/F8), Notifications (F9). Slice 8 = Invest (F10).
 
@@ -309,6 +320,6 @@ Slice 7 = Top-Up (F6), QR Pay and My QR (F7/F8), Notifications (F9). Slice 8 = I
 | No new lint warnings; CI green | CI green. Lint isn't in CI; no slice-7 warnings now | CI green. **7 ESLint warnings** in `features/invest/` (`no-shadow`) |
 | README or ADR updated | Done (ADR-0015, -0016, -0017; README) | Done (ADR-0018, -0019, -0021) |
 
-Lint at `b355aa6` (`yarn workspace @pocketly/mobile lint`): 1 error (`react-hooks/exhaustive-deps`,
+As audited, lint at `b355aa6` (`yarn workspace @pocketly/mobile lint`): 1 error (`react-hooks/exhaustive-deps`,
 `App.tsx`'s dev-link effect) and 9 warnings: 7 `no-shadow` in `features/invest/`, 1 each in
 `FullyDrawnMarker.tsx` and `features/home/presentation.ts`.

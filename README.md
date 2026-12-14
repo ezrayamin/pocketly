@@ -75,8 +75,9 @@ system theme.
   core, with reconnect and backoff.
 - **A developer menu** that drives the fake backend: slow, failing, timing-out or offline network,
   incoming transfers, a data reset.
-- **Polish:** light and dark themes (text contrast meets WCAG AA in both), TalkBack-checked labels, text up to 200%, reduced
-  motion.
+- **Polish:** light and dark themes (text contrast meets WCAG AA in both), TalkBack-checked
+  labels, text up to 200% on iOS and 154% on Android (the test phone's largest setting), and
+  reduced motion.
 
 The backend is a fake that runs inside each core, with its own database, so the app works with no
 server ([ADR-0009](docs/adr/0009-storage-two-databases-two-engines.md),
