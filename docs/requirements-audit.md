@@ -95,9 +95,12 @@ NFR-PERF-02 measured once on the vivo (PIN and biometric unlock to Home: kmpCore
 met, so it stays Partial); the report's status line (claims pinned to `67a9c71`); baseline profiles
 re-recorded with the lock screen and PIN unlock (ADR-0022 §6; the published numbers stay pinned);
 the workarounds list (14 entries, each with a "remove when" and a check) and the
-[ADR index](adr/README.md). Phase 5: the README (pitch and screenshots, architecture
-diagram, build steps from a fresh clone, findings, how the benchmarking works, limitations).
-Phase 6: the 2–3 minute demo video (product.md §12).
+[ADR index](adr/README.md). Phase 5 (**done**, 2026-12-14): the README rewritten around what's
+done (pitch and screenshots from the vivo and the iOS Simulator, the findings by hypothesis, a
+Mermaid architecture diagram, how the benchmarking works, build steps checked from a fresh clone
+on Android and iOS, and limitations with every Partial or Missing row here); the long iOS status
+moved to [ios-status.md](ios-status.md); architecture.md's M2/M3-era diagram labels and sections
+brought up to date; no status changed. Phase 6: the 2–3 minute demo video (product.md §12).
 
 ## Coverage (NFR-TEST-01/02), measured 2026-11-22
 
@@ -270,9 +273,9 @@ files the tests load gives 88.2%, so the two ways agree here.
 | NFR-MONEY-04 | Partial | One transition table per core, exhaustive fixtures. Invalid transitions **throw in every build**; the text says "log in release" | Amended; the check found an iOS crash path, now fixed → see Decisions and Found by the audit |
 | NFR-PERF-01 | Done | Cold start → lock screen fully drawn 436–544 ms (final pass, vivo, both builds) | |
 | NFR-PERF-02 | Partial | Measured in M5 Phase 4 (`2026-12-11_mid-01`, cold start, median of 10 PIN / 5 biometric rounds): PIN unlock → Home drawn 394 ms (jsCore) and **777 ms (kmpCore, not met)**, of which verifying the PIN (PBKDF2, 600,000 iterations) is 226 / 639 ms. Biometric, from the core's yes to Home drawn: 149 / 136 ms. Unlocking after a background re-lock not measured (the miss very likely holds there: verifying alone is 639 ms) | A library effect, as in ADR-0010: javax.crypto's PBKDF2 (BouncyCastle in Java) vs quick-crypto's OpenSSL. Iterations stay (FR-AUTH-05, ADR-0010); a faster PBKDF2 in kmpCore is future work, not M5. Not a benchmark claim → see Decisions |
-| NFR-PERF-03 | Partial | BM-02, 1,000 entries: janky frames 0.6–0.8%, no difference between builds. Averages 46.9 fps because each adb fling is a separate call, so not measured against 60 fps | Phase 5: say so under limitations |
+| NFR-PERF-03 | Partial | BM-02, 1,000 entries: janky frames 0.6–0.8%, no difference between builds. Averages 46.9 fps because each adb fling is a separate call, so not measured against 60 fps | Said under the README's Limitations (Phase 5) |
 | NFR-PERF-04 | Done | Animations on the UI thread through `useNativeDriver` (not Reanimated); transitions 58.4 fps (BM-07) | Amended to the native driver → see Decisions |
-| NFR-PERF-05 | Partial | 4 batches/s × 10 markets; UI 54.7–55.9 fps at 200 msg/s (BM-05). "JS frame drops" not measured as such | Phase 5: say so under limitations |
+| NFR-PERF-05 | Partial | 4 batches/s × 10 markets; UI 54.7–55.9 fps at 200 msg/s (BM-05). "JS frame drops" not measured as such | Said under the README's Limitations (Phase 5) |
 | NFR-SEC-01 | Done | Keychain / Keystore in both cores; ADR-0010 | Phase 2: Keychain accessibility classes |
 | NFR-SEC-02 | Done | Shipping logs: 2 `console.warn` (time zone, scanner) and the crypto `Log.i` lines, no user data; no crash reporting or analytics | |
 | NFR-SEC-03 | Partial | Android `FLAG_SECURE` on PIN/OTP screens. iOS capture cover is built, but `isCaptured` never fires in the simulator | Phase 2: write down as untested |

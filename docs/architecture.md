@@ -8,7 +8,7 @@ all, with their status and what each one refines or amends.
 ```mermaid
 flowchart TB
   subgraph RN["apps/mobile (React Native, Hermes, New Architecture)"]
-    UI["Screens: Home · History · Detail · Profile"] --> CoreTs["src/core.ts<br/>imports @pocketly/core-impl"]
+    UI["Screens: auth · Home · History · Send · Top-Up · QR · notifications · Invest · Profile"] --> CoreTs["src/core.ts<br/>imports @pocketly/core-impl"]
   end
 
   CoreTs -. "Metro alias<br/>(CORE_IMPL=js)" .-> CJS
@@ -25,10 +25,11 @@ flowchart TB
   subgraph Shared["shared/ (Kotlin Multiplatform)"]
     Facade["bridge/ PocketlyCore + Koin"] --> Data["data/ WalletApi · FakeWalletApi · CacheStore · ingest"]
     Facade --> Sync["sync/ LedgerSync · PriceFeed (Flow)"]
+    Facade --> Security
     Data --> Domain["domain/ Money · state machine · calculators"]
     Sync --> Domain
     Data --> SqlDelight[("SQLDelight<br/>platform SQLite")]
-    Security["security/ SecureStore (M3)"]
+    Security["security/ PIN · biometric signer · SecureStore<br/>(Keystore · Keychain)"]
   end
 ```
 
@@ -50,7 +51,7 @@ flowchart TB
 | `domain/` (pure, depends on nothing) | `Money`, `MoneyFormatter`, `TransferStateMachine`, `UtcCalendar`, `Ledger`, `SpendingCalculator` | `money`, `transferStateMachine`, `calendar`, `ledger`, `spendingSummary` |
 | `data/` | `WalletApi`, `TimeoutWalletApi` (NFR-REL-01), `CacheStore` (the replica), `db/` (drivers, row mapping), `fake/FakeWalletApi`, `fake/ServerStore`, `fake/NetworkSimulator` (F11), `fake/SeedData`, `fake/SeededRandom`, `TransactionDtoValidator`, `TransactionIngestor`, `UserTimeZone` | same names in camelCase; `db/` also holds `sql.generated.ts` |
 | `sync/` | `LedgerSync` (server → replica), `PriceFeed` (exposes a `Flow`) | `ledgerSync`, `priceFeed` |
-| `security/` | `SecureStore` (interface; Keystore/Keychain `actual`s come in M3) | — (the JS build will call the same native secure storage) |
+| `security/` | `PinPolicy`, `PinAuthenticator`, `PinCrypto` (PBKDF2), `BiometricAuthenticator`, `BiometricSigner`, `SecureStore`, `PhonePolicy`; Android (Keystore) and iOS (Keychain) `actual`s in `androidMain`/`iosMain` (ADR-0010, ADR-0012) | `pinPolicy`, `pinAuth`, `pinCrypto` (react-native-quick-crypto), `biometricAuth`, `rnBiometricsSigner`, `sensitiveInfoStore` (react-native-sensitive-info) |
 | `bridge/` | `PocketlyCore` facade, `BridgeConversions`, `di/CoreModule` (Koin) | `jsCore.ts` (composition root) |
 
 Each Kotlin file names the TS file it mirrors, and vice versa. BM-PAR-02 ("same algorithms")
@@ -90,12 +91,16 @@ flowchart LR
 
 ## The app
 
-`apps/mobile` has one React Navigation native stack: `Tabs` (a custom tab bar over Home,
-History and Profile) with `TransactionDetail` pushed above it. Detail lives on the root stack
-rather than in a per-tab stack so Android's Back always goes to the screen on top. Home and
-History stay mounted once visited, so their state and scroll position survive tab switches.
-History uses FlashList with day headers that stick while scrolling; a page append is applied only if no newer
-request has replaced the list (ADR-0007).
+`apps/mobile` has one React Navigation native stack. `AuthGate` decides what shows first:
+onboarding (phone, OTP, PIN, the biometric offer) until there is a PIN, then the lock screen on
+every cold start and after the auto-lock timeout (ADR-0011). Behind it, `Tabs` is a custom tab bar
+over Home, History, Pay, Invest and Profile; Pay opens the QR scanner instead of a screen. The
+flows (Send, Top-Up, QR Pay), the transaction detail, notifications, My QR and the asset detail
+are pushed on the root stack above the tabs, so Android's Back always goes to the screen on top.
+Home, History and Invest stay mounted once visited, so their state and scroll position survive
+tab switches. History uses FlashList with day headers that stick while scrolling; a page append
+is applied only if no newer request has replaced the list (ADR-0007). The navigator tree is in
+[product.md](product.md) §7.4, and what the app checked on iOS in [ios-status.md](ios-status.md).
 
 Perf builds read benchmark **launch arguments** (`pocketly.*` intent extras → the root
 `launchArgs` prop → `src/launchArgs.ts`) and apply them before the first screen loads.
