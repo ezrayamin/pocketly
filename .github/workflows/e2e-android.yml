@@ -105,7 +105,7 @@ jobs:
           script: apps/mobile/e2e/run-ci.sh ${{ matrix.flavor }} apps/mobile/android/app/build/outputs/apk/${{ matrix.flavor }}/perf/app-${{ matrix.flavor }}-perf.apk ${{ runner.temp }}/maestro-out
       - name: Maestro reports and failure screenshots
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: maestro-${{ matrix.flavor }}
           path: ${{ runner.temp }}/maestro-out
